@@ -4,7 +4,7 @@ import {Trail} from '../src/ride/trail.ts'
 import {world} from '../src/world/surface.ts'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-mkdirSync('review/P01',{recursive:true})
+mkdirSync('review/P02',{recursive:true})
 const data=[]
 for (let k=0;k<6;k++){
  const trail=new Trail(),driver=pilot(),h=horse(),events=[],samples=[]
@@ -26,6 +26,6 @@ for (let k=0;k<6;k++){
  assert.equal(trail.clean,8)
  assert.equal(trail.complete,true)
  data.push({k,seconds:h.tick/60,meters:h.distance})
- if(k===0)writeFileSync('review/P01/loop.json',JSON.stringify({samples,events}))
+ if(k===0)writeFileSync('review/P02/loop.json',JSON.stringify({samples,events}))
 }
 console.log('Accelerated simulation seconds',data.reduce((t,d)=>t+d.seconds,0))

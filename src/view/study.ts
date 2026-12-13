@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {mount,type mareAsset} from './horse.ts'
 import {horse} from '../ride/horse.ts'
-import {strideLength,type Gait} from '../ride/stride.ts'
+import {beats,strideLength,type Gait} from '../ride/stride.ts'
 import './study.css'
 
 const catalogue=[
@@ -77,7 +77,9 @@ export function study(game:HTMLElement,canvas:HTMLCanvasElement,gl:WebGL2Renderi
   cycle+=dt*Math.abs(v)/strideLength(Math.abs(v),gait)
   h.cycle=cycle
   const t=actionTime%2.78-.87
+  const wasFlying=!h.grounded
   h.grounded=step!==6||t<0||t>9/11
+  if(step===6&&wasFlying&&h.grounded)cycle=h.cycle=beats.gallop[3][0]+.001
   h.gather=step===6&&t<0&&t>-.1?5*(t+.1)/.1:0
   h.vy=h.grounded?0:4.5-11*t
   h.y=h.grounded?0:4.5*t-5.5*t*t

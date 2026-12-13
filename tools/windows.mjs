@@ -4,7 +4,7 @@ import {approach} from '../src/ride/efforts.ts'
 import {efforts,world,trailX} from '../src/world/surface.ts'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-mkdirSync('review/P01',{recursive:true})
+mkdirSync('review/P02',{recursive:true})
 const rows=[]
 for(const o of efforts)for(const dir of [1,-1])for(const speed of [7.78,12.5,18.06]){
  const slope=(trailX(o.s+1)-trailX(o.s-1))*.5
@@ -27,7 +27,7 @@ for(const o of efforts)for(const dir of [1,-1])for(const speed of [7.78,12.5,18.
  rows.push({id:o.id,dir,speed,firstTick:ok[0],lastTick:ok.at(-1),ticks:ok.length})
 }
 console.table(rows)
-writeFileSync('review/P01/windows.json',JSON.stringify(rows,null,2))
+writeFileSync('review/P02/windows.json',JSON.stringify(rows,null,2))
 for(const r of rows){
  assert.equal(r.firstTick,0)
  assert.equal(r.lastTick,r.ticks-1)

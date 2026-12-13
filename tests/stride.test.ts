@@ -47,3 +47,23 @@ test('start, transition, jump, brake and halt emit no airborne or duplicated bea
  }
  assert.ok(last>380&&h.speed===0&&h.gait==='rest')
 })
+
+test('a running landing restarts at the leading forefoot, with both hind feet clear',()=>{
+ for(const lead of [-1,1]){
+  const h=Object.assign(horse(),{speed:12.5,gait:'gallop' as const,lead,cycle:.105,grounded:false,vy:-4.3})
+  stepHorse(h,{drive:1},world,[])
+  assert.ok(h.grounded)
+  assert.ok(sampleFoot(lead>0?'RF':'LF',h.gait,h.speed,lead,h.cycle).planted)
+  for(const id of ['RH','LH'] as const)assert.ok(sampleFoot(id,h.gait,h.speed,lead,h.cycle).y>.1)
+ }
+})
+test('running lead changes begin before the first hind strike of the next stride',()=>{
+ const h=Object.assign(horse(),{speed:12.5,gait:'gallop' as const,lead:1,cycle:.715,turn:-.5})
+ const events:RideEvent[]=[]
+ for(let i=0;i<10;i++){
+  stepHorse(h,{drive:1,steer:-1},world,events)
+  if(h.cycle>.78)assert.equal(h.lead,-1)
+ }
+ assert.equal(events.find(e=>e.type==='hoof')?.foot,'RH')
+})
+

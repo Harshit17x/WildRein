@@ -26,7 +26,7 @@ export function bake(group,bones){
    if(name==='Brake'){h.braking=Math.sin(Math.PI*u);h.speed=speed*(1-u);h.cycle=u*(2-u)*1.8}
    if(name==='Gather')h.gather=u*5
    if(name==='Flight'){h.grounded=false;h.vy=4.5-9*u}
-   if(name==='Landing'){h.landing=.36*(1-u);h.cycle=t*2.1}
+   if(name==='Landing'){h.landing=.36*(1-u);h.cycle=beats.gallop[3][0]+.001+t*speed/strideLength(speed,gait)}
    rig.pose(h,t)
    pose.push(bones.map(b=>[b.position.toArray(),b.quaternion.toArray(),b.scale.toArray()]))
   }

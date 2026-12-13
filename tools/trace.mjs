@@ -7,7 +7,8 @@ const root='review/P02/'
 await mkdir(root,{recursive:true})
 const long=process.argv.includes('--soak'),video=process.argv.includes('--video')
 const safe=process.argv.includes('--safe')
-const label=long?'soak':video?'movie':safe?'safe':'ride'
+const profile=process.argv.includes('--profile')
+const label=profile?'profile':long?'soak':video?'movie':safe?'safe':'ride'
 const server=await preview({base:'/wildrein/',preview:{port:0,host:'127.0.0.1'}})
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
 const page=await browser.newPage({viewport:{width:1280,height:720}})
@@ -23,6 +24,16 @@ const metrics=intervals=>{
 }
 try{
  if(video)await page.addInitScript(()=>{
+  const start=AudioBufferSourceNode.prototype.start
+  window.impacts=[];window.soles=[]
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(window.footEvent&&!window.footEvent.scheduled){
+    window.footEvent.scheduled=true
+    const delay=Math.max(0,(args[0]||0)-this.context.currentTime)
+    impacts.push({tick:footEvent.tick,foot:footEvent.foot,time:performance.now()+delay*1000})
+   }
+   return start.call(this,...args)
+  }
   const connect=AudioNode.prototype.connect
   AudioNode.prototype.connect=function(dest,...rest){
    if(dest===this.context.destination){
@@ -49,10 +60,15 @@ try{
     readyMs:r.ms,downloadBytes:[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].reduce((a,b)=>a+b.encodedBodySize,0)}
  })
  console.log(host)
- if(!long&&!video)await shot(safe?'safe':'departure')
+ if(!long&&!video&&!profile)await shot(safe?'safe':'departure')
  await page.keyboard.down('w')
  if(video){
   await page.evaluate(()=>{
+   const audio=rideReview.audio,send=audio.event.bind(audio)
+   audio.event=e=>{
+    window.footEvent=e.type==='hoof'?{tick:e.tick,foot:e.foot}:null
+    send(e);window.footEvent=null
+   }
    const stream=document.querySelector('canvas').captureStream(30)
    for(const track of window.audioOut.stream.getAudioTracks())stream.addTrack(track)
    window.chunks=[]
@@ -74,6 +90,13 @@ try{
   const frame=()=>{
    const s=window.runStats,h=r.h,cmd=choose(h)
    if(!s.active)return
+   if(window.soles){
+    const b=r.mare.motion.b,points=['LF','RF','LH','RH'].map(id=>{
+     const m=b[id+'Sole'].matrixWorld.elements
+     return [m[12],m[13],m[14]]
+    })
+    soles.push({time:performance.now(),points,grounded:h.grounded,tick:h.tick,gait:h.gait,turn:h.turn})
+   }
    if(cmd.home){
     s.loops++
     s.finished.push([h.tick,h.distance,document.querySelector('#destination').textContent,r.trail.clean])
@@ -104,15 +127,16 @@ try{
    await page.waitForTimeout(30000)
    console.log(await page.evaluate(()=>[runStats.loops,rideReview.h.tick,rideReview.h.x,rideReview.h.z,rideReview.session.paused]))
   }
- }else if(safe){
+ }else if(safe||profile){
   await wait(()=>runStats.loops>0,80000)
  }else if(video){
-  await wait(()=>-rideReview.h.z>265,45000)
+  await wait(()=>performance.now()-rideIntervalStart>31200,47000)
   const bytes=await page.evaluate(async()=>{
    await new Promise(resolve=>{rec.onstop=resolve;rec.stop()})
    const blob=new Blob(chunks,{type:'video/webm'})
    return new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(blob)})
   })
+  await writeFile(root+'sync-trace.json',JSON.stringify(await page.evaluate(()=>({soles,impacts}))))
   await writeFile(root+'ride.webm',Buffer.from(bytes,'base64'))
  }else{
   for(const [s,name] of [[34,'pool'],[46,'waterjump'],[60,'bridge'],[82,'deck'],[111,'oak'],[122,'duck'],[158,'rail'],[179,'jump'],[238,'canvas'],[248,'tuck'],[272,'mill']]){

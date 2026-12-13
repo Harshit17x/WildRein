@@ -39,7 +39,14 @@ function contacts(h:RideState,meters:number,events:RideEvent[]){
  if(h.gait==='rest'||!meters)return
  const length=strideLength(speed,h.gait)
  h.cycle+=meters/length
- if(Math.floor(prev)!==Math.floor(h.cycle)&&Math.abs(h.turn)>.18&&(h.gait==='gallop'||h.gait==='canter'))h.lead=Math.sign(h.turn)
+ const run=h.gait==='gallop'||h.gait==='canter'
+ // Finish the lead change before the next hind foot has to bear weight.
+ if(run&&Math.floor(prev-.74)!==Math.floor(h.cycle-.74)&&Math.abs(h.turn)>.18)h.lead=Math.sign(h.turn)
+ if(run&&h.tick===h.landTick){
+  const plant=beats[h.gait].at(-1)![0]+.001
+  h.cycle=Math.round(h.cycle-plant)+plant
+  return
+ }
  if(!h.grounded||h.tick-h.landTick<10)return
  for(const [at,foot] of beats[h.gait]){
   if(Math.floor(prev-at)===Math.floor(h.cycle-at)||h.tick-h.lastBeat<3)continue

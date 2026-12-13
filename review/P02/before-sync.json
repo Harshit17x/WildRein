@@ -1,0 +1,1692 @@
+{
+  "result": {
+    "beats": 220,
+    "contacts": 240,
+    "median": 1.5,
+    "p95": 15.8,
+    "max": 181.3,
+    "outside50": 2
+  },
+  "errors": [
+    {
+      "tick": 60,
+      "foot": "LF",
+      "gait": "walk",
+      "poseTick": 60,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 74,
+      "foot": "RH",
+      "gait": "walk",
+      "poseTick": 74,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 86,
+      "foot": "RF",
+      "gait": "walk",
+      "poseTick": 86,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 97,
+      "foot": "LH",
+      "gait": "trot",
+      "poseTick": 97,
+      "deltaMs": 1.9
+    },
+    {
+      "tick": 97,
+      "foot": "RF",
+      "gait": "trot",
+      "poseTick": 97,
+      "deltaMs": -11.1
+    },
+    {
+      "tick": 117,
+      "foot": "RH",
+      "gait": "trot",
+      "poseTick": 117,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 117,
+      "foot": "LF",
+      "gait": "trot",
+      "poseTick": 117,
+      "deltaMs": -11.6
+    },
+    {
+      "tick": 135,
+      "foot": "LH",
+      "gait": "trot",
+      "poseTick": 135,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 135,
+      "foot": "RF",
+      "gait": "trot",
+      "poseTick": 135,
+      "deltaMs": -11.6
+    },
+    {
+      "tick": 146,
+      "foot": "RH",
+      "gait": "canter",
+      "poseTick": 148,
+      "deltaMs": 34.7
+    },
+    {
+      "tick": 146,
+      "foot": "LF",
+      "gait": "canter",
+      "poseTick": 148,
+      "deltaMs": 21.7
+    },
+    {
+      "tick": 157,
+      "foot": "RF",
+      "gait": "canter",
+      "poseTick": 157,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 172,
+      "foot": "LH",
+      "gait": "canter",
+      "poseTick": 172,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 182,
+      "foot": "RH",
+      "gait": "canter",
+      "poseTick": 182,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 182,
+      "foot": "LF",
+      "gait": "canter",
+      "poseTick": 182,
+      "deltaMs": -11.7
+    },
+    {
+      "tick": 192,
+      "foot": "RF",
+      "gait": "canter",
+      "poseTick": 192,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 205,
+      "foot": "LH",
+      "gait": "canter",
+      "poseTick": 205,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 218,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 219,
+      "deltaMs": 17.9
+    },
+    {
+      "tick": 222,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 221,
+      "deltaMs": -15.5
+    },
+    {
+      "tick": 234,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 234,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 238,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 238,
+      "deltaMs": 1.9
+    },
+    {
+      "tick": 245,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 245,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 249,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 249,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 262,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 262,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 265,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 265,
+      "deltaMs": 1.9
+    },
+    {
+      "tick": 273,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 272,
+      "deltaMs": -15.6
+    },
+    {
+      "tick": 276,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 276,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 289,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 289,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 292,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 292,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 300,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 300,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 304,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 303,
+      "deltaMs": -15.4
+    },
+    {
+      "tick": 316,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 316,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 320,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 319,
+      "deltaMs": -15.2
+    },
+    {
+      "tick": 327,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 327,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 331,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 331,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 343,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 343,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 347,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 347,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 354,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 356,
+      "deltaMs": 2.4
+    },
+    {
+      "tick": 358,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 358,
+      "deltaMs": 2
+    },
+    {
+      "tick": 428,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 417,
+      "deltaMs": -181.3
+    },
+    {
+      "tick": 435,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 435,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 439,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 439,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 452,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 452,
+      "deltaMs": 2.6
+    },
+    {
+      "tick": 455,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 455,
+      "deltaMs": 1
+    },
+    {
+      "tick": 463,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 462,
+      "deltaMs": -16.7
+    },
+    {
+      "tick": 466,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 466,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 479,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 479,
+      "deltaMs": 1.9
+    },
+    {
+      "tick": 482,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 482,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 490,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 490,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 493,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 493,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 506,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 506,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 509,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 509,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 517,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 517,
+      "deltaMs": 0.8
+    },
+    {
+      "tick": 521,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 520,
+      "deltaMs": -15.7
+    },
+    {
+      "tick": 533,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 533,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 537,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 536,
+      "deltaMs": -15.5
+    },
+    {
+      "tick": 544,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 544,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 548,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 548,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 560,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 560,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 564,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 564,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 571,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 571,
+      "deltaMs": 1
+    },
+    {
+      "tick": 575,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 575,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 587,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 587,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 591,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 591,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 598,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 598,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 602,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 602,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 614,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 614,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 618,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 618,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 625,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 625,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 629,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 629,
+      "deltaMs": 1
+    },
+    {
+      "tick": 642,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 641,
+      "deltaMs": -15.8
+    },
+    {
+      "tick": 645,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 645,
+      "deltaMs": 0.9
+    },
+    {
+      "tick": 652,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 652,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 656,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 656,
+      "deltaMs": 0.8
+    },
+    {
+      "tick": 669,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 669,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 672,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 672,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 680,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 679,
+      "deltaMs": -15.7
+    },
+    {
+      "tick": 683,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 683,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 696,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 696,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 699,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 699,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 707,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 707,
+      "deltaMs": 1
+    },
+    {
+      "tick": 710,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 710,
+      "deltaMs": 0.9
+    },
+    {
+      "tick": 723,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 723,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 726,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 726,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 734,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 734,
+      "deltaMs": 1
+    },
+    {
+      "tick": 738,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 738,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 750,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 750,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 754,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 754,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 761,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 761,
+      "deltaMs": 1
+    },
+    {
+      "tick": 765,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 765,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 777,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 777,
+      "deltaMs": 1
+    },
+    {
+      "tick": 781,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 781,
+      "deltaMs": 0.9
+    },
+    {
+      "tick": 788,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 788,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 792,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 792,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 804,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 804,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 808,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 808,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 815,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 815,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 819,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 819,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 831,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 831,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 835,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 835,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 842,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 842,
+      "deltaMs": 1
+    },
+    {
+      "tick": 846,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 846,
+      "deltaMs": 0.8
+    },
+    {
+      "tick": 859,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 859,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 862,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 862,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 869,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 869,
+      "deltaMs": 1
+    },
+    {
+      "tick": 873,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 873,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 886,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 886,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 889,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 889,
+      "deltaMs": 0.6
+    },
+    {
+      "tick": 897,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 897,
+      "deltaMs": 1
+    },
+    {
+      "tick": 900,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 900,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 913,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 913,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 916,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 916,
+      "deltaMs": 2.4
+    },
+    {
+      "tick": 924,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 924,
+      "deltaMs": 0.9
+    },
+    {
+      "tick": 928,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 927,
+      "deltaMs": -15.9
+    },
+    {
+      "tick": 940,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 940,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 944,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 943,
+      "deltaMs": -15.9
+    },
+    {
+      "tick": 951,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 951,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 955,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 955,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 967,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 967,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 971,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 971,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 978,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 978,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 982,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 982,
+      "deltaMs": 0.7
+    },
+    {
+      "tick": 994,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 994,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 1059,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1059,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1063,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1063,
+      "deltaMs": 0.8
+    },
+    {
+      "tick": 1076,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1075,
+      "deltaMs": -16
+    },
+    {
+      "tick": 1079,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1079,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1086,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1086,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 1090,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1090,
+      "deltaMs": 0.8
+    },
+    {
+      "tick": 1103,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1103,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1106,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1106,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1114,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1113,
+      "deltaMs": -15.9
+    },
+    {
+      "tick": 1117,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1117,
+      "deltaMs": 0.8
+    },
+    {
+      "tick": 1130,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1130,
+      "deltaMs": 2
+    },
+    {
+      "tick": 1133,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1133,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 1141,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1141,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1144,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1144,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1157,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1157,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1160,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1160,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1168,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1168,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1172,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1172,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 1184,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1184,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 1188,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1188,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1195,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1195,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 1199,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1199,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 1211,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1211,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 1215,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1215,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 1222,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1222,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 1226,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1226,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 1238,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1238,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 1242,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1242,
+      "deltaMs": 2
+    },
+    {
+      "tick": 1249,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1249,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 1253,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1253,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1265,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1265,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1269,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1269,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 1276,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1276,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1280,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1280,
+      "deltaMs": 0.8
+    },
+    {
+      "tick": 1293,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1292,
+      "deltaMs": -15.2
+    },
+    {
+      "tick": 1296,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1296,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 1303,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1303,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 1307,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1307,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1320,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1320,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 1323,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1323,
+      "deltaMs": 1.9
+    },
+    {
+      "tick": 1331,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1330,
+      "deltaMs": -15.8
+    },
+    {
+      "tick": 1334,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1334,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1347,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1347,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 1350,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1350,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 1358,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1358,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 1361,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1361,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1374,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1374,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 1377,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1377,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 1385,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1385,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1389,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1389,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1401,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1401,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 1405,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1405,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1412,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1412,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 1416,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1416,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 1428,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1428,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 1432,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1432,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 1439,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1439,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 1443,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1443,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1455,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1455,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 1459,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1459,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 1466,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1466,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 1470,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1470,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1482,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1482,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1486,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1486,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 1493,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1493,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 1497,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1497,
+      "deltaMs": 1.8
+    },
+    {
+      "tick": 1510,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1510,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1513,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1513,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1520,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1520,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1524,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1524,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1537,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1537,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1540,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1540,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 1548,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1547,
+      "deltaMs": -15.4
+    },
+    {
+      "tick": 1551,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1551,
+      "deltaMs": 0.8
+    },
+    {
+      "tick": 1564,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1564,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 1567,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1567,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 1575,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1575,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 1578,
+      "foot": "RF",
+      "gait": "gallop",
+      "poseTick": 1578,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 1591,
+      "foot": "LH",
+      "gait": "gallop",
+      "poseTick": 1591,
+      "deltaMs": 1.3
+    },
+    {
+      "tick": 1595,
+      "foot": "RH",
+      "gait": "gallop",
+      "poseTick": 1595,
+      "deltaMs": 0.9
+    },
+    {
+      "tick": 1603,
+      "foot": "LF",
+      "gait": "gallop",
+      "poseTick": 1603,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1609,
+      "foot": "RF",
+      "gait": "canter",
+      "poseTick": 1611,
+      "deltaMs": 34.1
+    },
+    {
+      "tick": 1622,
+      "foot": "LH",
+      "gait": "canter",
+      "poseTick": 1622,
+      "deltaMs": 0.9
+    },
+    {
+      "tick": 1632,
+      "foot": "RH",
+      "gait": "canter",
+      "poseTick": 1632,
+      "deltaMs": 1.5
+    },
+    {
+      "tick": 1632,
+      "foot": "LF",
+      "gait": "canter",
+      "poseTick": 1632,
+      "deltaMs": -11.5
+    },
+    {
+      "tick": 1643,
+      "foot": "RF",
+      "gait": "canter",
+      "poseTick": 1643,
+      "deltaMs": 3.4
+    },
+    {
+      "tick": 1659,
+      "foot": "LH",
+      "gait": "trot",
+      "poseTick": 1659,
+      "deltaMs": 1.7
+    },
+    {
+      "tick": 1659,
+      "foot": "RF",
+      "gait": "trot",
+      "poseTick": 1659,
+      "deltaMs": -11.3
+    },
+    {
+      "tick": 1677,
+      "foot": "RH",
+      "gait": "trot",
+      "poseTick": 1677,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 1677,
+      "foot": "LF",
+      "gait": "trot",
+      "poseTick": 1677,
+      "deltaMs": -11.6
+    },
+    {
+      "tick": 1696,
+      "foot": "LH",
+      "gait": "trot",
+      "poseTick": 1696,
+      "deltaMs": 1.6
+    },
+    {
+      "tick": 1696,
+      "foot": "RF",
+      "gait": "trot",
+      "poseTick": 1696,
+      "deltaMs": -11.4
+    },
+    {
+      "tick": 1715,
+      "foot": "RH",
+      "gait": "trot",
+      "poseTick": 1715,
+      "deltaMs": 1.2
+    },
+    {
+      "tick": 1715,
+      "foot": "LF",
+      "gait": "trot",
+      "poseTick": 1715,
+      "deltaMs": -11.8
+    },
+    {
+      "tick": 1734,
+      "foot": "LH",
+      "gait": "trot",
+      "poseTick": 1734,
+      "deltaMs": 1.9
+    },
+    {
+      "tick": 1734,
+      "foot": "RF",
+      "gait": "trot",
+      "poseTick": 1734,
+      "deltaMs": -11.1
+    },
+    {
+      "tick": 1752,
+      "foot": "RH",
+      "gait": "trot",
+      "poseTick": 1752,
+      "deltaMs": 1.4
+    },
+    {
+      "tick": 1752,
+      "foot": "LF",
+      "gait": "trot",
+      "poseTick": 1752,
+      "deltaMs": -11.6
+    },
+    {
+      "tick": 1771,
+      "foot": "LH",
+      "gait": "trot",
+      "poseTick": 1771,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1771,
+      "foot": "RF",
+      "gait": "trot",
+      "poseTick": 1771,
+      "deltaMs": -12
+    },
+    {
+      "tick": 1790,
+      "foot": "RH",
+      "gait": "trot",
+      "poseTick": 1790,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1790,
+      "foot": "LF",
+      "gait": "trot",
+      "poseTick": 1790,
+      "deltaMs": -12
+    },
+    {
+      "tick": 1809,
+      "foot": "LH",
+      "gait": "trot",
+      "poseTick": 1809,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1809,
+      "foot": "RF",
+      "gait": "trot",
+      "poseTick": 1809,
+      "deltaMs": -12
+    },
+    {
+      "tick": 1827,
+      "foot": "RH",
+      "gait": "trot",
+      "poseTick": 1827,
+      "deltaMs": 2.9
+    },
+    {
+      "tick": 1827,
+      "foot": "LF",
+      "gait": "trot",
+      "poseTick": 1827,
+      "deltaMs": -10.1
+    },
+    {
+      "tick": 1846,
+      "foot": "LH",
+      "gait": "trot",
+      "poseTick": 1846,
+      "deltaMs": 3.3
+    },
+    {
+      "tick": 1846,
+      "foot": "RF",
+      "gait": "trot",
+      "poseTick": 1846,
+      "deltaMs": -9.7
+    },
+    {
+      "tick": 1865,
+      "foot": "RH",
+      "gait": "trot",
+      "poseTick": 1865,
+      "deltaMs": 1.1
+    },
+    {
+      "tick": 1865,
+      "foot": "LF",
+      "gait": "trot",
+      "poseTick": 1865,
+      "deltaMs": -11.9
+    },
+    {
+      "tick": 1883,
+      "foot": "RH",
+      "gait": "canter",
+      "poseTick": 1889,
+      "deltaMs": 101.2
+    },
+    {
+      "tick": 1894,
+      "foot": "LH",
+      "gait": "canter",
+      "poseTick": 1894,
+      "deltaMs": 2.9
+    },
+    {
+      "tick": 1894,
+      "foot": "RF",
+      "gait": "canter",
+      "poseTick": 1894,
+      "deltaMs": -10.1
+    },
+    {
+      "tick": 1904,
+      "foot": "LF",
+      "gait": "canter",
+      "poseTick": 1904,
+      "deltaMs": 1
+    },
+    {
+      "tick": 1918,
+      "foot": "RH",
+      "gait": "canter",
+      "poseTick": 1918,
+      "deltaMs": 5.8
+    },
+    {
+      "tick": 1928,
+      "foot": "LH",
+      "gait": "canter",
+      "poseTick": 1928,
+      "deltaMs": 0.7
+    },
+    {
+      "tick": 1928,
+      "foot": "RF",
+      "gait": "canter",
+      "poseTick": 1928,
+      "deltaMs": -12.3
+    }
+  ]
+}

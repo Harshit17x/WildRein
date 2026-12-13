@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {beats} from '../ride/stride.ts'
 import {feet,sampleFoot,type Foot} from '../ride/footfall.ts'
 import type {RideState} from '../ride/horse.ts'
 import {clamp,world} from '../world/surface.ts'
@@ -44,7 +45,13 @@ export function animator(model:T.Object3D){
    f=fore?-.28*foldAt+smooth((t-.44)*2.5)*.43:-.36+.62*smooth((t-.19)*2)
    y=foldAt*(fore?.51:.39)
    fold=foldAt*(fore?1.23:1)
-  }else if(land>0){
+   // Start reaching for the actual first supporting foreleg on descent.
+   if(h.gait==='gallop'||h.gait==='canter'){
+    const u=smooth((flight-.68)/.32)
+    const plant=sampleFoot(id,h.gait,h.speed,h.lead,beats[h.gait].at(-1)![0]+.001)
+    f=mix(f,plant.f,u);y=mix(y,plant.y,u);fold=mix(fold,plant.fold,u)
+   }
+  }else if(land>0&&h.gait!=='gallop'&&h.gait!=='canter'){
    const u=smooth(land/.23)
    f=mix(f,fore?.43:.26,u)
    fold*=1-u;y*=1-u
@@ -54,7 +61,7 @@ export function animator(model:T.Object3D){
   f=mix(from.f,f,v);y=mix(from.y,y,v);fold=mix(from.fold,fold,v)
   const sn=Math.sin(h.yaw),cs=Math.cos(h.yaw)
   let side=x
-  const stance=terrain&&target.planted&&h.grounded&&land<=0&&v===1&&weight>.98
+  const stance=terrain&&target.planted&&h.grounded&&(land<=0||h.gait==='canter'||h.gait==='gallop')&&v===1&&weight>.98
   if(stance){
    if(!state.lock){
     state.wx=h.x+cs*x+sn*(home+f)
@@ -110,11 +117,11 @@ export function animator(model:T.Object3D){
  function pose(h:RideState,time:number,dt=0,terrain=false,motion=1,low=0){
   const key=h.grounded?h.gait+h.lead:'flight'
   if(key!==previous||!dt){
-   blend=previous&&dt?0:1
+   blend=previous&&dt&&!(previous==='flight'&&(h.gait==='gallop'||h.gait==='canter'))?0:1
    for(let i=0;i<4;i++){Object.assign(start[i],prev[i]);prev[i].lock=false}
    previous=key
   }
-  blend=Math.min(1,blend+dt/(h.grounded?.123:.076))
+  blend=Math.min(1,blend+dt/(h.grounded?.084:.076))
   const phase=h.cycle*tau,effort=clamp(Math.abs(h.speed)/15,0,1)
   const walk=h.gait==='walk',trot=h.gait==='trot'
   const run=h.gait==='canter'||h.gait==='gallop'
