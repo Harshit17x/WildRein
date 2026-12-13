@@ -80,6 +80,24 @@ export class RideSound {
   src.start(ac.currentTime+delay)
   this.played++
  }
+ chime(){
+  const ac=this.context
+  if(!ac||this.muted||this.paused||ac.state!=='running')return
+  const stereo=ac.createStereoPanner()
+  stereo.pan.value=-.73;stereo.connect(this.master)
+  for(const [pitch,delay] of [[493.88,0],[659.26,.59]]){
+   const t=ac.currentTime+delay
+   for(const [ratio,weight] of [[.5,.037],[1,.113],[1.503,.04],[2.01,.031],[2.73,.024],[4.21,.009]]){
+    const tone=ac.createOscillator(),a=ac.createGain()
+    tone.frequency.value=pitch*ratio
+    a.gain.setValueAtTime(0,t)
+    a.gain.linearRampToValueAtTime(weight,t+.011)
+    a.gain.exponentialRampToValueAtTime(.00008,t+3.1/Math.sqrt(ratio))
+    tone.connect(a).connect(stereo);tone.start(t);tone.stop(t+4.6)
+   }
+   this.played++
+  }
+ }
  signal(duck:boolean){
   const ac=this.context
   if(!ac||this.paused||this.muted||ac.state!=='running')return
@@ -116,7 +134,7 @@ export class RideSound {
  update(h:RideState){
   if(!this.context||this.paused||this.muted)return
   const t=this.context.currentTime,v=Math.abs(h.speed)/18
-  this.wind.gain.setTargetAtTime((.038+.33*v*v+.01*Math.sin(t))*(1-h.duck*.54),t,.14)
+  this.wind.gain.setTargetAtTime((.038+.33*v*v+.01*Math.sin(t))*(1-h.duck*.54)*(1-h.listen*.67),t,.14)
   this.river.gain.setTargetAtTime(.14*clamp(1-Math.abs(h.z+B)/39,0,1),t,.17)
   const exhale=Math.max(0,Math.sin(h.cycle*Math.PI*2-.5))**2
   this.breath.gain.setTargetAtTime(.012*(1+Math.sin(t*2.1))+.18*v*exhale+(100-h.stamina)*.00038,t,.053)

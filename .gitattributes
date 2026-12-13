@@ -1,5 +1,8 @@
 # Preserve exact bytes for the tested, self-contained builds on Windows.
 output/Wildrein-Phase-2.html -text -diff
+output/Wildrein-Phase-3.html -text -diff
+*.webp binary
+*.bin binary
 output/Wildrein-Mustang-Study.html -text -diff
 *.glb binary
 *.blend binary

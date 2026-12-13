@@ -17,7 +17,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <aside><div id="gait" class="caps">Rest</div><span id="speed">0</span> <small>km/h</small>
  <div class="meter" aria-label="Stamina"><div id="fill"></div></div></aside>
  <div id="tips"><kbd>W</kbd> Ride <kbd>A</kbd><kbd>D</kbd> Steer <kbd>S</kbd> Brake <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump <kbd>E</kbd> Duck</div>
- <div id="toast" role="status"></div>
+ <div id="listen" role="status"></div><div id="toast" role="status"></div>
  <div id="touch"><div id="stick" aria-label="Steer and ride"><span></span></div>
  <button id="sprint">Sprint</button><button id="duck">Duck</button><button id="jump">Jump</button></div>
  <dialog aria-labelledby="pauseTitle">
@@ -38,7 +38,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
   $('toast').textContent=s;until=performance.now()+seconds*1000
  }
  function reset(){lastTime=-1;last='';announced='';say('')}
- function update(h:RideState,now:number){
+ function update(h:RideState,now:number,caption=''){
   if(now-lastTime<55)return
   lastTime=now
   const s=-h.z
@@ -55,6 +55,8 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
   $('fill').style.background=h.exhausted?'#ef8e68':''
   $('tips').classList.toggle('away',h.distance>28)
   const cue=approach(h),toast=$('toast')
+  const message=cue?'':caption
+  if($('listen').textContent!==message)$('listen').textContent=message
   let action=''
   if(cue){
    const {duck,label,now:ready,id}=cue

@@ -56,3 +56,25 @@ test('twenty sprints and reversals with out-of-order and rejected requests',asyn
  for(const id of installed)assert.ok(tiles.active.has(id))
  tiles.seek(0,0);assert.equal(installed.size,0);assert.equal(tiles.active.size,0)
 })
+
+import {Lookout} from '../src/ride/lookout.ts'
+import {horse} from '../src/ride/horse.ts'
+test('the bridge clue is directional, never takes the reins and does not retrigger on the return',()=>{
+ const cue=new Lookout(),h=horse(0,-B+17)
+ h.speed=12
+ assert.ok(cue.update(h,0))
+ h.tick+=9
+ assert.equal(cue.update(h,0),false)
+ assert.ok(h.listen>.9&&cue.caption(h).includes('left'))
+ cue.update(h,Math.atan2(survey.arch.x,survey.arch.s+h.z))
+ assert.ok(cue.caption(h).includes('missing'))
+ assert.equal(h.yaw,0);assert.equal(h.speed,12)
+ h.tick+=240;h.yaw=Math.PI
+ assert.equal(cue.update(h,0),false);assert.equal(h.listen,0);assert.equal(cue.caption(h),'')
+ cue.reset();assert.equal(cue.update(h,0),false)
+ h.yaw=0;assert.ok(cue.update(h,0))
+})
+test('corrupt detail cannot install a partial scene',()=>{
+ assert.throws(()=>unpack(Uint8Array.of(1,2,3)))
+ assert.throws(()=>unpack(Uint8Array.of(0,0,0,0,44,1,1,1)))
+})

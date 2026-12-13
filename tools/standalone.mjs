@@ -1,4 +1,4 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises'
+import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 const license=await readFile('node_modules/three/LICENSE','utf8')
@@ -14,7 +14,9 @@ assert(!/<\/script/i.test(js))
 const bytes=await readFile('public/packs/mustang/sienna.glb.gz')
 const html=entry.replace('</body>',()=>'<script type="application/octet-stream" id="mare-bytes">'+bytes.toString('base64')+'</script></body>').replace(script[0],()=>'<script type="module">'+js+'</script>').replace(style[0],()=>'<style>'+css+'</style>')
 await mkdir('output',{recursive:true})
-const file='output/Wildrein-Phase-2.html'
-await writeFile(file,html)
-await writeFile('output/Wildrein-Mustang-Study.html',html.replace('<body>','<body data-study>').replace('The Mill Trail','Sienna'))
-console.log(file,Buffer.byteLength(html),createHash('sha256').update(html).digest('hex'))
+const file='output/Wildrein-Phase-3.html'
+const pack={}
+for(const name of (await readdir('public/packs/valley')).sort())pack[name]=(await readFile('public/packs/valley/'+name)).toString('base64')
+const standalone=html.replace('</body>',()=>'<script type="application/json" id="valley-data">'+JSON.stringify(pack)+'</script></body>')
+await writeFile(file,standalone)
+console.log(file,Buffer.byteLength(standalone),createHash('sha256').update(standalone).digest('hex'))

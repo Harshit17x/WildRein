@@ -15,7 +15,7 @@ export interface RideEvent {
 }
 export function horse(x=0,z=0,yaw=0){
  return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,braking:0,vy:0,grounded:true,
-  tick:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
+  tick:0,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
   backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
   landing:0,refusal:0,landTick:-100,lastBeat:-100,distance:0,surface:materialAt(x,z)}

@@ -3,12 +3,12 @@ import {preview} from 'vite'
 import {pilot} from './pilot.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const root='review/P02/'
+const root='review/P03/'
 await mkdir(root,{recursive:true})
 const long=process.argv.includes('--soak'),video=process.argv.includes('--video')
-const safe=process.argv.includes('--safe')
+const safe=process.argv.includes('--safe'),balanced=process.argv.includes('--balanced')
 const profile=process.argv.includes('--profile')
-const label=profile?'profile':long?'soak':video?'movie':safe?'safe':'ride'
+const label=balanced?'balanced':profile?'profile':long?'soak':video?'movie':safe?'safe':'ride'
 const server=await preview({base:'/wildrein/',preview:{port:0,host:'127.0.0.1'}})
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
 const page=await browser.newPage({viewport:{width:1280,height:720}})
@@ -45,12 +45,12 @@ try{
  })
  await page.goto(server.resolvedUrls.local[0]+'?review=1')
  await wait(()=>window.rideReview?.frames>20)
- if(safe){
-  await page.evaluate(()=>{
+ if(safe||balanced){
+  await page.evaluate(level=>{
    const quality=document.getElementById('quality')
-   quality.value='safe'
+   quality.value=level
    quality.dispatchEvent(new Event('change'))
-  })
+  },safe?'safe':'balanced')
   await page.waitForTimeout(1200)
  }
  const host=await page.evaluate(()=>{
@@ -60,7 +60,7 @@ try{
     readyMs:r.ms,downloadBytes:[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].reduce((a,b)=>a+b.encodedBodySize,0)}
  })
  console.log(host)
- if(!long&&!video&&!profile)await shot(safe?'safe':'departure')
+ if(!long&&!video&&!profile&&!balanced)await shot(safe?'safe':'departure')
  await page.keyboard.down('w')
  if(video){
   await page.evaluate(()=>{
@@ -127,7 +127,7 @@ try{
    await page.waitForTimeout(30000)
    console.log(await page.evaluate(()=>[runStats.loops,rideReview.h.tick,rideReview.h.x,rideReview.h.z,rideReview.session.paused]))
   }
- }else if(safe||profile){
+ }else if(safe||profile||balanced){
   await wait(()=>runStats.loops>0,80000)
  }else if(video){
   await wait(()=>performance.now()-rideIntervalStart>31200,47000)

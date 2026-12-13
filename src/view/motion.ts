@@ -150,7 +150,7 @@ export function animator(model:T.Object3D){
   const blink=Math.max(0,Math.cos(1.28+time*1.498+Math.sin(.832*time)*.53))**204
   for(const k of ['L','R']){
    const s=k==='R'?1:-1
-   const listen=Math.max(0,Math.sin(time*1.52+2*s+Math.sin(time*.78)*.68))**11
+   const listen=Math.max(k==='L'?h.listen:0,Math.max(0,Math.sin(time*1.52+2*s+Math.sin(time*.78)*.68))**11)
    b['Ear'+k].rotation.set(.36*listen+.66*tuck-.13*effort+.039*Math.sin(time*3.1+s),
       s*(.11+.97*listen+.23*Math.max(0,s*h.turn)),-s*(.049+.22*listen))
    b['Eye'+k].scale.y=1-.966*blink

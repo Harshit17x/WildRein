@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "trace": "node tools/trace.mjs"
+    "trace": "node tools/trace.mjs",
+    "bake:valley": "node tools/world/bake.mjs",
+    "budget": "node tools/world/budget.mjs"
   },
   "dependencies": {
     "three": "0.187.0"

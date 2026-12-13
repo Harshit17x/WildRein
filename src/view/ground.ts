@@ -1,102 +1,105 @@
 import * as T from 'three'
-import {B,F,ease,halfDeck,terrain,trailX,trailWidth} from '../world/surface.ts'
+import {B,F,halfDeck,trailX,trailWidth,ease,terrain} from '../world/surface.ts'
+import {cellIds,columns,bypass,chunk,survey} from '../world/land.ts'
 import {meshData,randomSource} from './geometry.ts'
-
-export function ground(scene:T.Scene){
- const rand=randomSource(190)
- const pos:number[]=[],col:number[]=[],idx:number[]=[]
- const field=new T.Color('#87963c'),sun=new T.Color('#babb50')
- const clay=new T.Color('#c09464'),light=new T.Color('#e2bd85')
- const sides=[-360,-200,-112,-60,-42,-34,-28,-24,-20,-17,-14,-12,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,12,14,17,20,24,28,34,42,60,112,200,360]
- const stops=[-480,-240,-100,-60,-40,-25,-18]
- for(let i=0;i<425;i++)stops.push(-16+i)
- stops.push(B-halfDeck,B+halfDeck)
- stops.sort((a,b)=>a-b)
- stops.push(440,530,675)
- for(let j=0;j<stops.length;j++){
-  const s=stops[j],cx=trailX(s)
-  for(let i=0;i<sides.length;i++){
-   const side=sides[i],d=Math.abs(side)
-   const x=cx+side,y=terrain(x,-s)
-   const hill=ease((d-20)/85)
-   pos.push(x,y,-s)
-   const c=field.clone().lerp(sun,.4+.2*Math.sin(x*.32+s*.06)+rand()*.4)
-   const a=side-(s-F)*.04
-   const bypass=ease((28-Math.abs(s-F))/15)*ease((2.5-Math.abs(Math.abs(a)-7.7))/1.3)
-   const wt=Math.max(ease((trailWidth(s)+.8-d+(rand()-.5)*1.32)/1.48),bypass)
-   c.lerp(clay.clone().lerp(light,Math.abs(d-2)<.6?.75:.31+rand()*.36),wt)
-   c.multiplyScalar((.85+rand()*.22)*(1-hill*.3))
-   if(Math.abs(s-B)<halfDeck)c.lerp(clay,.76)
-   col.push(c.r,c.g,c.b)
-   const k=j*sides.length+i,n=sides.length
-   if(i&&j)idx.push(k-n-1,k-n,k,k-n-1,k,k-1)
-  }
+import type {Maps} from './valley/assets.ts'
+const {west,south,width,length}=survey.mask
+export const shadeUV=`vec2 shadowUv(vec3 p){return vec2((p.x+`+(-west).toFixed(1)+`)/`+width.toFixed(1)+`,1.-(-p.z+`+(-south).toFixed(1)+`)/`+length.toFixed(1)+`);}\n`
+export function ground(scene:T.Scene,maps:Maps){
+ const material=new T.MeshLambertMaterial({vertexColors:true})
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.grit={value:maps.grit};shader.uniforms.shadeTex={value:maps.ao}
+  const vary='varying vec3 p; varying vec4 road;\n'
+  shader.vertexShader=vary+'attribute vec4 track;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\np=position;road=track;')
+  shader.fragmentShader=vary+'uniform sampler2D grit,shadeTex;\n'+shadeUV+shader.fragmentShader.replace('#include <color_fragment>',`
+   vec2 xz=p.xz;
+   vec3 soil=texture2D(grit,xz*.155).rgb;
+   float broad=texture2D(grit,xz*.032).g-.675;
+   float shade=pow(texture2D(shadeTex,shadowUv(p)).r,1.9);
+   float fringe=(soil.r-.66)*.98+broad*1.68;
+   float d=abs(road.x+.145*sin(p.z*.32)+fringe*.29);
+   float main=1.-smoothstep(-.83,.65,d-road.y+fringe);
+   float detour=(1.-smoothstep(1.15,1.99,abs(d-road.z)+fringe))*road.w;
+   float weight=max(main,detour);
+   float lane=(1.-smoothstep(.105,.54,abs(d-1.21-.13*cos(p.z*.72)+fringe*.19)))*main;
+   float bank=1.-smoothstep(10.,13.45,abs(p.z+`+B.toFixed(4)+`));
+   vec3 field=vColor.rgb*(.89+soil.g*.19+broad*.86);
+   vec3 clay=mix(vec3(.52,.312,.195),vec3(.786,.552,.327),.22+lane*.37+broad*1.14);
+   clay*=.44+soil*.83;
+   clay*=1.-.34*smoothstep(2.1,3.8,d);
+   vec3 base=mix(field,clay,weight);
+   base=mix(base,vec3(.26,.183,.11)*soil,bank);
+   diffuseColor.rgb*=base*mix(vec3(.15,.24,.42),vec3(1.),shade);
+  `)
  }
- const canvas=document.createElement('canvas')
- canvas.width=canvas.height=512
- const ctx=canvas.getContext('2d')!
- ctx.fillStyle='#f9f9f9';ctx.fillRect(0,0,512,512)
- for(let i=0;i<28000;i++){
-  const size=rand()**6*5+.45
-  ctx.fillStyle=rand()<.4?'rgba(255,255,255,.5)':'rgba(52,32,13,.15)'
-  ctx.fillRect(rand()*512,rand()*512,size,size*rand()*1.7)
- }
- const map=new T.CanvasTexture(canvas)
- map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4
- const mesh=meshData(pos,col,idx,new T.MeshLambertMaterial({vertexColors:true,map}))
- const uv=[]
- for(let i=0;i<pos.length;i+=3)uv.push(pos[i]/7,pos[i+2]/7)
- mesh.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- mesh.receiveShadow=true
- scene.add(mesh)
- const water=new T.Mesh(new T.PlaneGeometry(470,halfDeck*2,180,12),new T.MeshPhongMaterial({color:0x539795,shininess:42,specular:0xffeed2}))
- water.rotation.x=-Math.PI/2;water.position.set(0,-1.13,-B)
- const w=water.geometry.attributes.position
- for(let i=0;i<w.count;i++)w.setZ(i,rand()*.14)
- water.geometry.computeVertexNormals()
- water.receiveShadow=true
- scene.add(water)
-}
-export function meadow(scene:T.Scene){
- const rand=randomSource(1703)
- const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
- const palette=['#748838','#9ea746','#a8b544','#c4bb55','#64813c'].map(s=>new T.Color(s))
- const white=new T.Color('#fff5c7'),gold=new T.Color('#ffb51b')
- const cells:T.Mesh[]=[]
- for(let section=-1;section<9;section++){
-  const p:number[]=[],cs:number[]=[],idx:number[]=[]
-  for(let i=0;i<2300;i++){
-   const s=(section+rand())*40
-   if(Math.abs(s-B)<halfDeck) continue
-   const width=trailWidth(s)
-   let d=width-.5+rand()**2*19
-   if(Math.abs(s-F)<24&&d<10)d+=9
-   const x=trailX(s)+(rand()<.5?-d:d),z=-s
-   const y=terrain(x,z)-.04
-   const scale=(.1+rand()*.32)*ease((d-width+1)/2)
-   const c=palette[Math.floor(rand()*palette.length)]
-   const flower=rand()<.105
-   for(let j=0;j<3;j++){
-    const k=p.length/3
-    const off=rand()*.32-.16,sz=scale*(.6+rand()*.67)
-    const w=(.018+rand()*.05),dx=(rand()-.5)*.31+.04,top=x+off+dx
-    p.push(x+off-w,y,z,x+off+w,y,z+.04,top,y+sz,z+.07)
-    for(const v of [.64,.66,1.15])cs.push(c.r*v,c.g*v,c.b*v)
-    idx.push(k,k+1,k+2)
-    if(flower&&j===1){
-     const hue=rand()<.75?gold:white
-     const r=.04+rand()*.059
-     p.push(top-r,y+sz,z+.069,top,y+sz+r,z+.09,top+r,y+sz,z+.06,top,y+sz-r,z+.06)
-     for(let a=0;a<4;a++)cs.push(hue.r,hue.g,hue.b)
-     idx.push(k+3,k+4,k+5,k+5,k+6,k+3)
-    }
+ const rand=randomSource(19)
+ const moss=new T.Color(0x5c803c),hay=new T.Color(0xbac350),blue=new T.Color(0x437762)
+ for(const id of cellIds){
+  const p:number[]=[],c:number[]=[],idx:number[]=[],uv:number[]=[]
+  const stops=Array.from({length:chunk+1},(_,j)=>id*chunk+j)
+  if(id===-1)stops.unshift(-360,-260,-170,-122,-95,-75)
+  if(id===5)stops.push(404,424,465,530,620,698)
+  for(const edge of [B-halfDeck,B+halfDeck])if(edge>stops[0]&&edge<stops.at(-1)!)stops.push(edge)
+  stops.sort((a,b)=>a-b)
+  for(const s of stops){
+   const line=columns(s)
+   for(const [j,[x,y,z]] of line.entries()){
+    const side=x-trailX(s),d=Math.abs(side),k=p.length/3,n=line.length
+    const mound=ease((d-32)/93)
+    const ridge=mound*(3*Math.sin(x*.064+z*.051)+3*Math.sin(z*.053-x*.027)+3*Math.cos(x*.09))
+    p.push(x,y+ridge*ease((d-70)/67)*ease((Math.abs(s-B)-halfDeck)/30),z)
+    const v=.41+.17*Math.sin(.23*x+.041*s)+.21*Math.sin(x*.12-s*.34)+.25*rand()
+    const color=moss.clone().lerp(hay,v).lerp(blue,.73*mound).multiplyScalar(1-.3*mound)
+    c.push(color.r,color.g,color.b)
+    uv.push(side,trailWidth(s),bypass(s),ease((33-Math.abs(s-F))/11))
+    if(j&&k>=n)idx.push(k-n-1,k-n,k,k-n-1,k,k-1)
    }
   }
-  const mesh=meshData(p,cs,idx,mat)
-  mesh.receiveShadow=true
-  cells.push(mesh);scene.add(mesh)
+  const mesh=meshData(p,c,idx,material)
+  mesh.geometry.setAttribute('track',new T.Float32BufferAttribute(uv,4))
+  // Share normals across chunk boundaries as well as positions.
+  const normals=mesh.geometry.attributes.normal
+  const v=new T.Vector3()
+  for(let i=0;i<p.length;i+=3){
+   const x=p[i],z=p[i+2]
+   if(Math.abs(x-trailX(-z))>70)continue
+   v.set(terrain(x-.3,z)-terrain(x+.3,z),.6,terrain(x,z-.3)-terrain(x,z+.3)).normalize()
+   normals.setXYZ(i/3,v.x,v.y,v.z)
+  }
+  mesh.name='Resident trail '+id
+  mesh.receiveShadow=true;scene.add(mesh)
  }
- return (z:number)=>{
-  for(let i=0;i<cells.length;i++)cells[i].visible=Math.abs((i-.5)*40+z)<117
- }
+}
+
+export function river(scene:T.Scene,maps:Maps,time:{value:number}){
+ const water=new T.Mesh(new T.PlaneGeometry(590,halfDeck*2,120,15),new T.ShaderMaterial({
+  uniforms:{clock:time,textureGrain:{value:maps.grit},sky:{value:maps.alpine}},
+  vertexShader:`uniform float clock; varying vec3 pos;
+   void main(){
+    pos=(modelMatrix*vec4(position,1.)).xyz;
+    pos.y+=.047*sin(pos.x*.8+pos.z*2.-clock*2.4)+.029*cos(pos.x*1.9+pos.z*.79-clock*3.);
+    gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
+   }`,
+  fragmentShader:`uniform float clock;uniform sampler2D textureGrain,sky;varying vec3 pos;
+   void main(){
+    vec2 uv=pos.xz;float t=clock;
+    vec2 grain=texture2D(textureGrain,uv*vec2(.036,.137)-vec2(.031*t,.005*t)).rg-.66;
+    float a=sin(uv.x*3.44+uv.y*4.18-2.3*t+grain.x*9.);
+    float b=cos(uv.y*7.+uv.x*1.3-2.*t+grain.y*12.);
+    vec3 n=normalize(vec3(a*.054+grain.x*.46,1.,b*.084+grain.y*.56));
+    vec3 eye=normalize(cameraPosition-pos),dir=reflect(-eye,n);
+    vec3 clouds=texture2D(sky,vec2(atan(dir.x,-dir.z)*.31831+.698,.28+abs(dir.y)*.97)).rgb;
+    float bank=smoothstep(6.,11.7,abs(pos.z+`+B.toFixed(3)+`));
+    vec3 bed=mix(vec3(.07,.379,.409),vec3(.33,.64,.55),bank+grain.x*.55);
+    vec3 color=mix(bed,clouds,.11+.65*pow(1.-clamp(dot(n,eye),0.,1.),3.));
+    float spark=dot(dir,normalize(vec3(-.74,.42,-.95)));
+    color+=vec3(1.,.92,.65)*smoothstep(.992,.9999,spark);
+    color+=vec3(.27,.38,.39)*smoothstep(.94,1.44,grain.x*2.+a*.4+b*.39+bank*.32);
+    color*=.66+.34*smoothstep(3.9,6.4,abs(pos.x));
+    gl_FragColor=vec4(mix(color,vec3(.72,.80,.85),smoothstep(60.,245.,distance(cameraPosition,pos))),1.);
+   }`
+ }))
+ water.rotation.x=-Math.PI/2;water.position.set(0,-1.13,-B)
+ scene.add(water)
 }

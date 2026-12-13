@@ -68,3 +68,7 @@ body>p,main>p{padding:3em;font:24px Georgia,serif}
 @media(max-height:530px){dialog{padding:15px 24px}h1{font-size:26px;margin:5px 0}label{padding:5px 0}dialog p{margin:8px 0;font-size:13px}}
 #touch button:active{background:#314636}
 @media(max-width:480px){#touch #duck{right:89px}#touch button{width:63px;height:63px}#touch #sprint{bottom:71px}#stick{left:13px;width:94px;height:94px}#distance{display:block;padding:0}nav button{width:37px;height:37px}#toast{max-width:96vw;white-space:normal}}
+#listen{pointer-events:none;position:absolute;top:calc(var(--edge) + 68px);left:var(--edge);background:#102820ce;border-left:3px solid var(--gold);padding:9px 14px;font:italic 18px Georgia,serif;color:#fff5d6;text-shadow:0 1px 4px #151f19}
+#listen::before{content:'‹  ♫';color:#ffdc93;margin-right:12px;font-style:normal}
+#listen:empty{display:none}
+@media(pointer:coarse),(max-width:700px){#listen{font-size:14px;top:27%;left:auto;right:3%;padding:7px 9px}}

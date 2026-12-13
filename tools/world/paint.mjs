@@ -104,7 +104,7 @@ export function paint({shades,mask}){
   }else{
    const colors=['#444828','#697025','#8e952c','#b2ab3e','#c8be54','#e0cd6b']
    for(let i=0;i<(n===9?20:185);i++){
-    const x=54+r()*286,h=(.34+r()*.66)*(n===10?315:n===5?359:n===4?276:173)
+    const x=57+r()*277,h=(.22+r()*.78)*(n===10?315:n===5?359:n===4?276:173)
     const dx=(x-200)*.28+36*(r()-.5)
     const gradient=c.createLinearGradient(x,397,x+dx,396-h)
     gradient.addColorStop(0,'#434121');gradient.addColorStop(.48,pick(colors,r()*3+1))

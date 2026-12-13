@@ -4,8 +4,10 @@ import { Session } from './app/session.ts'
 import { local } from './platform/local.ts'
 import { Actions,rideKeys } from './input/actions.ts'
 import { horse,stepHorse,type RideEvent } from './ride/horse.ts'
+import { Lookout } from './ride/lookout.ts'
 import { Trail } from './ride/trail.ts'
 import { world } from './world/surface.ts'
+import { landscape,type Maps } from './view/valley/assets.ts'
 import { valley } from './view/valley.ts'
 import { obstacles } from './view/efforts.ts'
 import { mount, mareAsset } from './view/horse.ts'
@@ -28,10 +30,11 @@ else {
  window.addEventListener('keydown',down)
  window.addEventListener('keyup',up)
  window.addEventListener('blur',release)
- mareAsset().then(asset=>{
+ const inspect=location.hash==='#study'||document.body.hasAttribute('data-study')
+ Promise.all([mareAsset(),inspect?undefined:landscape()]).then(([asset,maps])=>{
   game.replaceChildren()
-  if(location.hash==='#study'||document.body.hasAttribute('data-study'))study(game,canvas,gl,asset)
-  else start(gl,asset,loadingKeys)
+  if(!maps)study(game,canvas,gl,asset)
+  else start(gl,asset,loadingKeys,maps)
  }).catch(error=>{
   console.error(error)
   game.innerHTML='<p role="alert">Unable to saddle Sienna. Reload the page or open the complete offline build.</p>'
@@ -42,13 +45,13 @@ else {
  })
 }
 
-function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>){
+function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,maps:Maps){
  const debug=new URLSearchParams(location.search).has('review')
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
  const scene=new T.Scene(),view=new RiderCamera()
- const drawWorld=valley(scene),effects=obstacles(scene)
+ const environment=valley(scene,maps),effects=obstacles(scene)
  const mare=debug&&location.search.includes('proxy')?undefined:mount(scene,asset)
  const drawHorse=mare?.draw??proxy(scene)
  const audio=new RideSound(),session=new Session(local)
@@ -56,7 +59,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const a=new Actions(),clock=new Clock()
  for(const key of held)a.press(key)
  game.append(canvas)
- const trail=new Trail()
+ const trail=new Trail(),lookout=new Lookout()
  const ui=hud(game,trail,duck=>audio.signal(duck))
  const menu=$<HTMLDialogElement>('pauseTitle').closest('dialog')!
  const quality=$<HTMLSelectElement>('quality')
@@ -87,9 +90,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   clear();menu.close();audio.setMute(audio.muted,false);audio.unlock()
  }
  function reset(recover=false){
-  if(!recover||trail.complete){trail.reset();recover=false}
+  if(!recover||trail.complete){trail.reset();lookout.reset();recover=false}
   Object.assign(h,recover?trail.recover():horse());Object.assign(prev,h);view.reset()
-  clear();ui.reset();effects.reset()
+  clear();ui.reset();effects.reset();if(recover)lookout.reset()
  }
  function camera(){view.mode=1-view.mode;ui.say(view.mode?'Body camera':'Head camera')}
  function mute(){
@@ -199,6 +202,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   Object.assign(prev,h)
   const command=a.readCommand(h.tick+1)
   stepHorse(h,command,world,events)
+  if(lookout.update(h,view.yaw))audio.chime()
   const milestone=trail.advance(h)
   if(milestone)ui.say(milestone,4)
   for(const e of events){
@@ -215,7 +219,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   events.length=0
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={mare,frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={environment,asset,lookout,mare,frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  renderer.setAnimationLoop(now=>{
   if(session.paused)return
@@ -226,11 +230,11 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   for(const k of keys)frame[k]=prev[k]+(h[k]-prev[k])*alpha
   const time=(h.tick+alpha)/60
   view.update(frame,elapsed)
-  drawWorld(view.camera.position,time)
+  environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
   effects.update(frame,time)
   drawHorse(frame,time,view.comfort?.26:1,view.low)
   audio.update(h)
-  ui.update(h,now)
+  ui.update(h,now,lookout.caption(h))
   renderer.render(scene,view.camera)
   if(first){
    first=false;diagnostics.ms=performance.now()

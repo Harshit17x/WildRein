@@ -9,7 +9,7 @@ export function woodland(){
  for(let i=0;i<4000;i++){
   const s=rand()*582-135,x=rand()*458-203
   const d=Math.abs(x-trailX(s)),grove=Math.sin(x*.157+s*.089)+Math.sin(s*.223-x*.094)
-  const h=(3+rand()*10)*(d>85?1.42:.92)
+  const h=(3+rand()*8)*(d>85?1.05:.85)
   if(d<17||!allowed(x,s,4)||!landmarkClear(x,s,h*.4)||grove<.28&&rand()<.81)continue
   const tile=d>70?14:rand()<.21?13:rand()<.82?2:12
   rows.push([x,s,tile,h*(tile===14?1.23:tile===13?.33:1.14),h,.67+rand()*.38])
@@ -35,7 +35,7 @@ export function herbs(id:number,dense:boolean){
   const patch=Math.sin(s*.67+x*.84)+Math.sin(s*1.46-x*.37)
   const tile=patch>1.08&&rand()<.7?7:patch<-.64&&rand()<.63?6:rand()<.18?8:rand()<.53?4:5
   const h=(.24+rand()*.51)*(tile===4||tile===5?.82:1)
-  items.push([x,s,tile,w,h,.79+rand()*.33])
+  items.push([x,s,tile,w*.79,h,.79+rand()*.33])
  }
  return items
 }
@@ -44,7 +44,7 @@ export function margin(){
  for(let i=0;i<1050;i++){
   const s=rand()*367-23,x=trailX(s)+(rand()>.5?-1:1)*(trailWidth(s)+2+rand()**1.67*24)
   const h=.47+rand()**2*2.15
-  if(allowed(x,s,h)&&Math.sin(s*.74+x*.3)>.13)items.push([x,s,11,h*1.87,h,.61+rand()*.39])
+  if(allowed(x,s,h)&&Math.sin(s*.74+x*.3)>.13)items.push([x,s,11,h*1.52,h,.61+rand()*.39])
  }
  for(const [s0,side] of [[6,1],[17,1],[39,-1],[55,1],[101,-1],[141,1],[156,-1],[207,1],[261,-1],[283,1],[292,-1]]){
   for(let j=0;j<25;j++){

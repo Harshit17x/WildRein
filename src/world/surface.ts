@@ -38,7 +38,7 @@ export function terrain(x:number,z:number){
  const slope=4.5*ease((B-halfDeck-s)/82)+6*ease((s-B-halfDeck)/80)
        -2.5*ease((s-F)/48)+6*ease((s-F-46)/75)
  const side=ease((d-5)/36)*(2.5+2*Math.sin(x*.12+z*.04)+2.2*Math.cos(z*.09-x*.04))
- const hills=ease((d-20)/74)*ease((r-halfDeck)/38)*(20+8*Math.sin(.036*x+.037*s)+5*Math.cos(.07*x-.023*s))
+ const hills=ease((d-21)/85)*ease((r-halfDeck)/47)*(16+7*Math.sin(.036*x+.037*s)+4*Math.cos(.07*x-.023*s))
  return hills+slope+side*ease((r-halfDeck)/17)-3.2*ease((halfDeck-r)/6)
 }
 export interface Point{x:number;z:number}
@@ -59,7 +59,7 @@ add(-130,165,-M-27,-M-26,'edge')
 add(-75,-74,-M-30,20,'edge')
 add(114,115,-M-30,20,'edge')
 export const millX=mill.x+11,millZ=-M-8
-add(millX-3,millX+3,millZ-3,millZ+3,'trunk')
+add(millX-3.94,millX+3.94,millZ-3.94,millZ+3.94,'trunk')
 export const trees=survey.groves.map(([x,s,r])=>[x,-s,r])
 for(const [x,s,r] of survey.houses) add(x-4.3*r,x+4.3*r,-s-4*r,-s+4*r,'trunk')
 const arch=survey.arch
