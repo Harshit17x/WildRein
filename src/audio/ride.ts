@@ -1,0 +1,121 @@
+import type { RideEvent,RideState } from '../ride/horse.ts'
+import { B,clamp,type Surface } from '../world/surface.ts'
+import { randomSource } from '../view/geometry.ts'
+
+// Short procedurally synthesized impacts, prepared once at unlock.
+export class RideSound {
+ private context?:AudioContext
+ private master!:GainNode
+ private wind!:GainNode
+ private river!:GainNode
+ private breath!:GainNode
+ private banks=new Map<string,AudioBuffer[]>()
+ private random=randomSource(372)
+ muted=false
+ paused=false
+ played=0
+ unlock(){
+  if(this.muted||this.paused||!window.AudioContext)return
+  if(this.context){if(this.context.state==='suspended')void this.context.resume().catch(()=>{});return}
+  try{
+   const ac=this.context=new AudioContext()
+   this.master=ac.createGain()
+   this.master.gain.value=.68
+   this.master.connect(ac.destination)
+   const loop=(freq:number,high:number)=>{
+    const buffer=ac.createBuffer(1,3*ac.sampleRate,ac.sampleRate),a=buffer.getChannelData(0)
+    for(let i=0;i<a.length;i++)a[i]=this.random()*2-1
+    const src=ac.createBufferSource(),low=ac.createBiquadFilter(),cut=ac.createBiquadFilter(),amp=ac.createGain()
+    src.buffer=buffer;src.loop=true
+    low.frequency.value=freq;cut.type='highpass';cut.frequency.value=high
+    src.connect(low).connect(cut).connect(amp).connect(this.master)
+    amp.gain.value=0;src.start()
+    return amp
+   }
+   this.wind=loop(580,90);this.river=loop(3600,600);this.breath=loop(1750,470)
+   const tones:Record<Surface| 'creak'|'thump'|'leaves',number[]>={wood:[191,328,467],grass:[82,130,176],dirt:[97,160,255],water:[157,494,321],leaves:[393,862,1406],creak:[460,698],thump:[67,104,184]}
+   for(const [name,freq] of Object.entries(tones)){
+    const variants=[]
+    for(let k=0;k<4;k++){
+     const buffer=ac.createBuffer(1,Math.floor(.34*ac.sampleRate),ac.sampleRate)
+     const data=buffer.getChannelData(0),wood=name==='wood'
+     const rate=.93+this.random()*.14
+     let dull=0
+     for(let i=0;i<data.length;i++){
+      const t=i/ac.sampleRate,q=t*rate
+      const n=this.random()*2-1
+      dull+=(n-dull)*.17
+      let sample=0
+      for(let j=0;j<freq.length;j++){
+       const ph=6.283*freq[j]*(q+.003*(1-Math.exp(-t*130)))
+       sample+=Math.sin(ph)*Math.exp(-t*(wood?19:32)*(1+j*.55))*.33
+      }
+      sample+=dull*Math.exp(-t*35)*.86+n*Math.exp(-t*220)*.34
+      if(name==='grass')sample=.45*sample+dull*Math.exp(-t*23)
+      if(name==='creak')sample=(Math.sin(2800*q+Math.sin(45*q)*15)*.12+dull*.24)*Math.sin(t*12)**2*Math.exp(-t*16)
+      if(name==='water'||name==='leaves'){
+       const splash=name==='water'
+       sample=(splash?dull*2.9+n*.38+Math.sin(2400*t+7500*t*t)*.07:n*.45+dull*.52)*Math.exp(-t*8)*(1+.36*Math.sin(t*82))
+      }
+      data[i]=sample*Math.min(1,t*1200)*Math.min(1,(data.length-i)/120)
+     }
+     variants.push(buffer)
+    }
+    this.banks.set(name,variants)
+   }
+  }catch{this.context=undefined;this.muted=true}
+ }
+ setMute(mute:boolean,paused=this.paused){
+  this.muted=mute;this.paused=paused
+  if(this.context)this.master.gain.setTargetAtTime(paused||mute?0:.68,this.context.currentTime,.012)
+ }
+ private play(id:string,level:number,pan:number,delay=0){
+  const ac=this.context
+  if(!ac||this.paused||this.muted||ac.state!=='running')return
+  const src=ac.createBufferSource(),amp=ac.createGain(),stereo=ac.createStereoPanner()
+  src.buffer=this.banks.get(id)![Math.floor(this.random()*4)]
+  src.playbackRate.value=.96+.09*this.random()
+  amp.gain.value=level;stereo.pan.value=pan
+  src.connect(stereo).connect(amp).connect(this.master)
+  src.start(ac.currentTime+delay)
+  this.played++
+ }
+ signal(duck:boolean){
+  const ac=this.context
+  if(!ac||this.paused||this.muted||ac.state!=='running')return
+  // Two soft notes. Up for takeoff, down to tuck.
+  for(const [index,hz] of (duck?[587,392]:[392,587]).entries()){
+   const tone=ac.createOscillator(),level=ac.createGain(),t=ac.currentTime+index*.082
+   tone.frequency.value=hz
+   level.gain.setValueAtTime(0,t);level.gain.linearRampToValueAtTime(.062,t+.009)
+   level.gain.exponentialRampToValueAtTime(.0001,t+.27)
+   tone.connect(level).connect(this.master)
+   tone.start(t);tone.stop(t+.28)
+  }
+ }
+ event(e:RideEvent){
+  if(e.type==='brush'||e.type==='splash'){
+   const key=e.type==='brush'?'leaves':'water'
+   this.play(key,.9,-.48);this.play(key,.84,.48,.042);this.play(key,.49,.2,.126)
+  }
+  if(e.type==='hoof'){
+   const side=e.foot.startsWith('L')?-1:1
+   const vol=.38+Math.abs(e.speed)*.016
+   this.play(e.surface,vol,side*.21)
+   if(e.foot.includes('+'))this.play(e.surface,vol*.63,-side*.24,.013)
+   if(e.foot.includes('LH')||e.foot.includes('RH'))this.play('creak',.32,-side*.1,.02)
+  }else if(e.type==='land'||e.type==='takeoff'||e.type==='refuse'){
+   this.play('thump',.85,0)
+   this.play(e.surface,.55,.12,.045)
+   if(e.type==='land')this.play(e.surface,.4,-.17,.116)
+  }
+ }
+ update(h:RideState){
+  if(!this.context||this.paused||this.muted)return
+  const t=this.context.currentTime,v=Math.abs(h.speed)/18
+  this.wind.gain.setTargetAtTime((.038+.33*v*v+.01*Math.sin(t))*(1-h.duck*.54),t,.14)
+  this.river.gain.setTargetAtTime(.14*clamp(1-Math.abs(h.z+B)/39,0,1),t,.17)
+  const exhale=Math.max(0,Math.sin(h.cycle*Math.PI*2-.5))**2
+  this.breath.gain.setTargetAtTime(.012*(1+Math.sin(t*2.1))+.18*v*exhale+(100-h.stamina)*.00038,t,.053)
+ }
+}

@@ -1,0 +1,116 @@
+{
+  "label": "soak",
+  "host": {
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "width": 1280,
+    "height": 720,
+    "readyMs": 816.1999999955297,
+    "downloadBytes": 160148
+  },
+  "errors": [],
+  "elapsed": 300.09319999999553,
+  "loops": 5,
+  "drawCalls": 38,
+  "triangles": 196284,
+  "finished": [
+    [
+      3420,
+      637.8560212110758,
+      "Home",
+      8
+    ],
+    [
+      3391,
+      638.0407518543399,
+      "Home",
+      8
+    ],
+    [
+      3391,
+      638.0420415854722,
+      "Home",
+      8
+    ],
+    [
+      3391,
+      637.8776102481382,
+      "Home",
+      8
+    ],
+    [
+      3391,
+      638.0407373526592,
+      "Home",
+      8
+    ]
+  ],
+  "sizes": [
+    "1280x720"
+  ],
+  "active": false,
+  "droppedSeconds": 0,
+  "memory": {
+    "geometries": 40,
+    "textures": 5
+  },
+  "sounds": 3612,
+  "frames": {
+    "frames": 17997,
+    "avgFps": 60,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.9,
+    "max": 33.5,
+    "over50": 0,
+    "over100": 0
+  },
+  "steady": {
+    "frames": 17817,
+    "avgFps": 60,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.9,
+    "max": 33.5,
+    "over50": 0,
+    "over100": 0
+  },
+  "hoofCount": 2231,
+  "woodCount": 198,
+  "clears": 43,
+  "misses": 0,
+  "refusals": 0,
+  "landings": 22,
+  "windows": [
+    {
+      "frames": 5400,
+      "avgFps": 60,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.9,
+      "max": 17.2,
+      "over50": 0,
+      "over100": 0
+    },
+    {
+      "frames": 5400,
+      "avgFps": 60,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.9,
+      "max": 17.5,
+      "over50": 0,
+      "over100": 0
+    },
+    {
+      "frames": 5398,
+      "avgFps": 60,
+      "p50": 16.7,
+      "p95": 16.9,
+      "p99": 16.9,
+      "max": 33.5,
+      "over50": 0,
+      "over100": 0
+    }
+  ]
+}

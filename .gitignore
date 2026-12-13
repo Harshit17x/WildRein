@@ -1,0 +1,17 @@
+node_modules/
+dist/
+test-results/
+test-results-edge/
+playwright-report/
+.cache/
+.superpowers/
+*.log
+review/**/**-trace.json
+review/**/base.json
+review/**/edge.txt
+review/**/empty.html
+assets-src/mustang/surface.*
+*.blend1
+.env
+.env.*
+*.pem

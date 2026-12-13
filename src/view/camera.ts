@@ -1,0 +1,45 @@
+import * as T from 'three'
+import {clamp} from '../world/surface.ts'
+import type {RideState} from '../ride/horse.ts'
+export class RiderCamera {
+ camera=new T.PerspectiveCamera(62,1,.045,960)
+ mode=0
+ comfort=false
+ fov=62
+ zoom=true
+ yaw=0
+ pitch=0
+ low=0
+ bob=0
+ private height=NaN
+ private speed=0
+ private lookX=0
+ private lookY=0
+ look(dx:number,dy:number){
+  this.lookX=clamp(this.lookX+dx,-1.64,1.64)
+  this.lookY=clamp(this.lookY-dy,-.59,.78)
+ }
+ center(){this.lookX=this.lookY=0}
+ reset(){
+  this.center();this.yaw=this.pitch=this.speed=0;this.height=NaN
+ }
+ update(h:RideState,elapsed:number){
+  const a=1-Math.exp(-14*elapsed),cam=this.camera
+  this.yaw+=(this.lookX-this.yaw)*a
+  this.pitch+=(this.lookY-this.pitch)*a
+  this.low+=(this.mode-this.low)*(1-Math.exp(-8*elapsed))
+  if(!isFinite(this.height))this.height=h.y
+  this.height+=(h.y-this.height)*(1-Math.exp(-(h.grounded?19:36)*elapsed))
+  this.speed+=(Math.abs(h.speed)-this.speed)*(1-Math.exp(-4*elapsed))
+  const phase=h.cycle*Math.PI*2
+  const motion=this.comfort?0:Math.min(1,this.speed/7)
+  this.bob=motion===0?0:motion*(.017*Math.sin(phase-.63)+.006*Math.sin(phase*2+.2))
+  const landing=(this.comfort?0:1)*h.landing*Math.sin((.36-h.landing)*14)*.065
+  const tuck=h.duck*h.duck*(3-2*h.duck)
+  const reach=tuck*(this.comfort?0:.16)
+  cam.position.set(h.x+reach*Math.sin(h.yaw),this.height+2.35-this.low*.23+this.bob-landing-tuck*(.47-.16*this.low),h.z-reach*Math.cos(h.yaw))
+  cam.rotation.set(-.128+this.pitch+motion*.0055*Math.sin(phase-.9),-h.yaw-this.yaw,0,'YXZ')
+  const fov=this.fov+(this.zoom&&!this.comfort?3*Math.max(0,this.speed-8)/10:0)
+  if(Math.abs(cam.fov-fov)>.01){cam.fov=fov;cam.updateProjectionMatrix()}
+ }
+}

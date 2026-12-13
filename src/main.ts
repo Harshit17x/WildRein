@@ -1,0 +1,229 @@
+import * as T from 'three'
+import { Clock } from './app/clock.ts'
+import { Session } from './app/session.ts'
+import { local } from './platform/local.ts'
+import { Actions,rideKeys } from './input/actions.ts'
+import { horse,stepHorse,type RideEvent } from './ride/horse.ts'
+import { Trail } from './ride/trail.ts'
+import { world } from './world/surface.ts'
+import { valley } from './view/valley.ts'
+import { obstacles } from './view/efforts.ts'
+import { mount } from './view/proxy.ts'
+import { RiderCamera } from './view/camera.ts'
+import { RideSound } from './audio/ride.ts'
+import { $,hud } from './ui/ride.ts'
+
+const game=$('game')
+const canvas=document.createElement('canvas')
+const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
+if(!gl)game.innerHTML='<p role="alert">Wildrein needs WebGL 2. Enable hardware acceleration in your browser, then reload this page.</p>'
+else start(gl)
+
+function start(gl:WebGL2RenderingContext){
+ const debug=new URLSearchParams(location.search).has('review')
+ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFShadowMap
+ const scene=new T.Scene(),view=new RiderCamera()
+ const drawWorld=valley(scene),drawHorse=mount(scene),effects=obstacles(scene)
+ const audio=new RideSound(),session=new Session(local)
+ const h=horse(),prev=horse(),frame=horse(),events:RideEvent[]=[]
+ const a=new Actions(),clock=new Clock()
+ game.append(canvas)
+ const trail=new Trail()
+ const ui=hud(game,trail,duck=>audio.signal(duck))
+ const menu=$<HTMLDialogElement>('pauseTitle').closest('dialog')!
+ const quality=$<HTMLSelectElement>('quality')
+ let scale=1,first=true,last=0,n=0,seconds=0,slow=0,fast=0
+ function resize(){
+  const max=quality.value==='high'?1920:quality.value==='safe'?960:1280
+  const w=innerWidth,h=innerHeight
+  const r=Math.min(devicePixelRatio,max/w,max*9/16/h)*(quality.value==='auto'?scale:1)
+  renderer.setSize(Math.max(1,Math.round(w*r)),Math.max(1,Math.round(h*r)),false)
+  view.camera.aspect=w/h;view.camera.updateProjectionMatrix()
+  renderer.shadowMap.enabled=quality.value!=='safe'&&(quality.value!=='auto'||scale>.74)
+ }
+ window.addEventListener('resize',resize)
+ quality.onchange=()=>{scale=1;slow=fast=n=seconds=0;resize()}
+ resize()
+ let drag=-1,px=0,py=0,sticking=-1,moved=false
+ function clear(){
+  a.clear();clock.reset();last=0;drag=sticking=-1
+  $('stick').firstElementChild!.removeAttribute('style')
+ }
+ function pause(reason:'blur'|'hidden'|'menu'|'context'='menu'){
+  session.pause(reason);clear();audio.setMute(audio.muted,true)
+  if(!menu.open)menu.showModal()
+  if(document.pointerLockElement)document.exitPointerLock()
+ }
+ function resume(){
+  if(!session.resume())return
+  clear();menu.close();audio.setMute(audio.muted,false);audio.unlock()
+ }
+ function reset(recover=false){
+  if(!recover||trail.complete){trail.reset();recover=false}
+  Object.assign(h,recover?trail.recover():horse());Object.assign(prev,h);view.reset()
+  clear();ui.reset();effects.reset()
+ }
+ function camera(){view.mode=1-view.mode;ui.say(view.mode?'Body camera':'Head camera')}
+ function mute(){
+  audio.setMute(!audio.muted)
+  $('mute').classList.toggle('off',audio.muted)
+  $('mute').setAttribute('aria-label',audio.muted?'Enable audio':'Mute audio')
+  if(!audio.muted)audio.unlock()
+ }
+ $('recover').onclick=()=>{reset(true);resume()}
+ $('pause').onclick=()=>pause()
+ $('resume').onclick=resume
+ $('restart').onclick=()=>{reset();resume()}
+ $('view').onclick=camera
+ $('mute').onclick=mute
+ $<HTMLInputElement>('comfort').onchange=()=>{
+  view.comfort=$<HTMLInputElement>('comfort').checked
+  $<HTMLInputElement>('zoom').disabled=view.comfort
+ }
+ $('zoom').onchange=()=>view.zoom=$<HTMLInputElement>('zoom').checked
+ $('fov').oninput=()=>{
+  view.fov=Number($<HTMLInputElement>('fov').value)
+  $('degrees').textContent=view.fov+'°'
+ }
+ menu.oncancel=e=>{e.preventDefault();resume()}
+ window.addEventListener('blur',()=>pause('blur'))
+ window.addEventListener('focus',()=>session.clear('blur'))
+ document.addEventListener('visibilitychange',()=>document.hidden?pause('hidden'):session.clear('hidden'))
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause('context')})
+ canvas.addEventListener('webglcontextrestored',()=>session.clear('context'))
+ window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.code==='Escape'||e.code==='KeyP'){
+   e.preventDefault()
+   if(!e.repeat){if(session.paused)resume();else pause()}
+   return
+  }
+  if(session.paused)return
+  if(rideKeys.includes(e.code)){
+   e.preventDefault()
+   if(!e.repeat){audio.unlock();a.press(e.code)}
+  }
+  if(e.repeat)return
+  if(e.code==='KeyR')reset()
+  if(e.code==='KeyT')reset(true)
+  if(e.code==='KeyC')camera()
+  if(e.code==='KeyM')mute()
+  if(e.code==='KeyX')view.center()
+ })
+ window.addEventListener('keyup',e=>a.release(e.code))
+ let hadLock=false
+ document.addEventListener('pointerlockchange',()=>{
+  const locked=document.pointerLockElement===canvas
+  if(!locked&&hadLock&&!session.paused)pause()
+  hadLock=locked
+ })
+ canvas.onpointerdown=e=>{
+  if(session.paused)return
+  audio.unlock()
+  if(e.detail===2||document.pointerLockElement===canvas){view.center();return}
+  moved=false;drag=e.pointerId;px=e.clientX;py=e.clientY
+  canvas.setPointerCapture(e.pointerId)
+ }
+ canvas.onpointermove=e=>{
+  if(session.paused||e.pointerId!==drag||document.pointerLockElement)return
+  if(Math.hypot(e.clientX-px,e.clientY-py)>1)moved=true
+  view.look((e.clientX-px)*.0045,(e.clientY-py)*.0045)
+  px=e.clientX;py=e.clientY
+ }
+ document.addEventListener('mousemove',e=>{
+  if(document.pointerLockElement===canvas&&!session.paused)view.look(e.movementX*.0022,e.movementY*.0022)
+ })
+ canvas.onpointerup=e=>{
+  if(e.pointerId!==drag)return
+  drag=-1
+  if(!moved&&e.pointerType==='touch')view.center()
+  if(!moved&&e.pointerType==='mouse'&&!session.paused&&!document.pointerLockElement){
+   try{Promise.resolve(canvas.requestPointerLock()).catch(()=>ui.say('Drag to look around'))}
+   catch{ui.say('Drag to look around')}
+  }
+ }
+ canvas.ondblclick=()=>view.center()
+ canvas.onpointercancel=()=>{drag=-1}
+ for(const [id,code] of [['jump','Space'],['duck','KeyE'],['sprint','KeyF']]){
+  const button=$(id)
+  button.onpointerdown=e=>{
+   e.preventDefault();button.setPointerCapture(e.pointerId);audio.unlock();a.press(code)
+  }
+  button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>a.release(code)
+ }
+ const stick=$('stick')
+ function moveStick(e:PointerEvent){
+  if(sticking!==e.pointerId)return
+  const bounds=stick.getBoundingClientRect()
+  const x=e.clientX-bounds.left-bounds.width/2,y=e.clientY-bounds.top-bounds.height/2
+  const len=Math.max(1,Math.hypot(x,y)/36)
+  stick.firstElementChild!.setAttribute('style',`transform:translate(${x/len}px,${y/len}px)`)
+  a.stickX=Math.abs(x)<6?0:Math.min(1,Math.max(-1,x/36))
+  a.stickY=Math.abs(y)<6?0:Math.min(1,Math.max(-1,-y/32))
+ }
+ stick.onpointerdown=e=>{audio.unlock();sticking=e.pointerId;stick.setPointerCapture(sticking);moveStick(e)}
+ stick.onpointermove=moveStick
+ stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=()=>{
+  sticking=-1;a.stickX=a.stickY=0;stick.firstElementChild!.removeAttribute('style')
+ }
+ const samples:unknown[]=[],record:RideEvent[]=[],keys=['x','y','z','yaw','speed','turn','cycle','vy','landing','duck'] as const
+ function simulate(){
+  Object.assign(prev,h)
+  const command=a.readCommand(h.tick+1)
+  stepHorse(h,command,world,events)
+  const milestone=trail.advance(h)
+  if(milestone)ui.say(milestone,4)
+  for(const e of events){
+   trail.credit(e,h)
+   effects.burst(e,h)
+   audio.event(e)
+   if(e.type==='clear')ui.say((e.foot==='pool'||e.foot==='rail'?'Clean jump':'Clean duck')+'   ·   '+trail.clean+'/8',1.25)
+   if(e.type==='splash')ui.say('Splash   ·   Jump to keep speed',1.7)
+   if(e.type==='brush')ui.say('Brushed   ·   Duck a little earlier',1.7)
+   if(debug)record.push(e)
+   if(e.type==='refuse')ui.say(e.foot==='jump'?(matchMedia('(pointer:coarse)').matches?'Stopped   ·   Back up or reset in Pause':'Stopped   ·   Back up or press T to retry'):'Easy   ·   Back up or turn away')
+   if(e.type==='perfect')ui.say('In stride',.68)
+  }
+  events.length=0
+  if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
+ }
+ const diagnostics={trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ if(debug)Object.assign(window,{rideReview:diagnostics})
+ renderer.setAnimationLoop(now=>{
+  if(session.paused)return
+  const elapsed=last?(now-last)*.001:0
+  last=now
+  const alpha=clock.advance(elapsed,simulate)
+  Object.assign(frame,h)
+  for(const k of keys)frame[k]=prev[k]+(h[k]-prev[k])*alpha
+  const time=(h.tick+alpha)/60
+  view.update(frame,elapsed)
+  drawWorld(view.camera.position,time)
+  effects.update(frame,time)
+  drawHorse(frame,time,view.comfort?.26:1,view.low)
+  audio.update(h)
+  ui.update(h,now)
+  renderer.render(scene,view.camera)
+  if(first){
+   first=false;diagnostics.ms=performance.now()
+   canvas.setAttribute('aria-label','First-person horseback view')
+   performance.mark('ride-ready')
+  }
+  if(debug){
+   diagnostics.frames++
+   if(elapsed>0)diagnostics.intervals.push(elapsed*1000)
+  }
+  if(quality.value==='auto'&&elapsed>0){
+   seconds+=elapsed;n++
+   if(seconds>=2){
+    slow=n/seconds<48?slow+1:0
+    fast=n/seconds>58?fast+1:0
+    const candidate=slow>=2?Math.max(.7,scale-.1):fast>=5?Math.min(1,scale+.05):scale
+    if(candidate!==scale){scale=candidate;slow=fast=0;resize()}
+    n=seconds=0
+   }
+  }
+ })
+}

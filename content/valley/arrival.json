@@ -1,0 +1,11 @@
+{
+  "seed":1703,
+  "anchors":[[438,718],[475,644],[523,558],[621,472]],
+  "deckHalfLength":13,
+  "deckHalfWidth":4.35,
+  "railHalfWidth":5.55,
+  "railHeight":0.45,
+  "pool":{"s":50,"width":3.05,"depth":1.42},
+  "oak":{"s":125,"width":3.55},
+  "canvas":{"s":251,"width":3.45}
+}

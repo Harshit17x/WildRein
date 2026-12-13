@@ -1,0 +1,5 @@
+{
+ "acceleration":3.2,"braking":5.5,"coast":1.6,
+ "gallop":12.5,"sprint":18.06,"reverse":1.2,"traction":8,
+ "jumpImpulse":4.5,"gravity":11,"drain":12,"recover":8
+}

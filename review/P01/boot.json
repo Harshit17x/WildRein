@@ -1,0 +1,359 @@
+{
+  "method": "Chromium CDP, independent contexts, cache disabled, 80 ms latency, units ms and bytes",
+  "browser": "158.0.8127.109",
+  "medians": [
+    {
+      "rate": 10,
+      "medianResponse": 1334,
+      "slowestResponse": 2239
+    },
+    {
+      "rate": 5,
+      "medianResponse": 1681,
+      "slowestResponse": 1828
+    }
+  ],
+  "rows": [
+    {
+      "down": 10,
+      "i": 1,
+      "ready": 1469,
+      "input": 1759,
+      "response": 2239,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 109
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 116,
+          "end": 343
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 116,
+          "end": 220
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 2,
+      "ready": 891,
+      "input": 918,
+      "response": 1111,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 111
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 118,
+          "end": 345
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 118,
+          "end": 220
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 3,
+      "ready": 1060,
+      "input": 1091,
+      "response": 1334,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 99
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 107,
+          "end": 332
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 108,
+          "end": 207
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 4,
+      "ready": 948,
+      "input": 978,
+      "response": 1242,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 102
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 108,
+          "end": 338
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 108,
+          "end": 211
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 5,
+      "ready": 1187,
+      "input": 1270,
+      "response": 1525,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 108
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 117,
+          "end": 371
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 117,
+          "end": 233
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 1,
+      "ready": 1502,
+      "input": 1573,
+      "response": 1828,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 106
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 115,
+          "end": 480
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 115,
+          "end": 216
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 2,
+      "ready": 1226,
+      "input": 1318,
+      "response": 1681,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 106
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 114,
+          "end": 480
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 115,
+          "end": 217
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 3,
+      "ready": 1351,
+      "input": 1419,
+      "response": 1767,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 106
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 116,
+          "end": 480
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 116,
+          "end": 231
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 4,
+      "ready": 1246,
+      "input": 1322,
+      "response": 1587,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 112
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 120,
+          "end": 482
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 121,
+          "end": 222
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 5,
+      "ready": 1239,
+      "input": 1300,
+      "response": 1510,
+      "bytes": 160707,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 949,
+          "transfer": 1249,
+          "raw": 1524,
+          "start": 0,
+          "end": 99
+        },
+        {
+          "resource": "/wildrein/assets/index-DEN0kY1X.js",
+          "encoded": 157821,
+          "transfer": 158121,
+          "raw": 607523,
+          "start": 106,
+          "end": 470
+        },
+        {
+          "resource": "/wildrein/assets/index-CBqJiosh.css",
+          "encoded": 1937,
+          "transfer": 2237,
+          "raw": 4978,
+          "start": 107,
+          "end": 208
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

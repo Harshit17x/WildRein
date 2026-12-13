@@ -1,0 +1,146 @@
+import spec from '../../content/horses/mustang.json' with {type:'json'}
+import {dt} from '../app/clock.ts'
+import type {RideCommand} from '../input/actions.ts'
+import {clamp,materialAt,railHeight,railW,F,trailX,world,type Course,type Surface} from '../world/surface.ts'
+import {passEfforts} from './efforts.ts'
+import {beats,gaitFor,strideLength,type Gait} from './stride.ts'
+
+export interface RideEvent {
+ type:'clear'|'brush'|'splash'|'hoof'|'takeoff'|'land'|'refuse'|'perfect'|'gather'
+ tick:number
+ foot:string
+ surface:Surface
+ speed:number
+}
+export function horse(x=0,z=0,yaw=0){
+ return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,vy:0,grounded:true,
+  tick:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
+  backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,
+  duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
+  landing:0,refusal:0,landTick:-100,lastBeat:-100,distance:0,surface:materialAt(x,z)}
+}
+export type RideState=ReturnType<typeof horse>
+const move=(a:number,b:number,d:number)=>a+clamp(b-a,-d,d)
+function emit(h:RideState,events:RideEvent[],type:RideEvent['type'],foot=''){
+ let surface=h.surface
+ if(type==='hoof'){
+  const fore=foot.includes('F'),d=fore?.72:-.73,w=foot.startsWith('L')?-.16:.16
+  surface=materialAt(h.x+Math.sin(h.yaw)*d+Math.cos(h.yaw)*w,h.z-Math.cos(h.yaw)*d+Math.sin(h.yaw)*w)
+ }
+ events.push({type,tick:h.tick,foot,surface,speed:h.speed})
+}
+function contacts(h:RideState,meters:number,events:RideEvent[]){
+ const prev=h.cycle
+ const speed=Math.abs(h.speed)
+ h.gait=gaitFor(speed,h.gait)
+ if(h.gait==='rest'||!meters)return
+ const length=strideLength(speed,h.gait)
+ h.cycle+=meters/length
+ if(Math.floor(prev)!==Math.floor(h.cycle)&&Math.abs(h.turn)>.18)h.lead=Math.sign(h.turn)
+ if(!h.grounded||h.tick-h.landTick<10)return
+ for(const [at,foot] of beats[h.gait]){
+  if(Math.floor(prev-at)===Math.floor(h.cycle-at)||h.tick-h.lastBeat<3)continue
+  h.lastBeat=h.tick
+  emit(h,events,'hoof',h.lead<0?foot.replace(/[LR]/g,s=>s==='R'?'L':'R'):foot)
+ }
+}
+export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEvent[]){
+ h.tick++
+ if(cmd.duck&&!h.duckHeld)h.tuck=65
+ h.duckHeld=!!cmd.duck
+ const canDuck=h.grounded&&!cmd.jump&&!h.gather
+ if(!canDuck)h.tuck=0
+ const low=canDuck&&(h.duckHeld||h.tuck>0)
+ h.duck=move(h.duck,low?1:0,low?.10:.0625)
+ h.tuck=Math.max(0,h.tuck-1)
+ h.brushed=Math.max(0,h.brushed-dt)
+ const lastX=h.x,lastZ=h.z
+ const drive=cmd.drive??0, steering=cmd.steer??0
+ h.refusal=Math.max(0,h.refusal-dt)
+ h.landing=Math.max(0,h.landing-dt)
+ if(drive>=0)h.backing=false
+ else if(cmd.backTap && Math.abs(h.speed)<.02)h.backing=true
+ const ground=course.sampleSupport(h.x,h.z)
+ const grass=ground.material==='grass'
+ const traction=grass?.81:1
+ const forwardX=Math.sin(h.yaw),forwardZ=-Math.cos(h.yaw)
+ const incline=-(forwardX*ground.normal.x+forwardZ*ground.normal.z)
+ h.sprinting=!!cmd.sprint&&drive>=0&&h.speed>=5&&!h.exhausted
+ if(h.sprinting){
+  h.stamina=Math.max(0,h.stamina-spec.drain*dt)
+  h.drainDelay=1
+  const contact=beats.gallop[3][0]
+  const stride=Math.round(h.cycle-contact)
+  const offset=Math.abs(h.cycle-contact-stride)*strideLength(h.speed,'gallop')/h.speed
+  if(cmd.sprintTap&&h.gait==='gallop'&&stride>h.bonusStride&&offset<=.08&&h.grounded){
+   h.bonusStride=stride
+   h.stamina=Math.min(100,h.stamina+.8)
+   emit(h,out,'perfect')
+  }
+  if(h.stamina===0){h.sprinting=false;h.exhausted=true}
+ }else{
+  h.drainDelay=Math.max(0,h.drainDelay-dt)
+  if(h.drainDelay===0 && h.speed<=9.75)h.stamina=Math.min(100,h.stamina+spec.recover*dt)
+  if(h.stamina>=25)h.exhausted=false
+ }
+ if(h.grounded){
+  const top=(h.sprinting?spec.sprint:spec.gallop)*(grass?.86:1)
+  const goal=drive<0?(h.backing?-spec.reverse:0):h.sprinting?top:drive*top
+  const force=drive<0&&h.speed>0?spec.braking*traction:goal===0?spec.coast:
+   h.speed>goal?spec.braking:spec.acceleration*traction-incline*3
+  h.speed=move(h.speed,goal,dt*Math.max(.8,force))
+ }
+ const speed=Math.abs(h.speed)
+ const limit=Math.min(1.484,spec.traction*traction/Math.max(1,speed))
+ const turn=steering*limit*clamp(speed/1.35,0,1)*(h.backing?-1:1)
+ h.turn+=(turn-h.turn)*(h.grounded?.12:.035)
+ h.yaw+=h.turn*dt
+ if(cmd.jump)h.queued=8
+ if(h.queued>0 && !h.gather && h.grounded && h.tick-h.landTick>=2){
+  h.gather=5;h.queued=0
+  emit(h,out,'gather')
+ }
+ h.queued=Math.max(0,h.queued-1)
+ if(h.gather>0 && --h.gather===0){
+  h.grounded=false;h.vy=spec.jumpImpulse
+  emit(h,out,'takeoff')
+ }
+ if(!h.grounded){
+  h.y+=dt*(h.vy-spec.gravity*dt*.5)
+  h.vy-=spec.gravity*dt
+ }
+ const dx=Math.sin(h.yaw)*h.speed*dt,dz=-Math.cos(h.yaw)*h.speed*dt
+ const next={x:h.x+dx,z:h.z+dz}
+ const hit=course.sweep(h,next,.48,h.y-ground.height>railHeight)
+ if(hit){
+  const fraction=Math.max(0,hit.time-.001)
+  next.x=h.x+dx*(hit.nx?fraction:1)
+  next.z=h.z+dz*(hit.nz?fraction:1)
+  h.speed*=Math.abs(hit.nx*dx+hit.nz*dz)>.96*speed*dt?0:.57
+  if(!h.refusal && speed>1){
+   h.refusal=.7
+   emit(h,out,'refuse',hit.kind)
+  }
+ }
+ // A very late or early landing can start a tick inside the expanded rail.
+ // Resolve on the occupied side before a ground step can pass through it.
+ if(h.vy<0 && h.y-ground.height<=railHeight &&
+    Math.abs(next.z+F)<.54 && Math.abs(next.x-trailX(F))<railW+.48){
+  next.z=-F+Math.sign(h.z+F||1)*.541
+  h.speed=0
+  if(!h.refusal){h.refusal=.7;emit(h,out,'refuse','jump')}
+ }
+ const support=course.sampleSupport(next.x,next.z)
+ const moved=support.valid?Math.hypot(next.x-h.x,next.z-h.z):0
+ if(support.valid){h.x=next.x;h.z=next.z;h.surface=support.material}
+ else h.speed=0
+ h.distance+=moved
+ const floor=support.valid?support.height:ground.height
+ if(h.grounded)h.y=floor
+ else if(h.y<=floor && h.vy<0){
+  h.y=floor;h.grounded=true;h.vy=0;h.landing=.36;h.landTick=h.tick
+  emit(h,out,'land')
+ }
+ passEfforts(h,lastX,lastZ,out)
+ contacts(h,moved,out)
+}

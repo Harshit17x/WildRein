@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test'
+test('mounted controls and settings',async({page})=>{
+ const errors:string[]=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.goto('./')
+ await expect(page.locator('#destination')).toHaveText('Oak Bridge')
+ await page.keyboard.down('w')
+ await expect(page.locator('#gait')).toHaveText(/trot|canter|gallop/i)
+ await page.keyboard.press('Space')
+ await expect(page.locator('#gait')).toHaveText(/jump/i)
+ await page.keyboard.up('w')
+ await page.keyboard.press('c')
+ await expect(page.locator('#toast')).toContainText('Body')
+ await page.keyboard.press('p')
+ await page.getByLabel('Comfort mode').check()
+ await page.getByRole('button',{name:'Resume ride'}).click()
+ await page.keyboard.press('r')
+ await expect(page.locator('#speed')).toHaveText('0')
+ await expect(page.locator('#distance')).toHaveText('83 m')
+ await page.getByRole('button',{name:'Mute audio'}).click()
+ await expect(page.getByRole('button',{name:'Enable audio'})).toBeVisible()
+ expect(errors).toEqual([])
+})

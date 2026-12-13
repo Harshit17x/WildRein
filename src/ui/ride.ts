@@ -1,0 +1,80 @@
+import './ride.css'
+import type {RideState} from '../ride/horse.ts'
+import {approach} from '../ride/efforts.ts'
+import {stages,type Trail} from '../ride/trail.ts'
+import {trailX} from '../world/surface.ts'
+const icon=(body:string)=>`<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">${body}</svg>`
+const speaker=icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="wave" d="M16 9q3 3 0 6m3-9q5 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/>')
+const emblem=icon('<path d="M6 3C-4 26 28 26 18 3l-4 1.5c7 16-11 16-4 0z"/><path d="M12 2v6m-2-3h4"/>')
+export const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
+export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
+ parent.insertAdjacentHTML('beforeend',`
+ <div id="shade"></div><header><span class="mark">${emblem}</span><div><b class="caps">Emerald Valley</b>
+ <div class="title"><span id="destination">Oak Bridge</span><small id="distance">83 m</small></div></div></header>
+ <nav><button aria-label="Mute audio" title="Sound · M" id="mute">${speaker}</button>
+ <button aria-label="Change camera" title="Camera · C" id="view">${icon('<path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/>')}</button>
+ <button aria-label="Pause ride" title="Pause · P" id="pause">${icon('<path stroke-width="3.5" d="M8 6v12m8-12v12"/>')}</button></nav>
+ <aside><div id="gait" class="caps">Rest</div><span id="speed">0</span> <small>km/h</small>
+ <div class="meter" aria-label="Stamina"><div id="fill"></div></div></aside>
+ <div id="tips"><kbd>W</kbd> Ride <kbd>A</kbd><kbd>D</kbd> Steer <kbd>S</kbd> Brake <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump <kbd>E</kbd> Duck</div>
+ <div id="toast" role="status"></div>
+ <div id="touch"><div id="stick" aria-label="Steer and ride"><span></span></div>
+ <button id="sprint">Sprint</button><button id="duck">Duck</button><button id="jump">Jump</button></div>
+ <dialog aria-labelledby="pauseTitle">
+ <div class="caps">Wildrein &nbsp; / &nbsp; Emerald Valley</div><h1 id="pauseTitle">Ride paused</h1>
+ <p>Jump the rain pool and split rail. Duck under the oak and hanging canvas. Round the mill and ride home for eight clean passes.</p>
+ <label>Comfort mode <input type="checkbox" id="comfort"></label>
+ <label>Speed zoom <input type="checkbox" id="zoom" checked></label>
+ <label>Field of view <output id="degrees">62°</output><input type="range" min="50" max="80" id="fov" value="62"></label>
+ <label>Graphics <select id="quality"><option value="auto">Adaptive</option><option value="safe">Safe</option><option value="balanced">Balanced</option><option value="high">High</option></select></label>
+ <p class="help">W ride · A / D steer · S brake, press again to back up · Shift or F sprint · Space jump · E or Q duck · C camera · M audio · T return to trail · R restart · P pause<br>Drag to look, click for mouse lock, X to center.</p>
+ <p class="mobileHelp">Drag the left stick to ride. Swipe to look and tap to center. Tap Duck or hold to stay low.</p>
+ <button id="recover">Return to trail</button><footer><button id="restart">Restart</button><button id="resume" autofocus>Resume ride</button></footer>
+ </dialog>`)
+ let until=0,last='',lastTime=-1,announced=''
+ const touch=matchMedia('(pointer:coarse), (max-width:700px)')
+ const names=['Oak Bridge','Split Rail','Red Sail Mill','Split Rail','Oak Bridge','Stable Rise']
+ function say(s:string,seconds=2){
+  $('toast').textContent=s;until=performance.now()+seconds*1000
+ }
+ function reset(){lastTime=-1;last='';announced='';say('')}
+ function update(h:RideState,now:number){
+  if(now-lastTime<55)return
+  lastTime=now
+  const s=-h.z
+  const {next,complete}=trail
+  const dist=Math.hypot(h.x-trailX(stages[next]),s-stages[next])
+  const offset=Math.atan2(trailX(stages[next])-h.x,stages[next]-s)-h.yaw
+  const turn=Math.atan2(Math.sin(offset),Math.cos(offset))
+  const name=complete?'Home':names[next]
+  if(last!==name){$('destination').textContent=name;last=name}
+  $('distance').textContent=complete?trail.clean+' / 8 clean':(Math.abs(turn)>.58&&dist>8?(turn>0?'↱  ':'↰  '):'')+Math.round(dist)+' m'
+  $('speed').textContent=String(Math.round(Math.abs(h.speed)*3.6))
+  $('gait').textContent=!h.grounded?'Jump':h.duck>.7?'Duck':h.speed<0?'Back':h.sprinting?'Sprint':h.gait
+  $('fill').style.transform='scaleX('+h.stamina/100+')'
+  $('fill').style.background=h.exhausted?'#ef8e68':''
+  $('tips').classList.toggle('away',h.distance>28)
+  const cue=approach(h),toast=$('toast')
+  let action=''
+  if(cue){
+   const {duck,label,now:ready,id}=cue
+   const key=touch.matches?'':duck?'E  ':'Space  '
+   const doing=duck&&h.duck>.65
+   const slow=!duck&&h.speed<(id==='pool'?5.75:4.5)
+   const text=doing?'Stay low':slow?'Build speed or go wide':key+(duck?'↓ Duck':'↑ Jump')+(ready?' now':' ahead')
+   if(announced!==id){signal(duck);announced=id}
+   if(ready||now>=until){
+    toast.textContent=label+'   ·   '+text
+    action=ready&&!doing&&!slow?duck?'duck':'jump':''
+    until=0
+   }
+  }else{
+   if(!h.speed||h.brushed||h.gather)announced=''
+   if(now>=until)toast.textContent=next===2&&dist<33?'Ease up for the turn':h.exhausted?'Slow down to recover':''
+  }
+  toast.classList.toggle('ready',!!action)
+  $('jump').classList.toggle('ready',action==='jump')
+  $('duck').classList.toggle('ready',action==='duck')
+ }
+ return {say,update,reset}
+}
