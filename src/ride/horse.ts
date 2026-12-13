@@ -15,7 +15,7 @@ export interface RideEvent {
 }
 export function horse(x=0,z=0,yaw=0){
  return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,braking:0,vy:0,grounded:true,
-  tick:0,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
+  tick:0,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
   backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
   landing:0,refusal:0,landTick:-100,lastBeat:-100,distance:0,surface:materialAt(x,z)}
@@ -24,7 +24,7 @@ export type RideState=ReturnType<typeof horse>
 const move=(a:number,b:number,d:number)=>a+clamp(b-a,-d,d)
 function emit(h:RideState,events:RideEvent[],type:RideEvent['type'],foot=''){
  let surface=h.surface
- if(type==='hoof'){
+ if(type==='hoof'&&!h.racing){
   const id=foot.slice(0,2) as Foot,fore=id[1]==='F'
   const d=(fore?.598:-.668)+sampleFoot(id,h.gait,h.speed,h.lead,h.cycle).f
   const w=(id[0]==='L'?-1:1)*(fore?.175:.185)
@@ -55,6 +55,7 @@ function contacts(h:RideState,meters:number,events:RideEvent[]){
  }
 }
 export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEvent[]){
+ h.racing='race' in course
  h.tick++
  if(cmd.duck&&!h.duckHeld)h.tuck=65
  h.duckHeld=!!cmd.duck
@@ -135,7 +136,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  }
  // A very late or early landing can start a tick inside the expanded rail.
  // Resolve on the occupied side before a ground step can pass through it.
- if(h.vy<0 && h.y-ground.height<=railHeight &&
+ if(!h.racing&&h.vy<0 && h.y-ground.height<=railHeight &&
     Math.abs(next.z+F)<.54 && Math.abs(next.x-trailX(F))<railW+.48){
   next.z=-F+Math.sign(h.z+F||1)*.541
   h.speed=0
@@ -152,6 +153,6 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
   h.y=floor;h.grounded=true;h.vy=0;h.landing=.36;h.landTick=h.tick
   emit(h,out,'land')
  }
- passEfforts(h,lastX,lastZ,out)
+ if(!h.racing)passEfforts(h,lastX,lastZ,out)
  contacts(h,moved,out)
 }

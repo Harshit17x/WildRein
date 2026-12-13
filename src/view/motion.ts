@@ -4,6 +4,7 @@ import {feet,sampleFoot,type Foot} from '../ride/footfall.ts'
 import type {RideState} from '../ride/horse.ts'
 import {clamp,world} from '../world/surface.ts'
 
+import {circuit} from '../race/course.ts'
 const tau=Math.PI*2
 const smooth=(x:number)=>{x=clamp(x,0,1);return x*x*(3-2*x)}
 const axis=new T.Vector3(1,0,0)
@@ -80,7 +81,7 @@ export function animator(model:T.Object3D){
   state.lock=stance
   state.f=f;state.y=y;state.fold=fold
   if(terrain&&h.grounded){
-   const sample=world.sampleSupport(h.x+cs*side+sn*(home+f),h.z+sn*side-cs*(home+f))
+   const sample=(h.racing?circuit:world).sampleSupport(h.x+cs*side+sn*(home+f),h.z+sn*side-cs*(home+f))
    if(sample.valid)y+=clamp(sample.height-h.y,-.195,.195)
   }
   const bob=spine.position.y-base.y,load=target.load*weight*(h.grounded?1:0)

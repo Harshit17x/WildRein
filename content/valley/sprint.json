@@ -1,0 +1,7 @@
+{
+ "revision": 1,
+ "anchors":[["Red Sail Mill",621,472,6],["Linen Field",815,499,3],["High Bend",911,309,16],["Chalk Cut",757,147,11],["Abbey",520,112,18],["Downs",388,249,6],["Orchard",516,348,4]],
+ "grid":[[-8,0],[-3,-2.75],[-3,2.75],[-8,-5.35],[-8,5.35],[-13,1.65]],
+ "widths":[7.4,6.1,5.6,6,6.2,5.6,7],
+ "efforts":[[108,"jump","Harvest rail"],[266,"duck","Linen line"],[493,"jump","Chalk hedge"],[690,"duck","Abbey colours"],[855,"jump","Stone bank"],[1034,"duck","Orchard bough"],[1162,"jump","Last rail"]]
+}
