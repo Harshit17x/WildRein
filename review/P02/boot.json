@@ -1,0 +1,439 @@
+{
+  "method": "Chromium CDP, independent contexts, cache disabled, 80 ms latency, units ms and bytes",
+  "browser": "158.0.8127.109",
+  "medians": [
+    {
+      "rate": 10,
+      "medianResponse": 2221,
+      "slowestResponse": 3164
+    },
+    {
+      "rate": 5,
+      "medianResponse": 3088,
+      "slowestResponse": 3124
+    }
+  ],
+  "rows": [
+    {
+      "down": 10,
+      "i": 1,
+      "ready": 2654,
+      "input": 2877,
+      "response": 3164,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 108
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 113,
+          "end": 379
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 114,
+          "end": 225
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 428,
+          "end": 1293
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 2,
+      "ready": 1902,
+      "input": 1987,
+      "response": 2205,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 101
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 109,
+          "end": 363
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 109,
+          "end": 209
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 415,
+          "end": 1277
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 3,
+      "ready": 1892,
+      "input": 1999,
+      "response": 2221,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 109
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 117,
+          "end": 374
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 118,
+          "end": 219
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 427,
+          "end": 1291
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 4,
+      "ready": 1913,
+      "input": 2012,
+      "response": 2226,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 109
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 117,
+          "end": 375
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 118,
+          "end": 222
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 425,
+          "end": 1293
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 5,
+      "ready": 1845,
+      "input": 1952,
+      "response": 2188,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 101
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 109,
+          "end": 357
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 109,
+          "end": 213
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 403,
+          "end": 1255
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 1,
+      "ready": 2706,
+      "input": 2810,
+      "response": 3024,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 109
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 114,
+          "end": 530
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 115,
+          "end": 219
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 571,
+          "end": 2145
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 2,
+      "ready": 2809,
+      "input": 2916,
+      "response": 3124,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 112
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 122,
+          "end": 533
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 122,
+          "end": 223
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 584,
+          "end": 2183
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 3,
+      "ready": 2762,
+      "input": 2861,
+      "response": 3097,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 107
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 115,
+          "end": 516
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 115,
+          "end": 218
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 569,
+          "end": 2150
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 4,
+      "ready": 2749,
+      "input": 2846,
+      "response": 3088,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 111
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 119,
+          "end": 532
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 119,
+          "end": 220
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 573,
+          "end": 2142
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 5,
+      "ready": 2676,
+      "input": 2756,
+      "response": 2968,
+      "bytes": 1104821,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 948,
+          "transfer": 1248,
+          "raw": 1524,
+          "start": 0,
+          "end": 105
+        },
+        {
+          "resource": "/wildrein/assets/index-BkQJ2IGd.js",
+          "encoded": 186206,
+          "transfer": 186506,
+          "raw": 705330,
+          "start": 113,
+          "end": 511
+        },
+        {
+          "resource": "/wildrein/assets/index-ByWgeQHw.css",
+          "encoded": 2293,
+          "transfer": 2593,
+          "raw": 6298,
+          "start": 113,
+          "end": 214
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 558,
+          "end": 2156
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

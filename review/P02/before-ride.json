@@ -1,0 +1,62 @@
+{
+  "label": "ride",
+  "host": {
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "width": 1280,
+    "height": 720,
+    "readyMs": 1684,
+    "downloadBytes": 1089032
+  },
+  "errors": [],
+  "elapsed": 56.4955,
+  "loops": 1,
+  "drawCalls": 51,
+  "triangles": 248832,
+  "finished": [
+    [
+      3456,
+      638.0986850452895,
+      "Home",
+      8
+    ]
+  ],
+  "sizes": [
+    "1280x720",
+    "1152x648",
+    "1216x684"
+  ],
+  "active": false,
+  "droppedSeconds": 0.09999999999999987,
+  "memory": {
+    "geometries": 42,
+    "textures": 13
+  },
+  "sounds": 1102,
+  "frames": {
+    "frames": 3235,
+    "avgFps": 57.3,
+    "p50": 16.7,
+    "p95": 16.9,
+    "p99": 33.4,
+    "max": 150,
+    "over50": 15,
+    "over100": 1
+  },
+  "steady": {
+    "frames": 3055,
+    "avgFps": 57.5,
+    "p50": 16.7,
+    "p95": 16.9,
+    "p99": 33.4,
+    "max": 150,
+    "over50": 15,
+    "over100": 1
+  },
+  "hoofCount": 422,
+  "woodCount": 37,
+  "clears": 8,
+  "misses": 0,
+  "refusals": 0,
+  "landings": 4
+}

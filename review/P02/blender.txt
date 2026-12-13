@@ -1,0 +1,41 @@
+body 14800
+Box3 {
+  isBox3: true,
+  min: Vector3 {
+    x: -0.3379312753677368,
+    y: 0.06254705041646957,
+    z: -1.574836254119873
+  },
+  max: Vector3 {
+    x: 0.33796074986457825,
+    y: 1.8491350412368774,
+    z: 0.9389445185661316
+  }
+}
+Hide 16112
+Horn 920
+Hair 9624
+Glass 688
+Leather 3164
+Brass 1676
+Felt 336
+mare triangles 32520 bones 52
+GLB 2294024 gzip 915374
+01:21:09 | INFO: Data are loaded, start creating Blender stuff
+01:21:09 | INFO: Blender create Mesh node 0
+01:21:09 | INFO: Blender create Mesh node 1
+01:21:09 | INFO: Blender create Mesh node 2
+01:21:09 | INFO: Blender create Mesh node 3
+01:21:09 | INFO: Blender create Mesh node 4
+01:21:09 | INFO: Blender create Mesh node 5
+01:21:09 | INFO: Blender create Mesh node 6
+01:21:09 | INFO: glTF import finished in 0.47s
+00:04.625  blend            | Read blend: "assets-src/mustang/hero.blend"
+Armature 52 bones 12 actions
+Info: Saved as "hero.blend"
+Reopened 12 actions 1 armature
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+source surface 62434 vertices 124868 triangles
+source surface 31466 vertices 62916 triangles

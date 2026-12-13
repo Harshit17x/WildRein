@@ -79,6 +79,45 @@ for(const [gait,speed] of [['walk',1.94],['trot',4.17],['canter',7.78],['gallop'
   assert.ok(max<.05&&steps>=7)
  }
 }
+// Exercise the actual stance lock on a curve over the flat centre of the bridge.
+// A momentary change in direction should turn the skeleton without dragging the hoof.
+info.turns=[]
+for(const turn of [-.38,.38]){
+ const h=Object.assign(horse(0,-B+7),{speed:12.5,gait:'gallop',lead:Math.sign(turn),turn})
+ const lock=[null,null,null,null],length=strideLength(h.speed,h.gait)
+ let max=0,steps=0,observations=0
+ for(let j=0;j<54;j++){
+  h.cycle=j*h.speed/60/length
+  h.yaw=turn*(j-27)/60
+  h.x+=Math.sin(h.yaw)*h.speed/60
+  h.z-=Math.cos(h.yaw)*h.speed/60
+  a.draw(h,j/60)
+  for(let i=0;i<4;i++){
+   const state=a.motion.prev[i]
+   if(!state.lock){lock[i]=null;continue}
+   const center=new T.Vector3()
+   for(const index of samples[i])center.add(hooves.getVertexPosition(index,pos).applyMatrix4(hooves.matrixWorld))
+   center.divideScalar(samples[i].length)
+   if(!lock[i]){lock[i]=center.clone();steps++}
+   max=Math.max(max,center.distanceTo(lock[i]))
+   observations++
+  }
+ }
+ info.turns.push({turn,steps,observations,mm:+(max*1e3).toFixed(4)})
+ assert.ok(steps>=7&&max<.05)
+}
+const h0=horse()
+let closed=1,leftListen=0,rightListen=0,ribMin=1,ribMax=1
+for(let i=0;i<480;i++){
+ a.draw(h0,i/60,1,0,false)
+ closed=Math.min(closed,left.EyeL.scale.y)
+ leftListen=Math.max(leftListen,Math.abs(left.EarL.rotation.y)-Math.abs(left.EarR.rotation.y))
+ rightListen=Math.max(rightListen,Math.abs(left.EarR.rotation.y)-Math.abs(left.EarL.rotation.y))
+ ribMin=Math.min(ribMin,left.Ribs.scale.x)
+ ribMax=Math.max(ribMax,left.Ribs.scale.x)
+}
+info.rest={closed,leftListen,rightListen,ribMin,ribMax}
+assert.ok(closed<.12&&leftListen>.75&&rightListen>.75&&ribMax-ribMin>.03)
 assert.ok(b.motion.b.EarL.quaternion.angleTo(new T.Quaternion())<1e-6)
 const count=12
 for(const mode of [0,1])for(let j=0;j<count;j++){
