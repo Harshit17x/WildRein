@@ -102,6 +102,9 @@ export class RideSound {
    const side=e.foot.startsWith('L')?-1:1
    const vol=.38+Math.abs(e.speed)*.016
    this.play(e.surface,vol,side*.21)
+   const fore=e.foot.slice(0,2).endsWith('F')
+   // Toe strike, then a softer weight transfer. Grass absorbs more of the second layer.
+   if(Math.abs(e.speed)>3)this.play('thump',vol*(e.surface==='grass'?.12:fore?.31:.22),side*.12,.011)
    if(e.foot.includes('+'))this.play(e.surface,vol*.63,-side*.24,.013)
    if(e.foot.includes('LH')||e.foot.includes('RH'))this.play('creak',.32,-side*.1,.02)
   }else if(e.type==='land'||e.type==='takeoff'||e.type==='refuse'){

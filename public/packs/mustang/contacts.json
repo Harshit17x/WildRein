@@ -1,0 +1,218 @@
+{
+  "units": "m",
+  "forward": "-Z",
+  "up": "Y",
+  "takes": [
+    {
+      "name": "Idle",
+      "duration": 3,
+      "loop": true,
+      "gait": "rest",
+      "speed": 0,
+      "lead": 1,
+      "contacts": []
+    },
+    {
+      "name": "Walk",
+      "duration": 0.9327835051546393,
+      "loop": true,
+      "gait": "walk",
+      "speed": 1.94,
+      "lead": 1,
+      "contacts": [
+        [
+          0,
+          "LH"
+        ],
+        [
+          0.25,
+          "LF"
+        ],
+        [
+          0.5,
+          "RH"
+        ],
+        [
+          0.75,
+          "RF"
+        ]
+      ]
+    },
+    {
+      "name": "Trot",
+      "duration": 0.6681774580335731,
+      "loop": true,
+      "gait": "trot",
+      "speed": 4.17,
+      "lead": 1,
+      "contacts": [
+        [
+          0,
+          "LH+RF"
+        ],
+        [
+          0.5,
+          "RH+LF"
+        ]
+      ]
+    },
+    {
+      "name": "CanterL",
+      "duration": 0.5813624678663238,
+      "loop": true,
+      "gait": "canter",
+      "speed": 7.78,
+      "lead": -1,
+      "contacts": [
+        [
+          0,
+          "RH"
+        ],
+        [
+          0.29,
+          "LH+RF"
+        ],
+        [
+          0.59,
+          "LF"
+        ]
+      ]
+    },
+    {
+      "name": "CanterR",
+      "duration": 0.5813624678663238,
+      "loop": true,
+      "gait": "canter",
+      "speed": 7.78,
+      "lead": 1,
+      "contacts": [
+        [
+          0,
+          "LH"
+        ],
+        [
+          0.29,
+          "RH+LF"
+        ],
+        [
+          0.59,
+          "RF"
+        ]
+      ]
+    },
+    {
+      "name": "GallopL",
+      "duration": 0.4506,
+      "loop": true,
+      "gait": "gallop",
+      "speed": 12.5,
+      "lead": -1,
+      "contacts": [
+        [
+          0,
+          "RH"
+        ],
+        [
+          0.13,
+          "LH"
+        ],
+        [
+          0.4,
+          "RF"
+        ],
+        [
+          0.54,
+          "LF"
+        ]
+      ]
+    },
+    {
+      "name": "GallopR",
+      "duration": 0.4506,
+      "loop": true,
+      "gait": "gallop",
+      "speed": 12.5,
+      "lead": 1,
+      "contacts": [
+        [
+          0,
+          "LH"
+        ],
+        [
+          0.13,
+          "RH"
+        ],
+        [
+          0.4,
+          "LF"
+        ],
+        [
+          0.54,
+          "RF"
+        ]
+      ]
+    },
+    {
+      "name": "Reverse",
+      "duration": 1.2983333333333333,
+      "loop": true,
+      "gait": "walk",
+      "speed": -1.2,
+      "lead": 1,
+      "contacts": [
+        [
+          0,
+          "LH"
+        ],
+        [
+          0.25,
+          "LF"
+        ],
+        [
+          0.5,
+          "RH"
+        ],
+        [
+          0.75,
+          "RF"
+        ]
+      ]
+    },
+    {
+      "name": "Brake",
+      "duration": 1.45,
+      "loop": false,
+      "gait": "canter",
+      "speed": 8,
+      "lead": 1,
+      "contacts": []
+    },
+    {
+      "name": "Gather",
+      "duration": 0.1,
+      "loop": false,
+      "gait": "gallop",
+      "speed": 12.5,
+      "lead": 1,
+      "contacts": []
+    },
+    {
+      "name": "Flight",
+      "duration": 0.8181818181818182,
+      "loop": false,
+      "gait": "gallop",
+      "speed": 12.5,
+      "lead": 1,
+      "contacts": []
+    },
+    {
+      "name": "Landing",
+      "duration": 0.36,
+      "loop": false,
+      "gait": "gallop",
+      "speed": 12.5,
+      "lead": 1,
+      "contacts": []
+    }
+  ]
+}

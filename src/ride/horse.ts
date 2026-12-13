@@ -2,6 +2,7 @@ import spec from '../../content/horses/mustang.json' with {type:'json'}
 import {dt} from '../app/clock.ts'
 import type {RideCommand} from '../input/actions.ts'
 import {clamp,materialAt,railHeight,railW,F,trailX,world,type Course,type Surface} from '../world/surface.ts'
+import {sampleFoot,type Foot} from './footfall.ts'
 import {passEfforts} from './efforts.ts'
 import {beats,gaitFor,strideLength,type Gait} from './stride.ts'
 
@@ -13,7 +14,7 @@ export interface RideEvent {
  speed:number
 }
 export function horse(x=0,z=0,yaw=0){
- return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,vy:0,grounded:true,
+ return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,braking:0,vy:0,grounded:true,
   tick:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
   backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
@@ -24,7 +25,9 @@ const move=(a:number,b:number,d:number)=>a+clamp(b-a,-d,d)
 function emit(h:RideState,events:RideEvent[],type:RideEvent['type'],foot=''){
  let surface=h.surface
  if(type==='hoof'){
-  const fore=foot.includes('F'),d=fore?.72:-.73,w=foot.startsWith('L')?-.16:.16
+  const id=foot.slice(0,2) as Foot,fore=id[1]==='F'
+  const d=(fore?.598:-.668)+sampleFoot(id,h.gait,h.speed,h.lead,h.cycle).f
+  const w=(id[0]==='L'?-1:1)*(fore?.175:.185)
   surface=materialAt(h.x+Math.sin(h.yaw)*d+Math.cos(h.yaw)*w,h.z-Math.cos(h.yaw)*d+Math.sin(h.yaw)*w)
  }
  events.push({type,tick:h.tick,foot,surface,speed:h.speed})
@@ -36,7 +39,7 @@ function contacts(h:RideState,meters:number,events:RideEvent[]){
  if(h.gait==='rest'||!meters)return
  const length=strideLength(speed,h.gait)
  h.cycle+=meters/length
- if(Math.floor(prev)!==Math.floor(h.cycle)&&Math.abs(h.turn)>.18)h.lead=Math.sign(h.turn)
+ if(Math.floor(prev)!==Math.floor(h.cycle)&&Math.abs(h.turn)>.18&&(h.gait==='gallop'||h.gait==='canter'))h.lead=Math.sign(h.turn)
  if(!h.grounded||h.tick-h.landTick<10)return
  for(const [at,foot] of beats[h.gait]){
   if(Math.floor(prev-at)===Math.floor(h.cycle-at)||h.tick-h.lastBeat<3)continue
@@ -60,6 +63,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  h.landing=Math.max(0,h.landing-dt)
  if(drive>=0)h.backing=false
  else if(cmd.backTap && Math.abs(h.speed)<.02)h.backing=true
+ h.braking+=((drive<0&&h.speed>1?1:0)-h.braking)*.095
  const ground=course.sampleSupport(h.x,h.z)
  const grass=ground.material==='grass'
  const traction=grass?.81:1

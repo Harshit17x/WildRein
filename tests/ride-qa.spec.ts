@@ -2,6 +2,7 @@ import {writeFile} from 'node:fs/promises'
 import {test,expect} from '@playwright/test'
 test('paused ride freezes input, clock and audio, regains control without a leap',async({page})=>{
  await page.goto('./?review')
+ await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.down('w')
  await page.keyboard.down('Shift')
  await expect.poll(()=>page.evaluate(()=>(window as any).rideReview.h.speed)).toBeGreaterThan(6)
@@ -24,10 +25,11 @@ test('paused ride freezes input, clock and audio, regains control without a leap
 })
 test('a real missed rail recovers to a clear approach and can be jumped',async({page})=>{
  await page.goto('./?review')
+ await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.down('w')
  await expect(page.locator('#toast')).toContainText('Stopped',{timeout:26000})
  await page.keyboard.up('w')
- await page.screenshot({path:'review/P01/refusal.png'})
+ await page.screenshot({path:'review/P02/refusal.png'})
  await page.keyboard.press('t')
  await expect(page.locator('#speed')).toHaveText('0')
  const dist=await page.evaluate(()=>181.12+(window as any).rideReview.h.z)
@@ -41,16 +43,17 @@ test('a real missed rail recovers to a clear approach and can be jumped',async({
   return {landed:h.grounded,misses:record.filter((e:any)=>e.type==='refuse').length}
  })
  expect(state).toEqual({landed:true,misses:1})
- await page.screenshot({path:'review/P01/recovered.png'})
+ await page.screenshot({path:'review/P02/recovered.png'})
  const data=await page.evaluate(()=>{
   const {samples,record,intervals}=(window as any).rideReview
   return {samples,record,intervals}
  })
  expect(data.record.filter((e:any)=>['brush','splash','clear'].includes(e.type)).map((e:any)=>e.type)).toEqual(['splash','brush','clear'])
- await writeFile('review/P01/recovery-trace.json',JSON.stringify(data))
+ await writeFile('review/P02/recovery-trace.json',JSON.stringify(data))
 })
 test('quality, camera and horizon settings are applied',async({page})=>{
  await page.goto('./?review')
+ await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.press('p')
  await page.getByLabel('Graphics').selectOption('safe')
  await page.getByLabel('Comfort mode').check()

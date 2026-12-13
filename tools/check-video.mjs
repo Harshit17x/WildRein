@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test'
 import assert from 'node:assert/strict'
 import {writeFile,stat} from 'node:fs/promises'
 const browser=await chromium.launch({channel:'chrome'})
-const path='review/P01/ride.webm'
+const path='review/P02/ride.webm'
 try{
  const page=await browser.newPage()
  await page.route('http://127.0.0.1/ride.webm',route=>route.fulfill({path,contentType:'video/webm',headers:{'access-control-allow-origin':'*'}}))
@@ -43,7 +43,7 @@ try{
  })
  checks.bytes=(await stat(path)).size
  console.log(checks)
- await writeFile('review/P01/movie-check.json',JSON.stringify(checks,null,2))
+ await writeFile('review/P02/movie-check.json',JSON.stringify(checks,null,2))
  assert.ok(checks.width>=896&&checks.height>=504)
  assert.ok(checks.samples.slice(1).every(s=>s[1]>10&&s[2]>3))
  assert.ok(checks.duration>21&&checks.rms>.001)

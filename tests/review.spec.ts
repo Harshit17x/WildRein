@@ -3,13 +3,14 @@ import {test,expect} from '@playwright/test'
 test('body camera and settings fit the 821 by 462 player',async({page})=>{
  await page.setViewportSize({width:821,height:462})
  await page.goto('./?review')
+ await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.press('c')
  await page.waitForFunction(()=>(window as any).rideReview.view.low>.99)
  await expect(page.locator('#toast')).toContainText('Body camera')
- await page.screenshot({path:'review/P01/body.png'})
+ await page.screenshot({path:'review/P02/body.png'})
  await page.keyboard.press('p')
  await expect(page.getByRole('button',{name:'Resume ride'})).toBeInViewport()
- await page.screenshot({path:'review/P01/pause.png'})
+ await page.screenshot({path:'review/P02/pause.png'})
  await page.getByLabel('Graphics').selectOption('high')
  await page.getByRole('button',{name:'Resume ride'}).click()
  await page.setViewportSize({width:1920,height:1080})
@@ -20,6 +21,7 @@ test('WebGL loss requires deliberate resume and leaves one functional canvas',as
  const errors:string[]=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto('./?review')
+ await page.locator('canvas[aria-label]').waitFor()
  await page.waitForFunction(()=>(window as any).rideReview?.frames>3)
  await page.evaluate(()=>{
   const r=(window as any).rideReview
@@ -43,6 +45,7 @@ test('WebGL loss requires deliberate resume and leaves one functional canvas',as
 
 test('pointer unlock pauses the horse, clears controls, and allows resuming',async({page})=>{
  await page.goto('./?review')
+ await page.locator('canvas[aria-label]').waitFor()
  await page.locator('canvas').click()
  await page.waitForFunction(()=>!!document.pointerLockElement,null,{timeout:4000})
  await page.keyboard.down('w')
@@ -54,5 +57,5 @@ test('pointer unlock pauses the horse, clears controls, and allows resuming',asy
  await expect(page.locator('#speed')).toHaveText('0')
  await page.keyboard.down('w')
  await expect(page.locator('#speed')).not.toHaveText('0')
- await page.screenshot({path:'review/P01/edge.png'})
+ await page.screenshot({path:'review/P02/edge.png'})
 })

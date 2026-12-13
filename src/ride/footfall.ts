@@ -15,14 +15,14 @@ export function sampleFoot(foot:Foot,gait:Gait,speed:number,lead:number,cycle:nu
  const phase=cycle-phaseMap[gait][id]
  const u=phase-Math.floor(phase)
  const length=strideLength(Math.abs(speed),gait)
- const duty=Math.min(1.32/length,gait==='walk'?.625:gait==='trot'?.415:gait==='canter'?.33:.275)
+ const duty=Math.min(1.204/length,gait==='walk'?.625:gait==='trot'?.415:gait==='canter'?.33:.275)
  const span=length*duty
  const sign=speed<0?-1:1
  if(u<duty)return {f:sign*span*(.5-u/duty),y:0,fold:0,planted:true,load:Math.sin(Math.PI*u/duty)}
  const t=(u-duty)/(1-duty),arc=Math.sin(Math.PI*t)
  const a=clamp(Math.abs(speed)/13),lift=fore?.108+.24*a:.113+.203*a
  // Continue travelling aft at breakover, fold under the body, reach beyond the plant.
- const stretch=length*(1-duty)*.052
- const f=span*(smooth(t)-.5)-stretch*Math.sin(2*Math.PI*t)-arc*arc*(fore?.056:.02)
+ const stretch=length*(1-duty)*.026
+ const f=span*(smooth(t)-.5)-stretch*Math.sin(2*Math.PI*t)-arc*arc*(fore?.075:.027)
  return {f:sign*f,y:lift*arc**1.28*(1+.3*Math.cos(Math.PI*t)),fold:arc*arc*(1+.42*Math.cos(Math.PI*t)),planted:false,load:0}
 }

@@ -1,0 +1,157 @@
+import * as T from 'three'
+import {feet,sampleFoot,type Foot} from '../ride/footfall.ts'
+import type {RideState} from '../ride/horse.ts'
+import {clamp,world} from '../world/surface.ts'
+
+const tau=Math.PI*2
+const smooth=(x:number)=>{x=clamp(x,0,1);return x*x*(3-2*x)}
+const axis=new T.Vector3(1,0,0)
+const mix=T.MathUtils.lerp
+export function joints(model:T.Object3D){
+ const map:Record<string,T.Bone>={}
+ model.traverse(o=>{if((o as T.Bone).isBone)map[o.name]=o as T.Bone})
+ return map
+}
+function trajectory(){
+ return {f:0,y:0,fold:0,load:0,lock:false,wx:0,wz:0}
+}
+export function animator(model:T.Object3D){
+ const b=joints(model)
+ const prev=feet.map(trajectory),start=feet.map(trajectory)
+ const inv=new T.Quaternion()
+ const spine=b.Spine,base=spine.position.clone()
+ let previous='',blend=1
+ const anchor=new T.Vector3(),ang=new T.Quaternion()
+ const legs=feet.map((id:Foot)=>{
+  const fore=id[1]==='F',s=id[0]==='L'?-1:1
+  const chain=['Upper','Lower','Cannon','Pastern','Hoof'].map(key=>b[id+key])
+  const rest=chain.map(bone=>new T.Vector3().fromArray(bone.userData.bindPoint))
+  const a=rest.map(pt=>pt.clone())
+  const restAngles=rest.slice(0,4).map((v,i)=>Math.atan2(rest[i+1].y-v.y,v.z-rest[i+1].z))
+  return {id,fore,s,chain,rest,a,restAngles}
+ })
+ function leg(i:number,h:RideState,dt:number,terrain:boolean,flight:number,land:number){
+  const {id,fore,s,chain,rest,a,restAngles}=legs[i]
+  const state=prev[i],from=start[i]
+  const target=sampleFoot(id,h.gait,h.speed,h.lead,h.cycle)
+  const weight=smooth(Math.abs(h.speed)/.85)
+  let f=weight*target.f,y=weight*target.y,fold=weight*target.fold
+  const x=rest[4].x,home=-rest[4].z
+  if(!h.grounded){
+   const lead=h.lead===s?.035:-.035
+   const t=clamp(flight+lead,0,1)
+   const foldAt=fore?smooth(t*5.8)*(1-smooth((t-.55)/.37)):smooth((t-.16)*3.1)*(1-smooth((t-.67)/.33))
+   f=fore?-.28*foldAt+smooth((t-.44)*2.5)*.43:-.36+.62*smooth((t-.19)*2)
+   y=foldAt*(fore?.51:.39)
+   fold=foldAt*(fore?1.23:1)
+  }else if(land>0){
+   const u=smooth(land/.23)
+   f=mix(f,fore?.43:.26,u)
+   fold*=1-u;y*=1-u
+  }
+  // Ease the four targets through a gait change, never advance an independent animation clock.
+  const v=smooth(blend)
+  f=mix(from.f,f,v);y=mix(from.y,y,v);fold=mix(from.fold,fold,v)
+  const sn=Math.sin(h.yaw),cs=Math.cos(h.yaw)
+  let side=x
+  const stance=terrain&&target.planted&&h.grounded&&land<=0&&v===1&&weight>.98
+  if(stance){
+   if(!state.lock){
+    state.wx=h.x+cs*x+sn*(home+f)
+    state.wz=h.z+sn*x-cs*(home+f)
+   }
+   const dx=state.wx-h.x,dz=state.wz-h.z
+   const locked=dx*sn-dz*cs-home
+   if(Math.abs(locked-f)<.34){
+    side=clamp(dx*cs+dz*sn,x-.18,x+.18)
+    f=locked
+   }
+  }
+  state.lock=stance
+  state.f=f;state.y=y;state.fold=fold
+  if(terrain&&h.grounded){
+   const sample=world.sampleSupport(h.x+cs*side+sn*(home+f),h.z+sn*side-cs*(home+f))
+   if(sample.valid)y+=clamp(sample.height-h.y,-.195,.195)
+  }
+  const bob=spine.position.y-base.y,load=target.load*weight*(h.grounded?1:0)
+  const delta=Math.abs(f)
+  a[4].set(side,.078+y,-home-f)
+  a[3].set(mix(x,side,.91),.21+y-.025*load-.024*fold,-home-f+.084+.027*load-.134*fold)
+  const shoulder=fore?.651:-.583
+  a[0].set(x,rest[0].y+bob, -shoulder-f*(fore?.185:.065))
+  if(fore){
+   // Elbow travels with the shoulder blade. Carpus flexes forwards during swing.
+   a[1].set(x, .864+bob+.087*fold-.115*delta,-.451-.458*f-.089*fold)
+   a[2].set(mix(x,side,.46),mix(a[1].y,a[3].y,.503)+.045*fold,
+      mix(a[1].z,a[3].z,.52)-.044-.205*fold)
+  }else{
+   // Femur reaches forward at the stifle, hock points backwards.
+   a[1].set(x,.859+bob+ .1*fold-.076*delta,.413-.36*f-.067*fold)
+   a[2].set(mix(x,side,.46),.535+.72*y-.083*delta+bob*.32,.782-.74*f+.014*fold)
+  }
+  const parent=fore?b.Withers:b.Pelvis
+  anchor.copy(parent.position).applyQuaternion(spine.quaternion).add(spine.position)
+  inv.multiplyQuaternions(spine.quaternion,parent.quaternion).invert()
+  for(let j=0;j<5;j++){
+   const angle=j===4?-.8*fold:Math.atan2(a[j+1].y-a[j].y,a[j].z-a[j+1].z)-restAngles[j]
+   const bone=chain[j]
+   bone.position.copy(a[j]).sub(j===0?anchor:a[j-1]).applyQuaternion(inv)
+   ang.setFromAxisAngle(axis,angle)
+   bone.quaternion.multiplyQuaternions(inv,ang)
+   inv.copy(ang).invert()
+  }
+ }
+ function pose(h:RideState,time:number,dt=0,terrain=false,motion=1,low=0){
+  const key=h.grounded?h.gait+h.lead:'flight'
+  if(key!==previous||!dt){
+   blend=previous&&dt?0:1
+   for(let i=0;i<4;i++){Object.assign(start[i],prev[i]);prev[i].lock=false}
+   previous=key
+  }
+  blend=Math.min(1,blend+dt/(h.grounded?.123:.076))
+  const phase=h.cycle*tau,effort=clamp(Math.abs(h.speed)/15,0,1)
+  const walk=h.gait==='walk',trot=h.gait==='trot'
+  const run=h.gait==='canter'||h.gait==='gallop'
+  const stride=clamp(Math.abs(h.speed)/1.3,0,1)*motion
+  const air=h.grounded?0:clamp((4.5-h.vy)/9,0,1)
+  const arc=Math.sin(air*Math.PI),gather=h.gather/5
+  const land=h.landing*Math.sin((.36-h.landing)*13)
+  const breath=Math.sin(time*2.1+.42*Math.sin(time*.62))*(1-effort)+Math.sin(phase-.5)*effort
+  const brake=h.backing?0:clamp((h.braking||0),0,1)
+  const wave=(walk||trot?Math.cos(2*phase+1.15):Math.cos(phase+.41))*(h.grounded?1:.17)
+  const nod=stride*(walk?.048*Math.sin(phase*2-.61):trot?.018*Math.sin(phase*2+.4):.054*Math.sin(phase-.57))
+  const tuck=smooth(h.duck)
+  spine.position.copy(base)
+  spine.position.y+=.005*breath+stride*wave*(walk?.014:trot?.038:.041)-.10*land-.046*gather-.028*brake
+  spine.position.x=stride*.012*Math.sin(phase)
+  spine.rotation.set(stride*(run?.035:.011)*Math.sin(phase-.4)+arc*(.16-.32*air)-.031*brake,0,-h.turn*.035)
+  b.Pelvis.rotation.set(-nod*.42,.023*stride*Math.sin(phase+.35),stride*.035*Math.cos(phase))
+  b.Withers.rotation.x=.012*stride*Math.cos(phase*2)
+  b.Ribs.scale.set(1+.018*breath,1+.008*breath,1)
+  b.Neck.rotation.set(nod-.088*effort-.177*tuck-.123*low+.013*breath+.077*gather-.042*arc+.052*brake,
+    -h.turn*.061+.012*Math.sin(time*1.1)*(1-effort),-.023*h.turn)
+  b.Crest.rotation.set(nod*.39-.064*tuck-.075*low-.049*effort,-.045*h.turn,.005*Math.sin(phase))
+  b.Skull.rotation.set(.019*Math.sin(time*1.67)-nod*.42+.034*effort+.096*arc-.087*brake,
+   -.032*h.turn+.032*Math.sin(.73*time)*(1-effort),.008*Math.sin(time*1.3))
+  b.Jaw.rotation.x=-.017*(1+breath)*(.21+effort)
+  const blink=Math.max(0,Math.cos(1.28+time*1.498+Math.sin(.832*time)*.53))**204
+  for(const k of ['L','R']){
+   const s=k==='R'?1:-1
+   const listen=Math.max(0,Math.sin(time*1.52+2*s+Math.sin(time*.78)*.68))**11
+   b['Ear'+k].rotation.set(.36*listen+.66*tuck-.13*effort+.039*Math.sin(time*3.1+s),
+      s*(.11+.97*listen+.23*Math.max(0,s*h.turn)),-s*(.049+.22*listen))
+   b['Eye'+k].scale.y=1-.966*blink
+   b['Nostril'+k].scale.y=1+.14*breath+.24*effort
+  }
+  for(const [i,name] of ['Forelock','ManeA','ManeB','ManeC'].entries()){
+   const stream=phase-i*.49+time*.92
+   b[name].rotation.set(-.046*effort+.026*Math.cos(stream)*stride,.024*Math.sin(stream)*motion,.025*Math.sin(time*3-i)+.075*effort*Math.sin(stream))
+  }
+  const swish=Math.max(0,Math.sin(time*.925))**6
+  b.Tail.rotation.set(-.06-.62*effort+.11*Math.sin(phase)*stride-.16*arc,0,.085*Math.sin(time*2.1)+.53*swish*Math.sin(time*5))
+  b.Switch.rotation.set(.067+.22*effort+.14*stride*Math.cos(phase-.67),.14*Math.sin(time*2),.16*Math.cos(time*2.12)+.53*swish*Math.sin(time*5-.89))
+  for(let i=0;i<4;i++)leg(i,h,dt,terrain,air,h.landing)
+  return b
+ }
+ return {pose,b,prev}
+}

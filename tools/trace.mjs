@@ -3,7 +3,7 @@ import {preview} from 'vite'
 import {pilot} from './pilot.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const root='review/P01/'
+const root='review/P02/'
 await mkdir(root,{recursive:true})
 const long=process.argv.includes('--soak'),video=process.argv.includes('--video')
 const safe=process.argv.includes('--safe')

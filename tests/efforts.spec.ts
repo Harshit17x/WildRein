@@ -5,6 +5,7 @@ test('first jump and duck using only the touch controls, with audio muted',async
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto('./?review')
+  await page.locator('canvas[aria-label]').waitFor()
   await page.locator('#mute').tap()
   const c=await page.context().newCDPSession(page)
   async function point(id:string,finger:number,dy=0){
@@ -21,7 +22,7 @@ test('first jump and duck using only the touch controls, with audio muted',async
    await touch('touchEnd',right)
    await page.waitForFunction(id=>(window as any).rideReview.record.some((e:any)=>e.type==='clear'&&e.foot===id),landmark,{timeout:3000})
   }
-  await page.screenshot({path:'review/P01/touch.png'})
+  await page.screenshot({path:'review/P02/touch.png'})
   await touch('touchCancel')
   expect(await page.evaluate(()=>(window as any).rideReview.trail.clean)).toBe(2)
   expect(errors).toEqual([])
@@ -29,6 +30,7 @@ test('first jump and duck using only the touch controls, with audio muted',async
 })
 test('drag to look leaves the pointer free and X recenters it',async({page})=>{
  await page.goto('./?review')
+ await page.locator('canvas[aria-label]').waitFor()
  await page.mouse.move(400,300)
  await page.mouse.down()
  await page.mouse.move(570,240,{steps:5})

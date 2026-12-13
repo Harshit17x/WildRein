@@ -3,6 +3,7 @@ test('mounted controls and settings',async({page})=>{
  const errors:string[]=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto('./')
+ await page.locator('canvas[aria-label]').waitFor()
  await expect(page.locator('#destination')).toHaveText('Oak Bridge')
  await page.keyboard.down('w')
  await expect(page.locator('#gait')).toHaveText(/trot|canter|gallop/i)

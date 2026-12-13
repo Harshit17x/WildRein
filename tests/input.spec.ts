@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test'
 test('blur, visibility, escape and lock rejection',async({page})=>{
  await page.addInitScript(()=>{HTMLCanvasElement.prototype.requestPointerLock=()=>Promise.reject(new Error('denied'))})
  await page.goto('./')
+ await page.locator('canvas[aria-label]').waitFor()
  await page.locator('canvas').click()
  await page.keyboard.down('w')
  await expect(page.locator('#speed')).not.toHaveText('0')
@@ -23,6 +24,7 @@ test('blur, visibility, escape and lock rejection',async({page})=>{
 test('touch cancellation releases stick',async({browser})=>{
  const page=await browser.newPage({hasTouch:true,viewport:{width:800,height:450}})
  await page.goto('./')
+ await page.locator('canvas[aria-label]').waitFor()
  const stick=page.locator('#stick')
  await expect(stick).toBeVisible()
  const box=(await stick.boundingBox())!

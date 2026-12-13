@@ -8,7 +8,9 @@ import { Trail } from './ride/trail.ts'
 import { world } from './world/surface.ts'
 import { valley } from './view/valley.ts'
 import { obstacles } from './view/efforts.ts'
-import { mount } from './view/proxy.ts'
+import { mount, mareAsset } from './view/horse.ts'
+import { mount as proxy } from './view/proxy.ts'
+import { study } from './view/study.ts'
 import { RiderCamera } from './view/camera.ts'
 import { RideSound } from './audio/ride.ts'
 import { $,hud } from './ui/ride.ts'
@@ -17,18 +19,42 @@ const game=$('game')
 const canvas=document.createElement('canvas')
 const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
 if(!gl)game.innerHTML='<p role="alert">Wildrein needs WebGL 2. Enable hardware acceleration in your browser, then reload this page.</p>'
-else start(gl)
+else {
+ game.innerHTML='<p role="status">Saddling Sienna…</p>'
+ const loadingKeys=new Set<string>()
+ const down=(e:KeyboardEvent)=>{if(rideKeys.includes(e.code))loadingKeys.add(e.code)}
+ const up=(e:KeyboardEvent)=>loadingKeys.delete(e.code)
+ const release=()=>loadingKeys.clear()
+ window.addEventListener('keydown',down)
+ window.addEventListener('keyup',up)
+ window.addEventListener('blur',release)
+ mareAsset().then(asset=>{
+  game.replaceChildren()
+  if(location.hash==='#study'||document.body.hasAttribute('data-study'))study(game,canvas,gl,asset)
+  else start(gl,asset,loadingKeys)
+ }).catch(error=>{
+  console.error(error)
+  game.innerHTML='<p role="alert">Unable to saddle Sienna. Reload the page or open the complete offline build.</p>'
+ }).finally(()=>{
+  window.removeEventListener('keydown',down)
+  window.removeEventListener('keyup',up)
+  window.removeEventListener('blur',release)
+ })
+}
 
-function start(gl:WebGL2RenderingContext){
+function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>){
  const debug=new URLSearchParams(location.search).has('review')
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
  const scene=new T.Scene(),view=new RiderCamera()
- const drawWorld=valley(scene),drawHorse=mount(scene),effects=obstacles(scene)
+ const drawWorld=valley(scene),effects=obstacles(scene)
+ const mare=debug&&location.search.includes('proxy')?undefined:mount(scene,asset)
+ const drawHorse=mare?.draw??proxy(scene)
  const audio=new RideSound(),session=new Session(local)
  const h=horse(),prev=horse(),frame=horse(),events:RideEvent[]=[]
  const a=new Actions(),clock=new Clock()
+ for(const key of held)a.press(key)
  game.append(canvas)
  const trail=new Trail()
  const ui=hud(game,trail,duck=>audio.signal(duck))
@@ -168,7 +194,7 @@ function start(gl:WebGL2RenderingContext){
  stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=()=>{
   sticking=-1;a.stickX=a.stickY=0;stick.firstElementChild!.removeAttribute('style')
  }
- const samples:unknown[]=[],record:RideEvent[]=[],keys=['x','y','z','yaw','speed','turn','cycle','vy','landing','duck'] as const
+ const samples:unknown[]=[],record:RideEvent[]=[],keys=['x','y','z','yaw','speed','turn','braking','cycle','vy','landing','duck'] as const
  function simulate(){
   Object.assign(prev,h)
   const command=a.readCommand(h.tick+1)
@@ -189,7 +215,7 @@ function start(gl:WebGL2RenderingContext){
   events.length=0
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={mare,frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  renderer.setAnimationLoop(now=>{
   if(session.paused)return

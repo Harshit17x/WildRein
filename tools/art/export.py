@@ -48,6 +48,7 @@ def loft(sections,k=.04,axis='vertical',side=0):
     d=(np.sqrt(((X-side*cx)/w)**2+((u-cu)/r)**2)-1)*np.minimum(w,r)
     fuse(m,np.maximum(d,np.maximum(lo-v,v-hi)),k)
 
+pieces=[]
 def sculpt():
     loft([(-.939,0,1.146,.045,.054),(-.92,0,1.153,.128,.158),(-.88,0,1.159,.207,.231),
        (-.80,0,1.163,.265,.292),(-.69,0,1.187,.303,.31),(-.58,0,1.202,.313,.308),
@@ -79,25 +80,28 @@ def sculpt():
         muscle(.12*s,1.716,1.248,.04,.049,.066,.38,.015)
         muscle(.063*s,1.401,1.51,.045,.062,.057,.61,.017)
         muscle(.037*s,1.285,1.422,.046,.046,.068,.43,.022)
+    surface(0)
+    field.fill(1)
+    for s in (-1,1):
         loft([(.062,.172,.589,.031,.041),(.112,.172,.574,.048,.054),(.16,.173,.54,.043,.047),
               (.206,.174,.511,.052,.059),(.24,.174,.511,.045,.048),(.295,.175,.519,.032,.044),
               (.425,.177,.528,.035,.043),(.495,.179,.537,.04,.043),(.534,.181,.535,.048,.055),
               (.57,.182,.528,.047,.057),(.618,.186,.524,.048,.059),(.695,.191,.503,.071,.086),
               (.77,.192,.478,.088,.112),(.85,.187,.451,.09,.125),(.95,.166,.462,.104,.155),
-              (1.03,.155,.504,.101,.135),(1.105,.157,.542,.08,.109)],.036,side=s)
+              (1.03,.155,.504,.108,.135),(1.101,.15,.542,.077,.093),(1.163,.139,.547,.027,.034)],.036,side=s)
         loft([(.063,.181,-.676,.032,.039),(.117,.181,-.699,.047,.051),(.172,.183,-.74,.041,.046),
               (.215,.182,-.755,.051,.06),(.259,.184,-.76,.04,.046),(.404,.186,-.772,.033,.047),
               (.468,.187,-.78,.043,.05),(.524,.189,-.786,.053,.065),(.577,.192,-.772,.052,.081),
               (.635,.197,-.716,.062,.087),(.72,.208,-.642,.085,.127),(.814,.217,-.562,.098,.163),
               (.86,.218,-.506,.111,.185),(.943,.209,-.54,.117,.212),(1.066,.187,-.601,.126,.188),
-              (1.16,.178,-.638,.111,.136)],.043,side=s)
+              (1.16,.168,-.638,.093,.116),(1.223,.158,-.629,.035,.035)],.043,side=s)
         muscle(.194*s,.588,-.816,.038,.064,.043,-.25,.017)
         muscle(.214*s,.86,-.385,.08,.104,.092,.035,.032)
         muscle(.177*s,.857,.359,.066,.114,.069,-.16,.026)
         muscle(.195*s,.361,.487,.013,.114,.011,-.04,.009)
         muscle(.199*s,.376,-.805,.015,.123,.012,-.1,.009)
 
-def surface():
+def surface(limb):
     # One vertex per sign-changing cell, placed at the average edge crossing.
     ins=field<0
     corners=np.array(np.unravel_index(np.arange(8),(2,2,2))).T
@@ -134,13 +138,15 @@ def surface():
     for _ in range(3):
         mean=np.stack([np.bincount(source,weights=loc[dest,i])/cnt for i in range(3)],1)
         loc+=.44*(mean-loc)
-    loc.astype('<f4').tofile(out/'surface.f32')
-    tri.astype('<u4').tofile(out/'surface.u32')
+    pieces.append((loc,tri,limb))
     print('source surface',len(loc),'vertices',len(tri),'triangles')
 
 if '--reuse' not in sys.argv:
     sculpt()
-    surface()
+    surface(1)
+    np.concatenate([v for v,_,_ in pieces]).astype('<f4').tofile(out/'surface.f32')
+    np.concatenate([pieces[0][1],pieces[1][1]+len(pieces[0][0])]).astype('<u4').tofile(out/'surface.u32')
+    (out/'surface.count').write_text(str(len(pieces[0][0])))
 subprocess.run(['node','tools/art/bake.mjs']+sys.argv[1:],check=True)
 if '--blend' in sys.argv:
     blender=shutil.which('blender') or os.getenv('BLENDER_EXE') or r'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
