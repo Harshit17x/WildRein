@@ -46,8 +46,8 @@ export async function mareAsset(){
       vec3 pF=bindCoord;
       vec2 coatUv=vec2(pF.z+pF.x*.47,pF.y+pF.z*.39-pF.x*.44);
       float patchF=texture2D(fibreMap,coatUv*.048).r-.5;
-      float fibre=texture2D(fibreMap,`+(hair?'vec2(follicle.y*.21,follicle.x*.018)':'coatUv*vec2(.54,2.32)')+`).r-.5;
-      diffuseColor.rgb*=1.+patchF*.105+fibre*`+(hair?'1.10;':'.29;'))
+      float fibre=texture2D(fibreMap,`+(hair?'vec2(follicle.y*.86+sin(follicle.x*7.)*.0018,follicle.x*.019)':'coatUv*vec2(.54,2.32)')+`).r-.5;
+      diffuseColor.rgb*=1.+patchF*.105+fibre*`+(hair?'1.24;':'.29;'))
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.20*fibre+.07*patchF,.24,.89);')
   }
  })
@@ -57,6 +57,14 @@ export async function mareAsset(){
 export function mount(parent:T.Scene,asset:Awaited<ReturnType<typeof mareAsset>>,saddle=true){
  const root=new T.Group(),model=clone(asset.scene)
  parent.add(root);root.add(model)
+ // SkeletonUtils deep-clones a skeleton per primitive. Use one palette per horse
+ // after checking that the primitives reference the same joints in the same order.
+ let shared:T.Skeleton|undefined
+ model.traverse(node=>{
+  if(!(node instanceof T.SkinnedMesh))return
+  if(!shared)shared=node.skeleton
+  else if(node.skeleton.bones.length===shared.bones.length&&node.skeleton.bones.every((bone:T.Bone,i:number)=>bone===shared!.bones[i]))node.skeleton=shared
+ })
  const motion=animator(model),tack=saddle?reins(root,motion.b):undefined
  let last=-1
  const draw=(h:RideState,time:number,amount=1,low=0,terrain=true)=>{

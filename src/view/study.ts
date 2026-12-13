@@ -83,8 +83,8 @@ export function study(game:HTMLElement,canvas:HTMLCanvasElement,gl:WebGL2Renderi
   h.y=h.grounded?0:4.5*t-5.5*t*t
   h.landing=step===6&&t>9/11?Math.max(0,9/11+.36-t):0
   mare.draw(h,time,1,0,false)
-  focus.set(0,portrait?1.59:step===6?1.3:1,portrait?-1.22:-.113)
-  const d=(portrait?2.56:step===6?8.18:6.52)*zoom*Math.max(1,1.39/camera.aspect)
+  focus.set(0,portrait?1.53+h.y:step===6?1.3:1,portrait?-1.22:-.113)
+  const d=(portrait?2.77:step===6?8.18:6.52)*zoom*Math.max(1,1.39/camera.aspect)
   camera.position.set(d*Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)*d,d*Math.sin(yaw)*Math.cos(pitch)).add(focus)
   camera.lookAt(focus)
   renderer.render(scene,camera)

@@ -156,6 +156,31 @@ export function sculpt(surface,part){
   }
   add(g,mat,col,bone)
  }
+ // A narrow convex ribbon with the UV axis following each lock. A few short
+ // flyaways share the same material. The back edge tapers out before the tip.
+ function lock(pts,r,col,bone,n=12){
+  const curve=new T.CatmullRomCurve3(pts.map(point))
+  const p=[],uv=[],idx=[]
+  const seed=random()*.95,s=pts[2][0]>0?1:-1
+  for(let i=0;i<=n;i++){
+   const t=i/n,center=curve.getPointAt(t),axis=curve.getTangentAt(t)
+   const span=new V(0,-.42,1).cross(axis).cross(axis).normalize()
+   const normal=new V().crossVectors(axis,span).normalize()
+   const w=r*(.19+.81*Math.sin(Math.PI*t)**.44)*(1-.98*t**4)
+   for(let j=-1;j<=1;j++){
+    const v=center.clone().addScaledVector(span,j*w).addScaledVector(normal,s*(1-j*j)*w*.28)
+    p.push(v.x,v.y,v.z)
+    uv.push(t,seed+(j+1)*.067)
+    const a=p.length/3-1
+    if(i&&j>-1)idx.push(a-4,a-3,a,a-4,a,a-1)
+   }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(idx)
+  add(g,'Hair',(x,y,f,i)=>new C(col).multiplyScalar(i%3===1?1.16:.81),bone)
+ }
  function rings(rows,n,mat,col,bone){
   const p=[],idx=[],uv=[]
   for(let j=0;j<rows.length;j++)for(let i=0;i<n;i++){
@@ -196,11 +221,16 @@ export function sculpt(surface,part){
   }
   // Orbit, eyelid margins, limbal ring, pupil and a tiny corneal highlight.
   const eye='Eye'+k,nose='Nostril'+k
-  oval([s*.151,1.71,1.257],[.017,.021,.034],'Glass',0x291617,eye,0,.24*s,12,7)
-  oval([s*.162,1.71,1.264],[.009,.016,.018],'Glass',0x693519,eye,0,.25*s,8,5)
-  oval([s*.169,1.71,1.266],[.004,.006,.014],'Glass',0x090811,eye)
-  oval([s*.171,1.719,1.27],[.0026,.0033,.0044],'Glass',0xf6e7cb,eye,0,0,6,4)
-  for(const v of [-1,1])path([[s*.144,1.706,1.222],[s*.163,1.71+v*.02,1.248],[s*.152,1.712+v*.013,1.274],[s*.135,1.707,1.295]],.0048,'Hide',0x39221d,eye,9,4)
+  oval([s*.145,1.71,1.257],[.015,.018,.034],'Glass',0x291617,eye,0,.24*s,12,7)
+  oval([s*.155,1.71,1.264],[.007,.014,.020],'Glass',0x693519,eye,0,.25*s,8,5)
+  oval([s*.16,1.71,1.266],[.003,.005,.015],'Glass',0x090811,eye)
+  oval([s*.162,1.717,1.27],[.0026,.0033,.0044],'Glass',0xf6e7cb,eye,0,0,6,4)
+  for(const v of [-1,1])path([[s*.144,1.706,1.222],[s*.157,1.71+v*.018,1.248],[s*.149,1.712+v*.012,1.274],[s*.135,1.707,1.295]],.005,'Hide',0x39221d,eye,9,4)
+  path([[s*.141,1.721,1.213],[s*.152,1.744,1.24],[s*.137,1.747,1.272],[s*.115,1.725,1.304]], .006,'Hide',0x71452d,'Skull',10,5,1,.3)
+  for(let j=0;j<9;j++){
+   const t=j/8
+   path([[s*(.156-.008*t),1.727,1.236+.036*t],[s*(.173-.009*t),1.736-t*.007,1.233+.039*t]],.001,'Hair',0x231815,eye,2,3,1,.1)
+  }
   oval([s*.09,1.392,1.54],[.017,.026,.041],'Horn',0x150f12,nose,-.53,s*.574)
   path([[s*.097,1.361,1.54],[s*.109,1.393,1.516],[s*.097,1.42,1.532],[s*.072,1.404,1.57],[s*.06,1.371,1.57]],.008,'Hide',0x694839,nose,12,5,1,.3)
   path([[s*.09,1.331,1.433],[s*.095,1.31,1.47],[s*.081,1.289,1.503],[s*.048,1.285,1.531],[0,1.286,1.538]],.005,'Horn',0x251818,'Jaw',10,4)
@@ -211,21 +241,21 @@ export function sculpt(surface,part){
  }
  // Flow from the whorl between the ears to the withers.
  path([[0,1.8,1.062],[0,1.81,.971],[0,1.716,.764],[0,1.568,.513],[0,1.453,.332]],.072,'Hair',0x261916,(x,y,f)=>weight(x,y,f,-1),14,8,1.27,.18)
- const locks=[0x1e1515,0x291919,0x39231f,0x1b1617,0x3c2924,0x543429]
+ const locks=[0x24191a,0x271917,0x39231f,0x241715,0x392624,0x51352b]
  for(let i=0;i<93;i++){
   const t=i/93, f=1.078-.745*t
   const y=1.834-.377*t+.023*Math.sin(t*6.1)
   const s=random()<.82?1:-1
   const w=s*(.142+.145*t)*(.58+random()*.46)
-  const r=.015+random()*.017,a=random()*.055
+  const r=.018+random()*.02,a=random()*.042
   const links=(x,y,f,j)=>{
    const v=ramp(.11,.62,t),u=ramp(.58,.98,t)
    return {ManeA:1-v,ManeB:v*(1-u),ManeC:u*v}
   }
-  const pts=[[0,y-.046,f],[w*.18,y+.057+a,f-.046],[w*.71,y+.012+a,f-.122],
+  const pts=[[0,y-.046,f],[w*.18,y+.044+a,f-.046],[w*.71,y+.023+a,f-.122],
     [w,y-.071,f-.158-random()*.044],[w*1.05,y-.14-random()*.17,f-.236-random()*.084]]
-  path(pts,r,'Hair',locks[i%6],links,7,4,.86,.019)
-  if(i%2===0)path(pts.map(([x,y,f])=>[x+s*.008,y+r*.7,f-.014]),.0029,'Hair',i%6?0x815541:0x9a7252,links,5,3,.74,.01)
+  lock(pts,r,locks[i%6],links)
+  if(i%2===0)lock(pts.map(([x,y,f])=>[x+s*.008,y+r*.5,f-.014]),.003,i%6?0x684332:0x8b6146,links,8)
  }
  for(let i=0;i<14;i++){
   const x=random()*.109-.054
@@ -303,6 +333,18 @@ export function sculpt(surface,part){
   const nn=g.attributes.normal
   for(let i=0;i<nn.count;i++){
    if(!nn.getX(i)&&!nn.getY(i)&&!nn.getZ(i))nn.setXYZ(i,0,1,0)
+  }
+  if(name==='Hide'){
+   const v=new V(),hint=new V()
+   for(let i=0;i<part.length;i++){
+    if(!part[i])continue
+    v.fromBufferAttribute(g.attributes.position,i)
+    const t=ramp(.692,.922,v.y)
+    if(!t)continue
+    hint.set(v.x*3.9,(v.y-1.11)*2.8,(v.z-(v.z<0?-.456:.591))*2.4).normalize()
+    v.fromBufferAttribute(nn,i).lerp(hint,t*.84).normalize()
+    nn.setXYZ(i,v.x,v.y,v.z)
+   }
   }
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness,metalness,side:T.DoubleSide})
   mat.name=name

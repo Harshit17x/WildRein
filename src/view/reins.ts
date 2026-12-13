@@ -41,11 +41,11 @@ export function reins(root:T.Group,b:Record<string,T.Bone>){
    const wave=motion*(.014*speed*Math.sin(h.cycle*Math.PI*2+.45*side)+.004*Math.sin(time*2+side))
    const tuck=h.duck*h.duck*(3-2*h.duck)
    hand.setFromMatrixPosition(socket.matrixWorld).applyMatrix4(inv)
-   grip.position.set(side*(.281+.044*tug),1.788+wave+.026*tug-.15*low-.292*tuck+.24*(hand.y-1.762),-.766+.064*tug-.126*tuck+.062*h.braking)
+   grip.position.set(side*(.281+.044*tug),1.788+wave+.026*tug-.15*low-.292*tuck+.24*(hand.y-1.762),-.81+.064*tug-.126*tuck+.062*h.braking)
    grip.rotation.set(wave*1.4,side*(.08+.065*tug),side*.105)
    hand.copy(grip.position)
    end.setFromMatrixPosition(bit.matrixWorld).applyMatrix4(inv)
-   const slack=.089+.032*(1-speed)-.034*tug+.013*Math.sin(time*6)*motion*speed
+   const slack=.004+.025*(1-speed)-.032*tug+.013*Math.sin(time*6)*motion*speed
    for(let i=0;i<=18;i++){
     const t=i/18,q=4*t*(1-t)
     const x=hand.x+(end.x-hand.x)*t+side*.107*q

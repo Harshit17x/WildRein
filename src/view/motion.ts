@@ -81,14 +81,20 @@ export function animator(model:T.Object3D){
   a[0].set(x,rest[0].y+bob, -shoulder-f*(fore?.185:.065))
   if(fore){
    // Elbow travels with the shoulder blade. Carpus flexes forwards during swing.
-   a[1].set(x, .864+bob+.087*fold-.115*delta,-.451-.458*f-.089*fold)
-   a[2].set(mix(x,side,.46),mix(a[1].y,a[3].y,.503)+.045*fold,
-      mix(a[1].z,a[3].z,.52)-.044-.205*fold)
+   a[1].set(x, .864+bob+.038*fold-.118*delta,-.451-(f>0?.426:.542)*f-.127*fold)
   }else{
    // Femur reaches forward at the stifle, hock points backwards.
-   a[1].set(x,.859+bob+ .1*fold-.076*delta,.413-.36*f-.067*fold)
-   a[2].set(mix(x,side,.46),.535+.72*y-.083*delta+bob*.32,.782-.74*f+.014*fold)
+   a[1].set(x,.859+bob+.049*fold-.103*delta,.413-.49*f-.108*fold)
   }
+  // Solve radius/tibia and cannon as a two-link chain in the sagittal plane.
+  // Opposite poles for carpus and hock. Permit extension on the outermost steps.
+  const dy=a[3].y-a[1].y,dz=a[3].z-a[1].z
+  const d=Math.max(.001,Math.hypot(dy,dz))
+  const upper=fore?.3405:.491,lower=.325
+  const along=clamp((d*d+upper*upper-lower*lower)/(2*d),0,d)
+  const reach=smooth((delta-.08)*2.9)*(1-smooth(y*4.5))
+  const bend=Math.sqrt(Math.max(.00008,upper*upper-along*along))*(fore?1-.84*reach:-1)
+  a[2].set(mix(x,side,.46),a[1].y+(dy*along-dz*bend)/d,a[1].z+(dz*along+dy*bend)/d)
   const parent=fore?b.Withers:b.Pelvis
   anchor.copy(parent.position).applyQuaternion(spine.quaternion).add(spine.position)
   inv.multiplyQuaternions(spine.quaternion,parent.quaternion).invert()
