@@ -27,7 +27,7 @@ try{
   const start=AudioBufferSourceNode.prototype.start
   window.impacts=[];window.soles=[]
   AudioBufferSourceNode.prototype.start=function(...args){
-   if(window.footEvent&&!window.footEvent.scheduled){
+   if(window.runStats?.active&&window.footEvent&&!window.footEvent.scheduled){
     window.footEvent.scheduled=true
     const delay=Math.max(0,(args[0]||0)-this.context.currentTime)
     impacts.push({tick:footEvent.tick,foot:footEvent.foot,time:performance.now()+delay*1000})
@@ -133,6 +133,7 @@ try{
  }else if(video){
   await wait(()=>performance.now()-rideIntervalStart>32200,47000)
   const bytes=await page.evaluate(async()=>{
+   runStats.active=false
    await new Promise(resolve=>{rec.onstop=resolve;rec.stop()})
    const blob=new Blob(chunks,{type:'video/webm'})
    return new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(blob)})

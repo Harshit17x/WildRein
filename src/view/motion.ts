@@ -57,7 +57,10 @@ export function animator(model:T.Object3D){
    fold*=1-u;y*=1-u
   }
   // Ease the four targets through a gait change, never advance an independent animation clock.
-  const v=smooth(blend)
+  // Finish touchdown in 42 ms on a running gait change. Swinging legs
+  // keep the longer blend so the knee and hock still travel smoothly.
+  const touchdown=h.grounded&&target.planted&&(h.gait==='gallop'||h.gait==='canter')
+  const v=smooth(touchdown?blend*2:blend)
   f=mix(from.f,f,v);y=mix(from.y,y,v);fold=mix(from.fold,fold,v)
   const sn=Math.sin(h.yaw),cs=Math.cos(h.yaw)
   let side=x
