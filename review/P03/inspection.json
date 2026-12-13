@@ -1,0 +1,20 @@
+{
+  "survey": {
+    "road": 7,
+    "points": 390,
+    "maxGap": 0
+  },
+  "notes": [
+    [
+      493.8800048828125,
+      7.12
+    ],
+    [
+      659.260009765625,
+      7.71
+    ]
+  ],
+  "turn": 0,
+  "clue": "Bell Arch  ·  One note is missing",
+  "errors": []
+}

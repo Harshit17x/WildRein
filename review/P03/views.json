@@ -1,0 +1,173 @@
+{
+  "errors": [],
+  "stats": [
+    {
+      "name": "opening",
+      "quality": "balanced",
+      "s": 0,
+      "w": 1280,
+      "h": 720,
+      "calls": 96,
+      "triangles": 293282,
+      "clones": false,
+      "independent": true,
+      "cells": 2
+    },
+    {
+      "name": "opening",
+      "quality": "safe",
+      "s": 0,
+      "w": 960,
+      "h": 540,
+      "calls": 69,
+      "triangles": 219552,
+      "clones": false,
+      "independent": true,
+      "cells": 0
+    },
+    {
+      "name": "approach",
+      "quality": "balanced",
+      "s": 58,
+      "w": 1280,
+      "h": 720,
+      "calls": 83,
+      "triangles": 289192,
+      "clones": false,
+      "independent": true,
+      "cells": 3
+    },
+    {
+      "name": "lookout",
+      "quality": "balanced",
+      "s": 82.7345151674922,
+      "w": 1280,
+      "h": 720,
+      "calls": 68,
+      "triangles": 270252,
+      "clones": false,
+      "independent": true,
+      "cells": 3
+    },
+    {
+      "name": "lookout",
+      "quality": "safe",
+      "s": 82.7345151674922,
+      "w": 960,
+      "h": 540,
+      "calls": 51,
+      "triangles": 200570,
+      "clones": false,
+      "independent": true,
+      "cells": 0
+    },
+    {
+      "name": "ford",
+      "quality": "balanced",
+      "s": 82.7345151674922,
+      "w": 1280,
+      "h": 720,
+      "calls": 66,
+      "triangles": 267138,
+      "clones": false,
+      "independent": true,
+      "cells": 3
+    },
+    {
+      "name": "fork",
+      "quality": "balanced",
+      "s": 155.12150617748296,
+      "w": 1280,
+      "h": 720,
+      "calls": 74,
+      "triangles": 277280,
+      "clones": false,
+      "independent": true,
+      "cells": 3
+    },
+    {
+      "name": "fork",
+      "quality": "safe",
+      "s": 155.12150617748296,
+      "w": 960,
+      "h": 540,
+      "calls": 57,
+      "triangles": 206544,
+      "clones": false,
+      "independent": true,
+      "cells": 0
+    },
+    {
+      "name": "red-sail",
+      "quality": "balanced",
+      "s": 259,
+      "w": 1280,
+      "h": 720,
+      "calls": 77,
+      "triangles": 263904,
+      "clones": false,
+      "independent": true,
+      "cells": 2
+    },
+    {
+      "name": "homeward",
+      "quality": "balanced",
+      "s": 238,
+      "w": 1280,
+      "h": 720,
+      "calls": 76,
+      "triangles": 276978,
+      "clones": false,
+      "independent": true,
+      "cells": 3
+    },
+    {
+      "name": "A",
+      "quality": "balanced",
+      "s": 0,
+      "w": 1280,
+      "h": 720,
+      "calls": 110,
+      "triangles": 358322,
+      "clones": true,
+      "independent": true,
+      "cells": 2
+    },
+    {
+      "name": "A",
+      "quality": "safe",
+      "s": 0,
+      "w": 960,
+      "h": 540,
+      "calls": 76,
+      "triangles": 252072,
+      "clones": true,
+      "independent": true,
+      "cells": 0
+    },
+    {
+      "name": "B",
+      "quality": "balanced",
+      "s": 67.7345151674922,
+      "w": 1280,
+      "h": 720,
+      "calls": 96,
+      "triangles": 353032,
+      "clones": true,
+      "independent": true,
+      "cells": 2
+    },
+    {
+      "name": "B",
+      "quality": "safe",
+      "s": 67.7345151674922,
+      "w": 960,
+      "h": 540,
+      "calls": 71,
+      "triangles": 247684,
+      "clones": true,
+      "independent": true,
+      "cells": 0
+    }
+  ]
+}

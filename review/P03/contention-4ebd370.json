@@ -1,0 +1,144 @@
+{
+  "label": "soak",
+  "quality": "balanced",
+  "host": {
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "width": 1280,
+    "height": 720,
+    "readyMs": 5244.80000000447,
+    "downloadBytes": 2021382
+  },
+  "errors": [],
+  "elapsed": 300.25729999999703,
+  "snapshots": [
+    {
+      "geometries": 81,
+      "textures": 9,
+      "cells": 3
+    },
+    {
+      "geometries": 81,
+      "textures": 9,
+      "cells": 3
+    },
+    {
+      "geometries": 81,
+      "textures": 9,
+      "cells": 3
+    },
+    {
+      "geometries": 81,
+      "textures": 9,
+      "cells": 3
+    },
+    {
+      "geometries": 81,
+      "textures": 9,
+      "cells": 3
+    }
+  ],
+  "loops": 5,
+  "drawCalls": 97,
+  "triangles": 295256,
+  "finished": [
+    [
+      3522,
+      637.9901128489597,
+      "Home",
+      8
+    ],
+    [
+      3385,
+      638.3872075546726,
+      "Home",
+      8
+    ],
+    [
+      3387,
+      638.1657505900207,
+      "Home",
+      8
+    ],
+    [
+      3389,
+      637.956595349883,
+      "Home",
+      8
+    ],
+    [
+      3390,
+      638.1586703805771,
+      "Home",
+      8
+    ]
+  ],
+  "sizes": [
+    "1280x720"
+  ],
+  "active": false,
+  "droppedSeconds": 17.066666666666706,
+  "memory": {
+    "geometries": 81,
+    "textures": 9
+  },
+  "sounds": 5547,
+  "frames": {
+    "frames": 10176,
+    "avgFps": 33.9,
+    "p50": 16.8,
+    "p95": 66.6,
+    "p99": 133.3,
+    "max": 750,
+    "over50": 910,
+    "over100": 174
+  },
+  "steady": {
+    "frames": 9996,
+    "avgFps": 34.7,
+    "p50": 16.8,
+    "p95": 66.6,
+    "p99": 116.9,
+    "max": 466.5,
+    "over50": 855,
+    "over100": 153
+  },
+  "hoofCount": 2116,
+  "woodCount": 182,
+  "clears": 40,
+  "misses": 0,
+  "refusals": 0,
+  "landings": 20,
+  "windows": [
+    {
+      "frames": 2963,
+      "avgFps": 32.9,
+      "p50": 33.1,
+      "p95": 66.6,
+      "p99": 116.8,
+      "max": 283.4,
+      "over50": 258,
+      "over100": 41
+    },
+    {
+      "frames": 2191,
+      "avgFps": 24.3,
+      "p50": 33.3,
+      "p95": 100,
+      "p99": 200,
+      "max": 466.5,
+      "over50": 463,
+      "over100": 103
+    },
+    {
+      "frames": 3905,
+      "avgFps": 43.4,
+      "p50": 16.7,
+      "p95": 50,
+      "p99": 66.7,
+      "max": 216.7,
+      "over50": 129,
+      "over100": 9
+    }
+  ]
+}

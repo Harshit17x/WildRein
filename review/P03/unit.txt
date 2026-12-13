@@ -1,0 +1,65 @@
+
+> wildrein@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ 1,800 ticks at all presentation rates (34.8277ms)
+✔ long gap is bounded, reset removes accumulated debt (1.7678ms)
+✔ pause reasons compose and resume needs focus (11.155ms)
+✔ jump, back, sprint edges occur once, reset removes held axes (4.2964ms)
+✔ walk, trot, canter and gallop, then brake without reversing (154.7712ms)
+✔ turning inertia, cap and speed dependent radius (9.3851ms)
+✔ sprint crosses deck without river hits, then exhaustion latches (300.1562ms)
+✔ flat takeoff, flight and landing with no phantom contacts (30.2297ms)
+✔ a jump in the last 100 ms before landing is buffered once (25.4513ms)
+✔ split rail blocks a miss, permits a jump or a wide bypass (55.7924ms)
+✔ fore contact bonus cannot stack within a stride (11.6158ms)
+✔ 30 second input trace is frame independent across five rates (412.6011ms)
+✔ accelerating around the mill seats either leading forefoot within two frames of the gallop beat (600.3017ms)
+✔ clear or splash once through the pool, direction 1 (157.8042ms)
+✔ oak can be ducked or avoided, jumping counts as a brush, direction 1 (59.2559ms)
+✔ canvas can be ducked or avoided, jumping counts as a brush, direction 1 (56.886ms)
+✔ clear or splash once through the pool, direction -1 (34.0788ms)
+✔ oak can be ducked or avoided, jumping counts as a brush, direction -1 (15.4029ms)
+✔ canvas can be ducked or avoided, jumping counts as a brush, direction -1 (17.7567ms)
+✔ tap ducks once, hold extends, comfort camera stays level, release restores (23.6379ms)
+✔ clearances cannot be farmed or credited from a reversed crossing (7.7927ms)
+✔ side fences are part of the simulation even without rendering (14.6452ms)
+✔ a refusal is a standstill, including before releasing throttle (95.7138ms)
+✔ off-road surface rolls into the distant hills (4.1748ms)
+✔ can brake, step back and retry after riding into the rail (104.1116ms)
+✔ comfort fixes horizon and lens while camera look remains bounded (13.2923ms)
+✔ touch braking can be followed by deliberate reverse (16.3095ms)
+✔ a near-stationary jump cannot slip through the rail when descending (51.5842ms)
+✔ border samples and support agree to a centimetre across the opening (131.7373ms)
+✔ resident plants, rocks and quantized meadow footprints leave the track and bypass open (313.0647ms)
+✔ survey sightlines from ride height keep the sail and bridge lookout clear (11.9135ms)
+✔ twenty sprints and reversals with out-of-order and rejected requests (695.1169ms)
+✔ the bridge clue is directional, never takes the reins and does not retrigger on the return (5.1206ms)
+✔ corrupt detail cannot install a partial scene (3.5562ms)
+✔ walk 1.94 m/s · closure, both leads, grounded drift under 5 cm (50.6589ms)
+✔ walk 1.94 m/s · every audible contact starts a stance (2.0658ms)
+✔ trot 4.17 m/s · closure, both leads, grounded drift under 5 cm (29.0617ms)
+✔ trot 4.17 m/s · every audible contact starts a stance (2.8646ms)
+✔ canter 7.78 m/s · closure, both leads, grounded drift under 5 cm (36.2187ms)
+✔ canter 7.78 m/s · every audible contact starts a stance (2.0437ms)
+✔ gallop 12.5 m/s · closure, both leads, grounded drift under 5 cm (53.6729ms)
+✔ gallop 12.5 m/s · every audible contact starts a stance (1.0306ms)
+✔ gallop 18.06 m/s · closure, both leads, grounded drift under 5 cm (15.6857ms)
+✔ gallop 18.06 m/s · every audible contact starts a stance (1.2149ms)
+✔ start, transition, jump, brake and halt emit no airborne or duplicated beats (136.2557ms)
+✔ a running landing restarts at the leading forefoot, with both hind feet clear (2.9724ms)
+✔ running lead changes begin before the first hind strike of the next stride (13.9139ms)
+✔ survey transform preserves the surveyed distances (8.265ms)
+✔ deck is continuous and above the river (11.0087ms)
+✔ 20 fast sweeps against the sides and across the hurdle (16.9263ms)
+✔ head-on refusal comes to rest and S backs up immediately (85.0864ms)
+✔ cue is based on predicted plane crossing, suppressed on bypass, departure and flight (1.7993ms)
+✔ recovery is upstream of the upcoming obstacle in both directions (2.922ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3416.467

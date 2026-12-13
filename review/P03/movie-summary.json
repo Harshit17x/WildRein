@@ -1,0 +1,57 @@
+{
+  "label": "movie",
+  "quality": "auto",
+  "host": {
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "width": 1280,
+    "height": 720,
+    "readyMs": 3950.7999999970198,
+    "downloadBytes": 2021390
+  },
+  "errors": [],
+  "elapsed": 33.21530000000447,
+  "snapshots": [],
+  "loops": 0,
+  "drawCalls": 96,
+  "triangles": 293282,
+  "finished": [],
+  "sizes": [
+    "1280x720",
+    "1152x648",
+    "1216x684"
+  ],
+  "active": false,
+  "droppedSeconds": 0.16666666666666652,
+  "memory": {
+    "geometries": 81,
+    "textures": 9
+  },
+  "sounds": 618,
+  "frames": {
+    "frames": 1913,
+    "avgFps": 57.6,
+    "p50": 16.7,
+    "p95": 16.9,
+    "p99": 33.4,
+    "max": 250,
+    "over50": 4,
+    "over100": 1
+  },
+  "steady": {
+    "frames": 1733,
+    "avgFps": 57.4,
+    "p50": 16.7,
+    "p95": 16.9,
+    "p99": 33.4,
+    "max": 250,
+    "over50": 4,
+    "over100": 1
+  },
+  "hoofCount": 231,
+  "woodCount": 18,
+  "clears": 4,
+  "misses": 0,
+  "refusals": 0,
+  "landings": 2
+}
