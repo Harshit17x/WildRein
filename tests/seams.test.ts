@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {readFileSync} from 'node:fs'
 import {chunk,cellIds,columns,sight,allowed,survey,archHeight,millHeight,verge} from '../src/world/land.ts'
-import {trees,B,F,M,millX,millZ,world,terrain,trailX,halfDeck,deckW} from '../src/world/surface.ts'
+import {trees,stoneFence,B,F,M,millX,millZ,world,terrain,trailX,halfDeck,deckW} from '../src/world/surface.ts'
 import {rocks,woodland,herbs,margin} from '../src/world/planting.ts'
 import {Regions,unpack} from '../src/world/regions.ts'
 const bytes=(id:number)=>readFileSync('public/packs/valley/meadow'+id+'.bin')
@@ -24,6 +24,7 @@ test('resident plants, rocks and quantized meadow footprints leave the track and
  for(const [x,s,r] of rocks())assert.ok(allowed(x,s,r))
  for(const [x,s,t,w] of [...margin(),...woodland()])assert.ok(t===10?Math.abs(x)>deckW+.45:verge(x,s)>Math.min(3.6,w*.46))
  for(const [x,z,r] of trees)assert.ok(verge(x,-z)>r*.59)
+ for(const [x,s] of stoneFence)assert.ok(verge(x,s)>1)
 })
 test('survey sightlines from ride height keep the sail and bridge lookout clear',()=>{
  for(const s of [0,B,F])assert.ok(sight(s,millX,-millZ,millHeight).min>1)

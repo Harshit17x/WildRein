@@ -1,0 +1,89 @@
+{
+  "total": 2618002,
+  "transferEstimate": 2079007,
+  "horse": 915374,
+  "offline": 3241803,
+  "sha256": "593e96c45a8ea1823114cd5c609472600ed650672969c7bb5349752693989182",
+  "files": [
+    {
+      "name": "index.html",
+      "bytes": 1524,
+      "encoded": 952
+    },
+    {
+      "name": "packs/valley/alpine.webp",
+      "bytes": 221846,
+      "encoded": 221846
+    },
+    {
+      "name": "packs/valley/ao.webp",
+      "bytes": 98142,
+      "encoded": 98142
+    },
+    {
+      "name": "packs/valley/flora.webp",
+      "bytes": 425832,
+      "encoded": 425832
+    },
+    {
+      "name": "packs/valley/grit.webp",
+      "bytes": 135408,
+      "encoded": 135408
+    },
+    {
+      "name": "packs/valley/meadow-1.bin",
+      "bytes": 13576,
+      "encoded": 13576
+    },
+    {
+      "name": "packs/valley/meadow0.bin",
+      "bytes": 13608,
+      "encoded": 13608
+    },
+    {
+      "name": "packs/valley/meadow1.bin",
+      "bytes": 7896,
+      "encoded": 7896
+    },
+    {
+      "name": "packs/valley/meadow2.bin",
+      "bytes": 9808,
+      "encoded": 9808
+    },
+    {
+      "name": "packs/valley/meadow3.bin",
+      "bytes": 12112,
+      "encoded": 12112
+    },
+    {
+      "name": "packs/valley/meadow4.bin",
+      "bytes": 13632,
+      "encoded": 13632
+    },
+    {
+      "name": "packs/valley/meadow5.bin",
+      "bytes": 13680,
+      "encoded": 13680
+    },
+    {
+      "name": "packs/mustang/contacts.json",
+      "bytes": 3386,
+      "encoded": 497
+    },
+    {
+      "name": "packs/mustang/sienna.glb.gz",
+      "bytes": 915374,
+      "encoded": 915374
+    },
+    {
+      "name": "assets/index-BFFs37z2.js",
+      "bytes": 725421,
+      "encoded": 194200
+    },
+    {
+      "name": "assets/index-BfZ4kgv8.css",
+      "bytes": 6757,
+      "encoded": 2444
+    }
+  ]
+}

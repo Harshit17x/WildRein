@@ -2,6 +2,7 @@ import * as T from 'three'
 import {landmarks} from './valley/landmarks.ts'
 import {ground,river} from './ground.ts'
 import {horizon} from './sky.ts'
+import {life} from './valley/life.ts'
 import {grove} from './valley/grove.ts'
 import type {Maps} from './valley/assets.ts'
 export function valley(scene:T.Scene,maps:Maps){
@@ -11,6 +12,7 @@ export function valley(scene:T.Scene,maps:Maps){
  ground(scene,maps);river(scene,maps,clock)
  const {wheel:mill}=landmarks(scene,maps,clock)
  const plants=grove(scene,maps,clock)
+ const atmosphere=life(scene,clock)
  const sun=new T.DirectionalLight(0xffe0aa,2.52)
  sun.castShadow=true
  sun.shadow.mapSize.setScalar(1024)
@@ -22,10 +24,11 @@ export function valley(scene:T.Scene,maps:Maps){
  const offset=new T.Vector3(-46,40,-40)
  const draw=(p:T.Vector3,time:number,quality:string,shadows:boolean)=>{
   clock.value=time
+  atmosphere(-p.z,!shadows)
   plants.update(-p.z,!shadows,quality==='high')
   sky.position.copy(p)
   mill.rotation.z=.69+time*.29
-  sun.target.position.set(p.x,0,p.z-5)
+  sun.target.position.set(Math.round(p.x*4)*.25,Math.round(p.y),Math.round(p.z*4)*.25-5)
   sun.position.copy(sun.target.position).add(offset)
  }
  return {draw,plants,scene}

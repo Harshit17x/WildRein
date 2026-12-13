@@ -219,7 +219,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   events.length=0
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={environment,asset,lookout,mare,frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  renderer.setAnimationLoop(now=>{
   if(session.paused)return

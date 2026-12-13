@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {B,F,M,halfDeck,deckW,railW,trailX,terrain,millX,millZ,fenceRuns} from '../../world/surface.ts'
+import {B,F,M,halfDeck,deckW,railW,trailX,terrain,millX,millZ,fenceRuns,stoneFence} from '../../world/surface.ts'
 import {survey} from '../../world/land.ts'
 import {rocks} from '../../world/planting.ts'
 import {Batch,randomSource} from '../geometry.ts'
@@ -113,9 +113,21 @@ function cottages(scene:T.Scene,maps:Maps){
     b.box(2.55*j,1.64,2.9*side,1.09,j?1.42:3.38,.15,0x3c3326)
     b.box(2.55*j,1.64,2.9*side,.082,j?1.44:3.4,.24,wood)
     b.box(2.55*j,1.64,2.9*side,1.12,.083,.23,wood)
+    if(j){
+     b.box(2.55*j,.91,3.02*side,1.41,.14,.54,oak)
+     for(const hinge of [-1,1]){
+      b.box(2.55*j+hinge*.85,1.64,2.94*side,.5,1.6,.16,0x356359)
+      for(const v of [1.13,2.11])b.box(2.55*j+hinge*.85,v,3.04*side,.43,.09,.06,iron)
+     }
+    }else{
+     for(let k=0;k<6;k++)b.box(-.48+k*.19,1.55,3.04*side,.179,3.01,.088,k%2?wood:oak)
+     b.box(.33,1.49,3.13*side,.12,.12,.07,brass)
+     b.box(0,.08,3.33*side,1.8,.28,.82,0xac9677)
+    }
    }
    b.add(new T.CylinderGeometry(3.22,3.22,.23,3,1,false,Math.PI/2),0xcfb080,side*3.89,3.76,0,0,0,Math.PI/2)
   }
+  for(let j=0;j<13;j++)b.box(j*.61-3.66,.26,2.86,.596,.46,.15,stone[j%5])
   b.box(-2.3,5.59,-.98,.9,3.72,1,0xcba57b)
   b.box(-2.3,7.32,-.98,1.07,.29,1.2,0x764334)
   const m=b.finish(scene,false,grain(maps,true))
@@ -184,7 +196,7 @@ export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
   }
   for(const y of [.21,1.07])b.box(x,y,-B,.155,.17,halfDeck*2,wood)
   b.box(x,-.27,-B,.32,.38,halfDeck*2+.42,dark)
-  post(x,0,-a,3.68,true);streamers.banner(x,3.58,-a,true)
+  post(x,0,-a,3.97,true);streamers.banner(x,3.87,-a,side>0)
   if(side<0){
    for(const s of [a+4.9,B]){
     b.box(x+.13,1.12,-s,.19,1.07,.99,0x63361d)
@@ -234,6 +246,13 @@ export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
   rubble.add(new T.DodecahedronGeometry(r).scale(1,.66,1),choose(i),x,Math.max(-1.4,terrain(x,-s)),-s,rand(),i)
  }
  rubble.finish(scene,false,rockMat)
+ const wall=new Batch()
+ for(const [u,v,j] of stoneFence){
+   const y=terrain(u,-v)
+   for(let k=0;k<3;k++)wall.box(u,y+.31*k-.14,-v,.886,.324,.69,choose(k+j),0,.12*Math.cos(j*.4),.044*Math.sin(j))
+   wall.box(u,y+.72,-v,.938,.142,.91,choose(j-2),0,.094*Math.cos(j*.4),.035)
+ }
+ wall.finish(scene,false,rockMat)
  const wheel=mill(scene,maps)
  return {wheel,tower}
 }

@@ -141,6 +141,7 @@ export function paint({shades,mask}){
   }
   dot(0,0,w*5,w*4,amount)
   dot(w*5,-w*3,w*6,w*4,amount)
+  if(w>4&&amount>.45)for(let i=0;i<410;i++)dot(w*(2+r()*9),w*(-6.1+5*r()),.4+r()*2.5,.5+r()*2.4,r()*.83)
   if(w>4&&amount>.4)for(let i=0;i<74;i++)dot(w*(4+r()*7),w*(-7+7*r()),1+r()*w,1+r()*w,r()*.75)
  }
  const ao=save(.94)

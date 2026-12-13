@@ -49,12 +49,6 @@ function bough(scene:T.Scene,objects:Batch){
  objects.beam([x-6.28,y+4.2,z],[x-2.8,y+3.72,z],.37,trunk,.245)
  objects.beam([x-2.9,y+3.72,z],[x+.75,y+3.62,z-.03],.25,trunk,.17)
  objects.beam([x+.63,y+3.62,z],[x+4.3,y+4.31,z+.09],.18,trunk,.044)
- for(let i=0;i<45;i++){
-  const offset=rand()*9.8-6.35
-  const dx=x+offset,r=.54+rand()*.67
-  const base=y+4.52+Math.max(0,-offset-2)*.66
-  objects.add(new T.DodecahedronGeometry(r).scale(1.55,.73,1.27),leaf[i%5],dx,base+rand()*1.33,z+rand()*2.5-1.25,rand(),rand())
- }
  const fringe=new Batch()
  for(let i=0;i<31;i++){
   const dx=-width+2*width*i/30

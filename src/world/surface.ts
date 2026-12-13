@@ -62,6 +62,15 @@ export const millX=mill.x+11,millZ=-M-8
 add(millX-3.94,millX+3.94,millZ-3.94,millZ+3.94,'trunk')
 export const trees=survey.groves.map(([x,s,r])=>[x,-s,r])
 for(const [x,s,r] of survey.houses) add(x-4.3*r,x+4.3*r,-s-4*r,-s+4*r,'trunk')
+export const stoneFence:number[][]=[]
+for(const [x,s,r] of survey.houses){
+ for(let j=0;j<17;j++){
+  const u=x+5.7*r+j*.92,v=s-3+Math.sin(j*.4)
+  if(Math.abs(u-trailX(v))<Math.max(13,trailWidth(v)+2)||u>113||s>326)continue
+  stoneFence.push([u,v,j])
+  add(u-.46,u+.46,-v-.35,-v+.35,'wall')
+ }
+}
 const arch=survey.arch
 add(arch.x-5,arch.x+5,-arch.s-2,-arch.s+2,'trunk')
 for(const [x,z,r] of trees)add(x-r*.59,x+r*.59,z-r*.59,z+r*.59,'trunk')

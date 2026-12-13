@@ -8,7 +8,7 @@ await mkdir(root,{recursive:true})
 const long=process.argv.includes('--soak'),video=process.argv.includes('--video')
 const safe=process.argv.includes('--safe'),balanced=process.argv.includes('--balanced')
 const profile=process.argv.includes('--profile')
-const label=balanced?'balanced':profile?'profile':long?'soak':video?'movie':safe?'safe':'ride'
+const label=long?'soak':balanced?'balanced':profile?'profile':video?'movie':safe?'safe':'ride'
 const server=await preview({base:'/wildrein/',preview:{port:0,host:'127.0.0.1'}})
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
 const page=await browser.newPage({viewport:{width:1280,height:720}})
@@ -86,7 +86,7 @@ try{
    if(on)keys.add(code);else keys.delete(code)
   }
   let choose=testPilot()
-  window.runStats={loops:0,drawCalls:0,triangles:0,finished:[],sizes:[],active:true}
+  window.runStats={snapshots:[],loops:0,drawCalls:0,triangles:0,finished:[],sizes:[],active:true}
   const frame=()=>{
    const s=window.runStats,h=r.h,cmd=choose(h)
    if(!s.active)return
@@ -99,6 +99,7 @@ try{
    }
    if(cmd.home){
     s.loops++
+    s.snapshots.push({...r.renderer.info.memory,cells:r.environment.plants.budget.active.size})
     s.finished.push([h.tick,h.distance,document.querySelector('#destination').textContent,r.trail.clean])
     for(const k of keys)emit(k,false)
     emit('KeyR',true);emit('KeyR',false)
@@ -130,7 +131,7 @@ try{
  }else if(safe||profile||balanced){
   await wait(()=>runStats.loops>0,80000)
  }else if(video){
-  await wait(()=>performance.now()-rideIntervalStart>31200,47000)
+  await wait(()=>performance.now()-rideIntervalStart>32200,47000)
   const bytes=await page.evaluate(async()=>{
    await new Promise(resolve=>{rec.onstop=resolve;rec.stop()})
    const blob=new Blob(chunks,{type:'video/webm'})
@@ -153,7 +154,7 @@ try{
   return {elapsed:(performance.now()-rideIntervalStart)/1000,...runStats,droppedSeconds:r.clock.dropped-droppedStart,memory:{...r.renderer.info.memory},sounds:r.audio.played,events:r.record,intervals:r.intervals,samples:r.samples}
  })
  const {events,samples,intervals,...stats}=output
- const summary={label,host,errors,...stats,frames:metrics(intervals),steady:metrics(intervals.slice(180)),hoofCount:events.filter(e=>e.type==='hoof').length,
+ const summary={label,quality:safe?'safe':balanced?'balanced':'auto',host,errors,...stats,frames:metrics(intervals),steady:metrics(intervals.slice(180)),hoofCount:events.filter(e=>e.type==='hoof').length,
   woodCount:events.filter(e=>e.type==='hoof'&&e.surface==='wood').length,clears:events.filter(e=>e.type==='clear').length,misses:events.filter(e=>e.type==='brush'||e.type==='splash').length,refusals:events.filter(e=>e.type==='refuse').length,landings:events.filter(e=>e.type==='land').length}
  summary.sizes=[...new Set(summary.sizes.map(a=>a.join('x')))]
  if(long){
