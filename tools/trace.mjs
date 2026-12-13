@@ -7,8 +7,8 @@ const root='review/P03/'
 await mkdir(root,{recursive:true})
 const long=process.argv.includes('--soak'),video=process.argv.includes('--video')
 const safe=process.argv.includes('--safe'),balanced=process.argv.includes('--balanced')
-const profile=process.argv.includes('--profile')
-const label=long?'soak':balanced?'balanced':profile?'profile':video?'movie':safe?'safe':'ride'
+const profile=process.argv.includes('--profile'),repeat=process.argv.includes('--repeat')
+const label=long?'soak':repeat?'repeat':balanced?'balanced':profile?'profile':video?'movie':safe?'safe':'ride'
 const server=await preview({base:'/wildrein/',preview:{port:0,host:'127.0.0.1'}})
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
 const page=await browser.newPage({viewport:{width:1280,height:720}})
@@ -78,6 +78,7 @@ try{
   })
  }
  await page.addScriptTag({content:'window.testPilot='+pilot.toString()})
+ if(repeat)await page.evaluate(()=>window.monitorStalls=true)
  await page.evaluate(()=>{
   const r=rideReview,keys=new Set(['KeyW'])
   const emit=(code,on)=>{
@@ -87,9 +88,19 @@ try{
   }
   let choose=testPilot()
   window.runStats={snapshots:[],loops:0,drawCalls:0,triangles:0,finished:[],sizes:[],active:true}
+  if(window.monitorStalls){
+   runStats.stalls=[]
+   runStats.longTasks=[]
+   new PerformanceObserver(list=>{
+    for(const task of list.getEntries())if(task.startTime>=rideIntervalStart){
+     runStats.longTasks.push([task.startTime-rideIntervalStart,task.duration,task.name])
+    }
+   }).observe({type:'longtask'})
+  }
   const frame=()=>{
    const s=window.runStats,h=r.h,cmd=choose(h)
    if(!s.active)return
+   if(s.stalls&&r.intervals.at(-1)>50)s.stalls.push({elapsed:performance.now()-rideIntervalStart,ms:r.intervals.at(-1),loop:s.loops,tick:h.tick,x:h.x,z:h.z,cells:[...r.environment.plants.budget.active.keys()]})
    if(window.soles){
     const b=r.mare.motion.b,points=['LF','RF','LH','RH'].map(id=>{
      const m=b[id+'Sole'].matrixWorld.elements
@@ -128,6 +139,8 @@ try{
    await page.waitForTimeout(30000)
    console.log(await page.evaluate(()=>[runStats.loops,rideReview.h.tick,rideReview.h.x,rideReview.h.z,rideReview.session.paused]))
   }
+ }else if(repeat){
+  await wait(()=>runStats.loops>=2,150000)
  }else if(safe||profile||balanced){
   await wait(()=>runStats.loops>0,80000)
  }else if(video){
@@ -172,7 +185,7 @@ try{
  assert.equal(summary.refusals,0)
  assert.equal(summary.misses,0)
  assert.ok(summary.finished.every(f=>f[3]===8))
- assert.ok(video||summary.loops>=(long?5:1))
+ assert.ok(video||summary.loops>=(long?5:repeat?2:1))
 }finally{
  await browser.close()
  await server.close()

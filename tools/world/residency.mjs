@@ -1,0 +1,101 @@
+// Estimate GPU storage from live WebGL calls. Excludes driver overhead and browser compositor.
+import {chromium} from '@playwright/test'
+import {pathToFileURL} from 'node:url'
+import {writeFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import {trailX,world} from '../../src/world/surface.ts'
+
+const browser=await chromium.launch({channel:'chrome'})
+try{
+ const page=await browser.newPage({viewport:{width:1280,height:720},offline:true})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.addInitScript(()=>{
+  const prototype=WebGL2RenderingContext.prototype,storage=new Map(),formats=new Set()
+  const wrap=(name,fn)=>{
+   const original=prototype[name]
+   prototype[name]=function(...args){
+    const result=original.apply(this,args)
+    fn(this,...args)
+    return result
+   }
+  }
+  for(const type of ['Texture','Buffer','Renderbuffer'])wrap('delete'+type,(_,object)=>storage.delete(object))
+  wrap('bufferData',(g,target,data)=>{
+   const bind=target===g.ARRAY_BUFFER?g.ARRAY_BUFFER_BINDING:target===g.ELEMENT_ARRAY_BUFFER?g.ELEMENT_ARRAY_BUFFER_BINDING:null
+   if(bind)storage.set(g.getParameter(bind),typeof data==='number'?data:data.byteLength)
+  })
+  const bytes=(g,format)=>{
+   formats.add(format)
+   if(format===g.RGBA32F)return 16
+   if(format===g.RGBA16F)return 8
+   if(format===g.DEPTH_COMPONENT16)return 2
+   return 4
+  }
+  wrap('texStorage2D',(g,target,levels,format,w,h)=>{
+   if(target!==g.TEXTURE_2D)return
+   let n=0
+   for(let level=0;level<levels;level++){n+=w*h;w=Math.max(1,w>>1);h=Math.max(1,h>>1)}
+   storage.set(g.getParameter(g.TEXTURE_BINDING_2D),n*bytes(g,format))
+  })
+  wrap('texImage2D',(g,target,level,format,...rest)=>{
+   if(target!==g.TEXTURE_2D||level)return
+   const [w,h]=rest.length>=6?rest:[rest[2].width,rest[2].height]
+   storage.set(g.getParameter(g.TEXTURE_BINDING_2D),w*h*bytes(g,format))
+  })
+  wrap('renderbufferStorage',(g,target,format,w,h)=>storage.set(g.getParameter(g.RENDERBUFFER_BINDING),w*h*bytes(g,format)))
+  window.readMemory=()=>{
+   const r=rideReview,g=r.renderer.getContext(),samples=g.getParameter(g.SAMPLES)
+   let buffers=0,textures=0,attachments=0
+   for(const [object,bytes] of storage){
+    if(object instanceof WebGLBuffer)buffers+=bytes
+    else if(object instanceof WebGLTexture)textures+=bytes
+    else attachments+=bytes
+   }
+   const screen=g.drawingBufferWidth*g.drawingBufferHeight*(Math.max(samples,1)*8+4)
+   return {samples,buffers,textures,attachments,screen,total:buffers+textures+attachments+screen,
+    formats:[...formats],objects:storage.size,regions:r.environment.plants.budget.active.size,
+    road:r.environment.scene.children.filter(o=>o.name.startsWith('Resident trail ')).length}
+  }
+ })
+ await page.goto(pathToFileURL('output/Wildrein-Phase-3.html').href+'?review')
+ await page.waitForFunction(()=>window.rideReview?.frames>6)
+ const stops=[0,74,138,210,285,301,210,135,62,0].map(s=>{
+  const x=trailX(s)
+  return {x,z:-s,y:world.sampleSupport(x,-s).height}
+ })
+ const results=await page.evaluate(async stops=>{
+  const r=rideReview,quality=document.querySelector('#quality')
+  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+  const results=[]
+  for(const mode of ['balanced','safe']){
+   quality.value=mode;quality.dispatchEvent(new Event('change'))
+   await frame();await frame()
+   const arrivals=[]
+   let peak={total:0},minRoad=7
+   for(let i=0;i<10;i++){
+    for(const h of stops){
+     Object.assign(r.h,h)
+     r.view.reset()
+     await frame();await frame()
+     const m=readMemory()
+     minRoad=Math.min(m.road,minRoad)
+     if(m.total>peak.total)peak=m
+    }
+    arrivals.push(readMemory())
+   }
+   results.push({mode,peak,minRoad,arrivals})
+  }
+  return results
+ },stops)
+ for(const {mode,peak,minRoad,arrivals} of results){
+  console.log(mode,peak,arrivals.map(m=>m.total))
+  assert.equal(minRoad,7)
+  assert.ok(peak.total>0&&peak.total<(mode==='safe'?128:224)*1048576)
+  assert.ok(arrivals.at(-1).total<=arrivals[2].total*1.05)
+  assert.ok(arrivals.every(m=>mode==='safe'?m.regions===0:m.regions>0))
+ }
+ assert.deepEqual(errors,[])
+ await writeFile('review/P03/residency.json',JSON.stringify({results,errors},null,2))
+}finally{await browser.close()}
