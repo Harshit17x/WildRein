@@ -1,3 +1,4 @@
+import survey from '../../assets-src/valley/survey.json' with {type:'json'}
 import layout from '../../content/valley/arrival.json' with {type:'json'}
 
 export const {seed,deckHalfLength:halfDeck,deckHalfWidth:deckW,railHalfWidth:railW,railHeight}=layout
@@ -59,12 +60,11 @@ add(-75,-74,-M-30,20,'edge')
 add(114,115,-M-30,20,'edge')
 export const millX=mill.x+11,millZ=-M-8
 add(millX-3,millX+3,millZ-3,millZ+3,'trunk')
-export const trees=[
- [-9, -11,1.1],[13,-28,.62],[-13,-44,.8],[21,-57,.8],[-17,-113,.8],
- [17,-133,.85],[-22,-177,.9],[35,-197,.8],[1,-219,.8],[56,-242,.9],
- [27,-277,.85],[79,-286,.75],[30,-305,.92],[-34,2,.9],[18,6,.85]
-]
-for(const [x,z,r] of trees)add(x-r*.48,x+r*.48,z-r*.48,z+r*.48,'trunk')
+export const trees=survey.groves.map(([x,s,r])=>[x,-s,r])
+for(const [x,s,r] of survey.houses) add(x-4.3*r,x+4.3*r,-s-4*r,-s+4*r,'trunk')
+const arch=survey.arch
+add(arch.x-5,arch.x+5,-arch.s-2,-arch.s+2,'trunk')
+for(const [x,z,r] of trees)add(x-r*.59,x+r*.59,z-r*.59,z+r*.59,'trunk')
 for(const o of overhead)for(const side of [-1,1]){
  if(o.id==='oak'&&side===1)continue
  const x=o.x+side*5.95,r=o.id==='oak'?.44:.10
