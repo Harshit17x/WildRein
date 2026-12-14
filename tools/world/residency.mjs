@@ -5,6 +5,7 @@ import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {trailX,world} from '../../src/world/surface.ts'
 
+const sprint=process.argv.includes('--sprint')
 const browser=await chromium.launch({channel:'chrome'})
 try{
  const page=await browser.newPage({viewport:{width:1280,height:720},offline:true})
@@ -59,13 +60,13 @@ try{
     road:r.environment.scene.children.filter(o=>o.name.startsWith('Resident trail ')).length}
   }
  })
- await page.goto(pathToFileURL('output/Wildrein-Phase-3.html').href+'?review')
+ await page.goto(pathToFileURL(sprint?'output/Wildrein-Phase-4.html':'output/Wildrein-Phase-3.html').href+'?review')
  await page.waitForFunction(()=>window.rideReview?.frames>6)
  const stops=[0,74,138,210,285,301,210,135,62,0].map(s=>{
   const x=trailX(s)
   return {x,z:-s,y:world.sampleSupport(x,-s).height}
  })
- const results=await page.evaluate(async stops=>{
+ const results=await page.evaluate(async ({stops,sprint})=>{
   const r=rideReview,quality=document.querySelector('#quality')
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
   const results=[]
@@ -75,6 +76,26 @@ try{
    const arrivals=[]
    let peak={total:0},minRoad=7
    for(let i=0;i<10;i++){
+    if(sprint){
+     r.setSeed(4)
+     document.querySelector('#raceEntry').click()
+     for(let n=0;n<180&&!r.race;n++)await frame()
+     if(!r.race)throw Error('No grid')
+     const race=r.race
+     for(const s of [-8,65,283,509,779,1021,1220]){
+      let steps=0
+      while(race.player.s<s&&steps++<2400)race.step({drive:1})
+      if(race.player.s<s)throw Error('Stalled on course')
+      r.view.reset()
+      await frame();await frame()
+      const m=readMemory()
+      if(m.total>peak.total)peak=m
+     }
+     document.querySelector('#pause').click()
+     document.querySelector('#free').click()
+     await frame();await frame()
+     if(r.race||document.querySelectorAll('canvas').length!==1)throw Error('Failed to return')
+    }
     for(const h of stops){
      Object.assign(r.h,h)
      r.view.reset()
@@ -88,7 +109,7 @@ try{
    results.push({mode,peak,minRoad,arrivals})
   }
   return results
- },stops)
+ },{stops,sprint})
  for(const {mode,peak,minRoad,arrivals} of results){
   console.log(mode,peak,arrivals.map(m=>m.total))
   assert.equal(minRoad,7)
@@ -97,5 +118,5 @@ try{
   assert.ok(arrivals.every(m=>mode==='safe'?m.regions===0:m.regions>0))
  }
  assert.deepEqual(errors,[])
- await writeFile('review/P03/residency.json',JSON.stringify({results,errors},null,2))
+ await writeFile(sprint?'review/P04/residency.json':'review/P03/residency.json',JSON.stringify({results,errors},null,2))
 }finally{await browser.close()}
