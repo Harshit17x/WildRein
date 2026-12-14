@@ -1,0 +1,36 @@
+
+> wildrein@0.1.0 test:e2e
+> playwright test --reporter=list --output=test-results-edge
+
+
+Running 27 tests using 1 worker
+
+  ok  1 tests\bellwater.spec.ts:17:1 › Classic stays independent, then a rider can follow the first clue (5.9s)
+  ok  2 tests\bellwater.spec.ts:40:1 › muted touch, dwell, late turn, pause and safe reload on the far bank (13.7s)
+  ok  3 tests\boot.spec.ts:2:1 › nested production entry renders once, resizes and stays local (1.9s)
+  ok  4 tests\boot.spec.ts:13:1 › unsupported WebGL is explained (436ms)
+  ok  5 tests\efforts.spec.ts:2:1 › first jump and duck using only the touch controls, with audio muted (13.8s)
+  ok  6 tests\efforts.spec.ts:31:1 › drag to look leaves the pointer free and X recenters it (2.5s)
+  ok  7 tests\input.spec.ts:2:1 › blur, visibility, escape and lock rejection (2.1s)
+  ok  8 tests\input.spec.ts:24:1 › touch cancellation releases stick (2.5s)
+  ok  9 tests\mustang.spec.ts:7:1 › study controls drive the live skin, both leads, pause and quarter speed (1.3s)
+  ok 10 tests\mustang.spec.ts:47:2 › offline Phase-6 embeds the Mustang and needs no network (2.0s)
+  ok 11 tests\mustang.spec.ts:47:2 › offline Mustang-Study embeds the Mustang and needs no network (826ms)
+  ok 12 tests\offline.spec.ts:3:1 › standalone review copy runs from file with the network disabled (2.1s)
+  ok 13 tests\progression.spec.ts:14:1 › four horses without racing, purchase, three reloads and a second mount revisiting a seal (8.0s)
+  ok 14 tests\progression.spec.ts:60:1 › touch stable protects locked items, pauses travel, and retries quota failure (3.2s)
+  ok 15 tests\progression.spec.ts:97:1 › a quick stable exit still has hoof audio and clears held input (2.0s)
+  ok 16 tests\review.spec.ts:3:1 › body camera and settings fit the 821 by 462 player (2.5s)
+  ok 17 tests\review.spec.ts:20:1 › WebGL loss requires deliberate resume and leaves one functional canvas (2.1s)
+  ok 18 tests\review.spec.ts:46:1 › pointer unlock pauses the horse, clears controls, and allows resuming (2.1s)
+  ok 19 tests\ride-qa.spec.ts:3:1 › paused ride freezes input, clock and audio, regains control without a leap (4.9s)
+  ok 20 tests\ride-qa.spec.ts:26:1 › a real missed rail recovers to a clear approach and can be jumped (24.7s)
+  ok 21 tests\ride-qa.spec.ts:54:1 › quality, camera and horizon settings are applied (1.2s)
+  ok 22 tests\ride.spec.ts:2:1 › mounted controls and settings (2.3s)
+  ok 23 tests\sprint.spec.ts:5:1 › the sprint stays local, pauses, recovers, changes settings and returns to the valley (8.4s)
+  ok 24 tests\sprint.spec.ts:34:1 › single settlement, rematch and exit at the finish (2.0s)
+  ok 25 tests\sprint.spec.ts:74:1 › small touch player can race and jump using the pad with muted audio (15.7s)
+  ok 26 tests\valley.spec.ts:3:1 › a rejected meadow pack leaves the road, muted lookout and steering usable (8.9s)
+  ok 27 tests\valley.spec.ts:26:1 › local meadow tiles dispose on Safe and repopulate without duplicate meshes (1.1s)
+
+  27 passed (2.3m)

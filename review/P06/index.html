@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildrein · Stable Rise</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1b19;color:#f7edd7;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1328px;width:93%;margin:0 auto 42px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:27px 0}
+h1,h2{font:normal clamp(32px,4vw,54px)/1 Georgia,serif;letter-spacing:-.035em;margin:8px 0}
+small{color:#e4bc7f;text-transform:uppercase;font-weight:650;letter-spacing:.16em;font-size:11px}
+a{color:#f7c984;text-underline-offset:.3em}
+header a{color:#162d29;background:#f1c786;text-decoration:none;padding:12px 21px;border-radius:5px;font-weight:650}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:14px}
+button{background:transparent;border:1px solid #476357;color:inherit;font:inherit;font-size:14px;border-radius:5px;cursor:pointer;padding:8px 14px}
+button[aria-pressed=true],button:hover{color:#f1c786;border-color:currentColor;background:#26382e}
+figure{margin:0;background:#102624;border-radius:7px;overflow:hidden;border:1px solid #395247}
+img{display:block;object-fit:contain;background:#081514;width:100%;height:min(51vw,68vh)}
+figcaption{padding:18px 24px 23px}
+h2{font-size:28px}
+p{color:#c2d4c9;margin:6px 0 0}
+footer{font-size:14px}
+@media(max-width:620px){header{margin:14px 0}button{font-size:13px;padding:6px 9px}img.portrait{height:64vh}}
+</style>
+<main>
+<header><div><small>Wildrein &nbsp; / &nbsp; Phase 06</small><h1>Stable Rise</h1></div><a href="../../output/Wildrein-Phase-6.html">Ride offline &nbsp; →</a></header>
+<nav aria-label="Review views"></nav>
+<figure>
+<img src="earned.png" alt="Tidewalker in the stable wearing Mulberry tack">
+<figcaption aria-live="polite"><h2></h2><p></p></figcaption>
+</figure>
+<section style="margin-top:36px"><small>In the bay &nbsp; / &nbsp; 24 seconds</small><h2>Four horses, one turn</h2>
+<video controls playsinline preload="metadata" src="stable.webm" aria-label="Stable turntable with ambient sound and bell calls" style="display:block;width:100%;max-height:74vh;background:#081514;border-radius:7px;margin-top:18px"></video></section>
+<footer><span>Use ← and → to browse. All views are captured in the game.</span>
+<a href="./progression.json">Save test</a> <a href="./stable.json">Rendering test</a>
+<a href="../../docs/reports/P06.md">Review notes</a></footer>
+</main>
+<script>
+const views=[
+ ['Homecoming','earned','Five bells above the door','The river journey paid 100 gold and 260 XP. The rider bought Mulberry dye for 60 gold and equipped the Silk Racer outfit.'],
+ ['Sienna','stable','Bay Mustang','Press B during free riding to meet your horse. Drag to turn the preview. Call brings a nod, and the response changes as trust grows.'],
+ ['Alba','horse-1','Royal White','Finish a race or find two seals. Alba recovers stamina 12% faster and takes gentler turns.'],
+ ['Flint','horse-2','Black Lightning','Find three seals. Flint accelerates harder in a sprint and spends stamina faster.'],
+ ['Tidewalker','horse-3','A horse for the ford','Find four seals including the carving on Reed bank. Listen for the third note on the far shore.'],
+ ['Bond','heartwood','Heartwood','Six trail milestones and eight clean passes in one round trip. Each mount has its own record.'],
+ ['Tack','tack','Try the colours','You can preview locked clothing and dyes. Only a confirmed purchase spends gold.'],
+ ['Journal','ledger','Stitch by stitch','The map fills in as you discover landmarks. Your best sprint time and placing stay in the journal.'],
+ ['After reload','saddle','Back in the saddle','The mane, cuffs and rein trim reflect the saved mount and clothing after three reloads.'],
+ ['Compact','stable-821','Landscape','At 821 × 462 the left page scrolls while the ride button stays in reach.'],
+ ['Portrait','stable-390','Portrait','At 390 × 844 the horse stays above the ledger. Both compact layouts are desktop browser viewport checks.']
+]
+const nav=document.querySelector('nav'),image=document.querySelector('img')
+let current=0
+function show(i){
+ current=(i+views.length)%views.length
+ const [,file,title,caption]=views[current]
+ image.src=file+'.png';image.alt=title;image.classList.toggle('portrait',file==='stable-390')
+ document.querySelector('h2').textContent=title
+ document.querySelector('p').textContent=caption
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===current)))
+}
+views.forEach(([label],i)=>{
+ const button=document.createElement('button')
+ button.textContent=label;button.onclick=()=>show(i);nav.append(button)
+})
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)})
+show(0)
+</script>
+</html>

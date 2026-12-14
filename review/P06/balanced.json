@@ -1,0 +1,183 @@
+{
+  "stalls": [
+    {
+      "dt": 199.90000000000146,
+      "x": -56,
+      "z": 119,
+      "tick": 5,
+      "index": 1
+    }
+  ],
+  "calls": 47,
+  "triangles": 314434,
+  "log": [
+    {
+      "x": 0,
+      "z": -84.12174406506428,
+      "d": 1.1217440650642772,
+      "end": false,
+      "action": "mark"
+    },
+    {
+      "x": -56,
+      "z": 86.2280856789751,
+      "d": 0.7719143210248944,
+      "end": false,
+      "action": "mark"
+    },
+    {
+      "x": 60.03202001895646,
+      "z": 54.700265526864065,
+      "d": 1.074665563751331,
+      "end": false,
+      "action": "mark"
+    },
+    {
+      "x": -2.8681115773084715,
+      "z": 5.30028329933902,
+      "d": 1.1149982833354006,
+      "end": false,
+      "action": "mark"
+    },
+    {
+      "x": 8.974522562771789,
+      "z": 14.277674882519829,
+      "d": 1.254335501214441,
+      "end": false,
+      "action": "mount"
+    },
+    {
+      "x": 0,
+      "z": -104.0219537586591,
+      "d": 1.0219537586590945,
+      "end": false,
+      "action": "mark"
+    },
+    {
+      "x": 1.336753008219299e-14,
+      "z": 5.08554624134082,
+      "d": 1.0855462413408201,
+      "end": false,
+      "action": ""
+    },
+    {
+      "x": 8.849383007288562,
+      "z": 13.921949910651408,
+      "d": 1.5767407710403192,
+      "end": false,
+      "action": "home"
+    }
+  ],
+  "buffer": [
+    1280,
+    720
+  ],
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frames": 4295,
+  "fps": 59.85,
+  "p50": 16.7,
+  "p95": 16.9,
+  "p99": 17.2,
+  "max": 199.90000000000146,
+  "over50": 1,
+  "notes": [
+    {
+      "kind": "ear",
+      "id": 1
+    },
+    {
+      "kind": "caption",
+      "id": 1
+    },
+    {
+      "kind": "sketch",
+      "id": 1
+    },
+    {
+      "kind": "claim",
+      "id": 1
+    },
+    {
+      "kind": "ear",
+      "id": 2
+    },
+    {
+      "kind": "caption",
+      "id": 2
+    },
+    {
+      "kind": "sketch",
+      "id": 2
+    },
+    {
+      "kind": "claim",
+      "id": 2
+    },
+    {
+      "kind": "ear",
+      "id": 4
+    },
+    {
+      "kind": "caption",
+      "id": 4
+    },
+    {
+      "kind": "sketch",
+      "id": 4
+    },
+    {
+      "kind": "claim",
+      "id": 4
+    },
+    {
+      "kind": "ear",
+      "id": 3
+    },
+    {
+      "kind": "caption",
+      "id": 3
+    },
+    {
+      "kind": "sketch",
+      "id": 3
+    },
+    {
+      "kind": "claim",
+      "id": 3
+    },
+    {
+      "kind": "ear",
+      "id": 10
+    },
+    {
+      "kind": "caption",
+      "id": 10
+    },
+    {
+      "kind": "sketch",
+      "id": 10
+    },
+    {
+      "kind": "claim",
+      "id": 10
+    },
+    {
+      "kind": "return",
+      "id": 10
+    }
+  ],
+  "seals": [
+    1,
+    2,
+    4,
+    3,
+    10
+  ],
+  "tide": true,
+  "muted": false,
+  "comfort": false,
+  "active": false,
+  "played": 1137,
+  "errors": [],
+  "browser": "158.0.8127.109"
+}
