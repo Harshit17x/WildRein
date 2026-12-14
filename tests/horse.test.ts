@@ -108,3 +108,25 @@ test('30 second input trace is frame independent across five rates',()=>{
  })
  results.forEach(value=>assert.deepEqual(value,results[0]))
 })
+
+test('mount tradeoffs affect recovery and acceleration while Tidewalker stays neutral',()=>{
+ const rides=[0,1,2,3].map(breed=>{
+  const r=ride()
+  Object.assign(r.h,{breed,speed:6,stamina:60})
+  r.run(1,{drive:1,steer:1,sprint:true})
+  return r
+ })
+ const [bay,white,black,tide]=rides
+ assert.deepEqual({...tide.h,breed:0},bay.h)
+ assert.ok(white.h.turn<bay.h.turn)
+ assert.ok(black.h.speed>bay.h.speed)
+ assert.ok(Math.abs((60-black.h.stamina)/(60-bay.h.stamina)-1.12)<1e-8)
+ for(const r of rides){r.h.speed=17.9;r.run(8,{drive:1,sprint:true})}
+ assert.equal(bay.h.speed,18.06)
+ assert.equal(black.h.speed,bay.h.speed)
+ for(const r of rides){
+  Object.assign(r.h,{speed:0,stamina:50,drainDelay:0})
+  r.run(1)
+ }
+ assert.ok(Math.abs((white.h.stamina-50)/(bay.h.stamina-50)-1.12)<1e-8)
+})

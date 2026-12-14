@@ -11,10 +11,11 @@ import type {RideSound} from '../audio/ride.ts'
 import {$} from '../ui/ride.ts'
 
 const drawings=['M-9 5V0a9 9 0 0 1 18 0v5M-6 6h12M0-7V4','M-10-6L9-4M-6-5V6L5 8V-5M-4 3L3 5','M0 8L-10-1Q0-16 10-1ZM0 8L-4-7M0 8L4-7','M-8 5Q-6 4-6-2A6 6 0 0 1 6-2Q6 4 8 5ZM-2 8H2','M-8 0L0-10L8 0L0 10ZM-12 0H12M0-6V6']
-const key='wildrein-bellwater-v1'
-export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:RideState,mare:ReturnType<typeof mount>|undefined,scene:T.Scene,maps:Maps,audio:RideSound,reset:()=>void){
+import type {Save} from '../progress/save.ts'
+import {claim,bond} from '../progress/rewards.ts'
+export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:RideState,mare:ReturnType<typeof mount>|undefined,scene:T.Scene,maps:Maps,audio:RideSound,store:Save,award:(s:string)=>void,reset:()=>void){
  const journal=new Journal(),ford=new Ford()
- let stage:ReturnType<typeof bellwater>|undefined,coat:ReturnType<typeof tideCoat>|undefined
+ let stage:ReturnType<typeof bellwater>|undefined
  let mode:'off'|'bridge'|'water'='off',ticks=0,until=0,ear=0,dwell=0,notice='',action='',focus:Site|undefined
  let waiting:ReturnType<typeof mount>|undefined
  const idle=horse(11.4,13.6,-.38);idle.y=ground(idle.x,idle.z);idle.river=true
@@ -29,14 +30,20 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
  const label=(id:string,s:string)=>{const node=$(id);if(node.textContent!==s)node.textContent=s}
  function say(s:string){notice=s;until=ticks+205}
  function save(){
-  try{
-   if(mode==='off'){sessionStorage.removeItem(key);return}
-   sessionStorage.setItem(key,JSON.stringify({marks:[...journal.seals],tide:journal.tide,basin:mode==='water',far:h.z< -49.5&&journal.tide}))
-  }catch{/* A private browser may only support the live ride. */}
+  const prev=store.p
+  store.change(p=>{
+   p.ground=mode==='off'?'rise':mode==='bridge'?'bridge':!journal.tide?'village':h.z< -49.5?'island':'bank'
+   if(journal.tide&&mode==='water'&&journal.eligible)p.mount=3
+   for(const id of journal.seals)claim(p,id)
+  })
+  if(store.p.gold>prev.gold){
+   const extra=store.p.owned.length>prev.owned.length?' · '+store.p.names[store.p.owned.at(-1)!]+' unlocked':''
+   award('+20 gold · +'+(store.p.xp-prev.xp)+' XP'+extra)
+  }
  }
  function book(){
   sites.forEach((s,i)=>$('sketch'+i).setAttribute('opacity',journal.seals.has(s.id)?'1':'.14'))
-  label('mountName',(journal.tide?'Tidewalker':'Sienna')+'   ·   '+Math.min(journal.seals.size,4)+' / 4 seals')
+  label('mountName',(store.p.names[store.p.mount])+'   ·   '+Math.min(journal.seals.size,4)+' / 4 seals')
  }
  function place(x:number,z:number,yaw=0){
   Object.assign(h,horse(x,z,yaw))
@@ -60,13 +67,12 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   if(!mare)return
   if(!stage){
    try{const built=bellwater(maps)
-    coat=tideCoat(mare)
     waiting=mount(built.scene,asset,false);tideCoat(waiting)(true,false)
     stage=built;ford.ready=true}
    catch(err){console.warn(err);say('The path is closed. Try again.');return}
   }
   setMode('water');stage.scene.add(mare.root)
-  coat?.(journal.tide,journal.seals.has(10))
+  journal.tide=store.p.mount===3&&journal.eligible
   if(far)place(0,-101,0)
   else if(journal.tide)place(0,3)
   else place(-56,119)
@@ -82,7 +88,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
  }
  function leave(){
   if(!mare)return
-  ford.close();scene.add(mare.root);coat?.(false,false)
+  ford.close();scene.add(mare.root)
   setMode('off');place(0,0);save()
  }
  function recover(){
@@ -93,8 +99,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
  function mark(s:Site){
   if(!journal.mark(s.id))return
   audio.chime(Math.sin(angle(h,s)),s.id===10)
-  say(s.line);book();save();dwell=0
-  if(s.id===10)coat?.(true,true)
+  say(s.line);save();book();dwell=0
  }
  function perform(q=false){
   if(mode==='off')return
@@ -105,8 +110,8 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   if(action==='mark'&&focus&&range(h,focus)<=12)mark(focus)
   if(action==='path')enter()
   if(action==='mount'){
-   journal.tide=true;coat?.(true,false);book();place(0,5)
-   say('Tidewalker hears the stones beneath the current.');audio.chime(0);save()
+   journal.tide=true;place(0,5)
+   say('Tidewalker hears the stones beneath the current.');audio.chime(0);save();book()
   }
   if(action==='wake'&&ford.wake(h.x,h.z,journal.tide&&journal.eligible,false)){
    h.yaw=h.z< -50?Math.PI:0;h.x=0;h.speed=h.turn=0;reset()
@@ -128,6 +133,11 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   if(river){
    ford.step(h.z)
    if(journal.tide&&((h.z< -49.5)!==wasFar)){wasFar=h.z< -49.5;save()}
+  }
+  if(ticks%30===0&&Math.abs(h.speed)<5){
+   for(const s of sites)if((s.id===1)!==river&&journal.seals.has(s.id)&&range(h,s)<=12&&!store.p.bonds[store.p.mount].includes(16+s.id)){
+    store.change(p=>bond(p,16+s.id));award('Listening together · +1 bond')
+   }
   }
   const remaining=sites.filter(s=>!journal.seals.has(s.id)&&(river?s.id!==1&&(s.id!==10||far):s.id===1))
   const close=remaining.filter(s=>range(h,s)<45)
@@ -208,15 +218,14 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   if(mode==='bridge')display()
  }
  function restore(){
-  try{
-   const data=JSON.parse(sessionStorage.getItem(key)??'null')
-   if(!data||!Array.isArray(data.marks)||!mare)return
-   for(const id of data.marks)if(id!==10)journal.mark(id)
-   journal.tide=!!data.tide&&journal.eligible
-   if(data.marks.includes(10))journal.mark(10)
-   if(data.basin&&journal.seals.has(1))enter(data.far&&journal.tide)
-   else begin()
-  }catch{/* Storage blocked or malformed. */}
+  const p=store.p
+  for(const id of p.seals)journal.seals.add(id)
+  p.medals.forEach((place,i)=>{if(place)journal.events.add(String(i))})
+  journal.tide=p.mount===3&&journal.eligible
+  if(['bank','village','island'].includes(p.ground)&&journal.seals.has(1))enter(p.ground==='island'&&journal.tide)
+  else if(p.ground==='bridge'){
+   begin();place(0,sites[0].z+4)
+  }
  }
  return {journal,ford,begin,leave,perform,tick,draw,restore,recover,get on(){return mode!=='off'},get river(){return mode==='water'},get scene(){return stage?.scene},get action(){return action}}
 }

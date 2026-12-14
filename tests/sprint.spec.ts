@@ -7,7 +7,7 @@ test('the sprint stays local, pauses, recovers, changes settings and returns to 
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await context.setOffline(true)
- await page.goto(pathToFileURL('output/Wildrein-Phase-5.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Phase-6.html').href+'?review')
  await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.press('g')
  await expect(page.locator('#sprintHud')).toBeVisible()
@@ -55,6 +55,10 @@ test('single settlement, rematch and exit at the finish',async({page})=>{
   const best=await page.locator('#best').innerText()
   await page.keyboard.press('r')
   await expect(page.locator('#best')).toHaveText(best)
+  const profile=await page.evaluate(()=>(window as any).rideReview.store.p)
+  expect([profile.gold,profile.xp,profile.sequence]).toEqual(clean?[50,50,1]:[75,100,2])
+  expect(profile.owned).toEqual([0,1])
+  expect(profile.medals[0]).toBe(1)
   if(clean){
    const start=Date.now()
    await page.locator('#again').click()
@@ -86,7 +90,7 @@ test('small touch player can race and jump using the pad with muted audio',async
   await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a,b]})
   await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[b]})
   await page.waitForFunction(()=>(window as any).rideReview.race.player.clears===1,null,{timeout:5500})
-  await page.screenshot({path:'review/P05/touch-race.png'})
+  await page.screenshot({path:'review/P06/touch-race.png'})
   expect(await page.evaluate(()=>(window as any).rideReview.audio.muted)).toBe(true)
   await c.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
  }finally{await page.close()}

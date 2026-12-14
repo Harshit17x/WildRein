@@ -2,12 +2,12 @@ import * as T from 'three'
 import {Batch} from './geometry.ts'
 import type {RideState} from '../ride/horse.ts'
 
-function glove(side:number){
+function glove(side:number,style=0){
  const b=new Batch(),grip=new T.Group()
- const sleeve=0x263f3d,hide=0x613923
+ const sleeve=[0x263f3d,0x8e4930,0x263265][style],hide=[0x613923,0x754426,0x402838][style]
  b.beam([side*.255,-.236,.423],[side*.043,-.049,.062],.098,sleeve,.064)
  for(let i=0;i<3;i++)b.beam([side*(.089+.012*i),-.093-.012*i,.134+.021*i],
-    [side*(.069+.012*i),-.066-.012*i,.108+.021*i],.076,i%2?0x486059:0x364946,.065)
+    [side*(.069+.012*i),-.066-.012*i,.108+.021*i],.076,i%2?[0x486059,0xd8994e,0xf8dcaa][style]:sleeve,.065)
  b.beam([side*.058,-.062,.086],[side*.024,-.03,.019],.071,hide,.063)
  b.beam([side*.05,-.057,.077],[side*.042,-.048,.062],.073,0x371c14,.07)
  b.beam([side*.043,-.05,.063],[side*.04,-.047,.06],.072,0xca9056)
@@ -59,5 +59,21 @@ export function reins(root:T.Group,b:Record<string,T.Bone>){
    attribute.needsUpdate=true;g.computeVertexNormals()
   }
  }
- return {links,pose}
+ let style=0
+ function dress(outfit:number,trim:number){
+  for(const link of links){
+   if(outfit!==style){
+    const mesh=link.grip.children[0] as T.Mesh
+    mesh.geometry.dispose()
+    const next=glove(link.side,outfit).children[0] as T.Mesh
+    mesh.geometry=next.geometry
+    ;(next.material as T.Material).dispose()
+   }
+   const a=link.g.attributes.color,col=new T.Color(trim)
+   for(let i=1;i<a.count;i+=4)a.setXYZ(i,col.r,col.g,col.b)
+   a.needsUpdate=true
+  }
+  style=outfit
+ }
+ return {links,pose,dress}
 }

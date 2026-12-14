@@ -3,7 +3,8 @@ import {chromium} from '@playwright/test'
 import {preview} from 'vite'
 import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const mode=process.argv[2]||'balanced',dir='review/P05/'
+const stable=process.argv.includes('--stable')
+const mode=process.argv[2]||'balanced',dir=stable?'review/P06/':'review/P05/'
 const film=mode==='film'
 const server=await preview({base:'/river/',preview:{host:'127.0.0.1',port:0}})
 const browser=await chromium.launch({channel:'chrome'})
@@ -135,4 +136,31 @@ try{
  assert.equal(summary.comfort,mode==='safe')
  await act('exit')
  await page.locator('#raceEntry').waitFor()
+ if(stable){
+  const profile=()=>page.evaluate(()=>rideReview.store.p)
+  const earned=await profile()
+  assert.deepEqual(earned.owned,[0,1,2,3])
+  assert.equal(earned.gold,100);assert.equal(earned.xp,260)
+  assert.equal(earned.sequence,0)
+  await page.keyboard.press('b')
+  for(const s of ['[data-tab="1"]','[data-suit="2"]','[data-dye="1"]','#tailor'])await page.locator(s).click()
+  await page.waitForTimeout(350)
+  await page.screenshot({path:dir+'earned.png'})
+  await page.locator('#rideNow').click()
+  const worn=await profile(),reloads=[]
+  assert.deepEqual([worn.gold,worn.mount,worn.outfit,worn.dye],[40,3,2,1])
+  for(let i=0;i<3;i++){
+   await page.reload()
+   await page.waitForFunction(()=>window.rideReview?.frames>5)
+   const next=await profile()
+   reloads.push(next.revision)
+   assert.deepEqual(next,worn)
+  }
+  await page.screenshot({path:dir+'saddle.png'})
+  const bytes=await page.evaluate(()=>new Blob([localStorage.getItem(rideReview.store.key)]).size)
+  assert.ok(bytes>0&&bytes<=64000)
+  assert.deepEqual(errors,[])
+  await writeFile(dir+'progression.json',JSON.stringify({earned,worn,bytes,reloads,errors},null,2))
+  console.log({bytes,reloads})
+ }
 }finally{await browser.close();await server.close()}

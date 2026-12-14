@@ -17,6 +17,11 @@ import { RiderCamera } from './view/camera.ts'
 import { RideSound } from './audio/ride.ts'
 import { $,hud } from './ui/ride.ts'
 
+import {Save} from './progress/save.ts'
+import {settle,bond} from './progress/rewards.ts'
+import {stable} from './ui/stable/index.ts'
+import {barn} from './view/barn.ts'
+import {livery} from './view/livery.ts'
 import {silks} from './view/silks.ts'
 import {journey} from './discovery/journey.ts'
 import {Sprint} from './race/race.ts'
@@ -99,17 +104,37 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  function resume(){
   if(!session.resume())return
+  if(yard.active)local.active(false)
   clear();menu.close();audio.setMute(audio.muted,false);audio.unlock()
  }
- const mystery=journey(asset,game,h,mare,scene,maps,audio,()=>{
+ const store=new Save()
+ const dress=mare?livery(mare):undefined
+ const yard=stable(game,store,()=>barn(asset,maps),audio,on=>{
+  clear();Object.assign(prev,h);local.active(!on)
+  if(on){
+   if(document.pointerLockElement)document.exitPointerLock()
+   audio.unlock()
+   if(store.p.seals.includes(10))audio.chime(0,true)
+  }else view.reset()
+ })
+ let raceNumber=0
+ const mystery=journey(asset,game,h,mare,scene,maps,audio,store,yard.tell,()=>{
   clear();Object.assign(prev,h);view.reset();ui.reset();trail.reset();lookout.reset();effects.reset()
  })
  $('quitQuest').onclick=()=>{mystery.leave();resume()}
+ if(store.p.ground==='mill'){
+  Object.assign(h,horse(trailX(M-5),-M+5,Math.PI));trail.next=3;Object.assign(prev,h)
+ }
  mystery.restore()
+ function visit(){
+  if(!session.paused&&!race&&!loading&&!mystery.on&&!yard.active)yard.open()
+ }
+ $('visit').onclick=visit
  function launch(){
   if(!stage||!group)return
   if(!race)Object.assign(returnPoint,h)
   race=new Sprint(startSeed++)
+  raceNumber=store.p.sequence+1
   race.assisted=$<HTMLInputElement>('assist').checked
   Object.assign(h,race.player.h);race.player.h=h
   Object.assign(prev,h);stage.scene.add(mare!.root)
@@ -119,7 +144,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   entry.blur()
  }
  async function enter(){
-  if(mystery.on||loading||race||!mare||session.paused)return
+  if(yard.active||mystery.on||loading||race||!mare||session.paused)return
   audio.unlock()
   if(stage&&group){launch();return}
   loading=true;entry.disabled=true;ui.say('Saddling the field…',8)
@@ -157,6 +182,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    else launch()
    return
   }
+  if(!recover)store.change(p=>{p.ground='rise'})
   if(!recover||trail.complete){trail.reset();lookout.reset();recover=false}
   Object.assign(h,recover?trail.recover():horse());Object.assign(prev,h);view.reset()
   clear();ui.reset();effects.reset();if(recover)lookout.reset()
@@ -168,10 +194,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   $('mute').setAttribute('aria-label',audio.muted?'Enable audio':'Mute audio')
   if(!audio.muted)audio.unlock()
  }
- $('recover').onclick=()=>{reset(true);resume()}
+ $('recover').onclick=()=>{if(yard.active)yard.close();reset(true);resume()}
  $('pause').onclick=()=>pause()
  $('resume').onclick=resume
- $('restart').onclick=()=>{reset();resume()}
+ $('restart').onclick=()=>{if(yard.active)yard.close();reset();resume()}
  $('view').onclick=camera
  $('mute').onclick=mute
  $<HTMLInputElement>('comfort').onchange=()=>{
@@ -183,6 +209,22 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   view.fov=Number($<HTMLInputElement>('fov').value)
   $('degrees').textContent=view.fov+'°'
  }
+ const check=(id:string)=>$<HTMLInputElement>(id)
+ const initial=store.p.settings
+ quality.value=initial.quality;view.fov=initial.fov;view.zoom=initial.zoom;view.comfort=initial.comfort
+ view.mode=initial.camera;check('fov').value=String(initial.fov);$('degrees').textContent=initial.fov+'°'
+ for(const id of ['comfort','zoom','assist','dwell'] as const)check(id).checked=initial[id]
+ check('zoom').disabled=view.comfort
+ if(initial.mute)mute()
+ resize()
+ const recordSettings=()=>store.change(p=>{
+  p.settings={mute:audio.muted,comfort:view.comfort,camera:view.mode,quality:quality.value,zoom:view.zoom,
+   assist:check('assist').checked,dwell:check('dwell').checked,fov:view.fov}
+ })
+ menu.addEventListener('change',recordSettings)
+ menu.addEventListener('close',recordSettings)
+ $('mute').addEventListener('click',recordSettings)
+ $('view').addEventListener('click',recordSettings)
  menu.oncancel=e=>{e.preventDefault();resume()}
  window.addEventListener('blur',()=>pause('blur'))
  window.addEventListener('focus',()=>session.clear('blur'))
@@ -191,6 +233,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  canvas.addEventListener('webglcontextrestored',()=>session.clear('context'))
  window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||panel.podium.open)return
+  if(yard.active){if(e.code==='Escape'&&!session.paused)yard.close();return}
+  if(e.code==='KeyB'&&!e.repeat){visit();return}
   if(e.code==='KeyG'&&!e.repeat){void enter();return}
   if(e.code==='Escape'||e.code==='KeyP'){
    e.preventDefault()
@@ -209,15 +253,15 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(e.repeat)return
   if(e.code==='KeyR')reset()
   if(e.code==='KeyT')reset(true)
-  if(e.code==='KeyC')camera()
-  if(e.code==='KeyM')mute()
+  if(e.code==='KeyC'){camera();recordSettings()}
+  if(e.code==='KeyM'){mute();recordSettings()}
   if(e.code==='KeyX')view.center()
  })
  window.addEventListener('keyup',e=>a.release(e.code))
  let hadLock=false
  document.addEventListener('pointerlockchange',()=>{
   const locked=document.pointerLockElement===canvas
-  if(!locked&&hadLock&&!session.paused&&!race?.result)pause()
+  if(!locked&&hadLock&&!session.paused&&!yard.active&&!race?.result)pause()
   hadLock=locked
  })
  canvas.onpointerdown=e=>{
@@ -272,6 +316,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const samples:unknown[]=[],record:RideEvent[]=[],keys=['x','y','z','yaw','speed','turn','braking','cycle','vy','landing','duck'] as const
  function simulate(){
   Object.assign(prev,h)
+  h.breed=store.p.mount
   const command=a.readCommand(race?race.tick+181:h.tick+1)
   if(race){
    if(race.result)return
@@ -300,10 +345,20 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   stepHorse(h,command,world,events)
   if(mystery.on)mystery.tick()
   if(!mystery.on&&lookout.update(h,view.yaw))audio.chime()
+  const lastStage=trail.next
   const milestone=trail.advance(h)
+  if(lastStage!==trail.next||milestone){
+   store.change(p=>{
+    bond(p,trail.complete?5:lastStage)
+    if(!mystery.on&&trail.next===3)p.ground='mill'
+    if(!mystery.on&&trail.complete)p.ground='rise'
+   })
+  }
   if(milestone)ui.say(milestone,4)
   for(const e of events){
+   const before=trail.clean
    trail.credit(e,h)
+   if(trail.clean!==before)store.change(p=>bond(p,6+(trail.next>=3?4:0)+['pool','oak','rail','canvas'].indexOf(e.foot)))
    effects.burst(e,h)
    audio.event(e)
    if(e.type==='clear')ui.say((e.foot==='pool'||e.foot==='rail'?'Clean jump':'Clean duck')+'   ·   '+trail.clean+'/8',1.25)
@@ -316,10 +371,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   events.length=0
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
+ let applied=-1
  renderer.setAnimationLoop(now=>{
   if(session.paused||panel.podium.open)return
+  if(yard.active){yard.frame(renderer,now);audio.stable();return}
   const elapsed=last?(now-last)*.001:0
   last=now
   const alpha=clock.advance(elapsed,simulate)
@@ -343,12 +400,20 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    ui.update(h,now,lookout.caption(h))
    if(mystery.on)mystery.draw(view.camera.position,elapsed)
   }
+  if(applied!==store.p.revision){
+   applied=store.p.revision;dress?.(store.p);yard.warning()
+  }
+  $('visit').hidden=mystery.on||!!race
   drawHorse(frame,time,view.comfort?.26:1,view.low)
   audio.update(h)
   renderer.render(race&&stage?stage.scene:mystery.river?mystery.scene!:scene,view.camera)
   if(race?.result){
    if(document.pointerLockElement)document.exitPointerLock()
-   panel.settle(race);clear();audio.setMute(audio.muted,true)
+   const result=race.result,old=store.p
+   store.change(p=>settle(p,raceNumber,0,result.place,result.ticks))
+   const unlock=store.p.owned.length>old.owned.length?' · Royal White unlocked':''
+   yard.warning()
+   panel.settle(race,old.best[0],store.p.xp,store.p.names[store.p.mount],unlock);clear();audio.setMute(audio.muted,true)
   }
   if(first){
    first=false;diagnostics.ms=performance.now()

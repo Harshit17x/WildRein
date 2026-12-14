@@ -91,17 +91,19 @@ export function sprintHud(game:HTMLElement){
   $('raceCue').classList.toggle('ready',!!action)
   for(const id of ['jump','duck'])$(id).classList.toggle('ready',action===id)
  }
- function settle(r:Sprint){
+ function settle(r:Sprint,prior:number,xp:number,player:string,unlock:string){
   if(!r.result||podium.open)return
   const m=r.result
-  total+=m.xp
+  total=xp;pb=prior||Infinity
   const improved=m.ticks<pb&&isFinite(pb)
   pb=Math.min(pb,m.ticks)
   set('resultTitle',m.place===1?'Victory':ordinal[m.place]+' place')
   set('finishTime',stopwatch(m.ticks))
-  set('score',m.clean+'/'+obstacles.length+' clean   ·   '+m.passes+' passes   ·   +'+m.xp+' XP')
+  set('score',m.clean+'/'+obstacles.length+' clean   ·   '+m.passes+' passes   ·   +'+m.xp+' XP · +'+(25+(6-m.place)*5)+' gold')
   $('standings').innerHTML=m.order.map((id,i)=>`<li class="`+(id?'':'you')+`"><span>`+(i+1)+`</span><i style="background:`+colours[id]+`"></i><b>`+riders[id].name+`</b><small>`+riders[id].mount+`</small><span>`+(isFinite(m.times[id])?stopwatch(m.times[id]):Math.ceil(m.distances[id])+' m left')+`</span></li>`).join('')
-  set('best',(improved?'New best':'Session best')+'  '+stopwatch(pb)+'    ·    '+total+' XP this session')
+  const text=$('standings').querySelector('.you small')
+  if(text)text.textContent=player
+  set('best',(improved?'New best':'Best time')+'  '+stopwatch(pb)+'    ·    '+total+' XP'+unlock)
   podium.showModal()
  }
  return {mode,podium,update,message,settle}

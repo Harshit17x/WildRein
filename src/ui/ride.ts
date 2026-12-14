@@ -27,7 +27,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <label>Speed zoom <input type="checkbox" id="zoom" checked></label>
  <label>Field of view <output id="degrees">62°</output><input type="range" min="50" max="80" id="fov" value="62"></label>
  <label>Graphics <select id="quality"><option value="auto">Adaptive</option><option value="safe">Safe</option><option value="balanced">Balanced</option><option value="high">High</option></select></label>
- <p class="help">W ride · A / D steer · S brake, press again to back up · Shift or F sprint · Space jump · E or Q duck · C camera · M audio · T return to trail · R restart · P pause<br>Drag to look, click for mouse lock, X to center.</p>
+ <p class="help">W ride · A / D steer · S brake, press again to back up · Shift or F sprint · Space jump · E or Q duck · C camera · M audio · T return to trail · R restart · B stable · P pause<br>Drag to look, click for mouse lock, X to center.</p>
  <p class="mobileHelp">Drag the left stick to ride. Swipe to look and tap to center. Tap Duck or hold to stay low.</p>
  <button id="recover">Return to trail</button><footer><button id="restart">Restart</button><button id="resume" autofocus>Resume ride</button></footer>
  </dialog>`)

@@ -15,7 +15,7 @@ export interface RideEvent {
 }
 export function horse(x=0,z=0,yaw=0){
  return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,braking:0,vy:0,grounded:true,
-  tick:0,river:false,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
+  breed:0,tick:0,river:false,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
   backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
   landing:0,refusal:0,landTick:-100,lastBeat:-100,distance:0,surface:materialAt(x,z)}
@@ -80,7 +80,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  const incline=-(forwardX*ground.normal.x+forwardZ*ground.normal.z)
  h.sprinting=!!cmd.sprint&&drive>=0&&h.speed>=5&&!h.exhausted
  if(h.sprinting){
-  h.stamina=Math.max(0,h.stamina-spec.drain*dt)
+  h.stamina=Math.max(0,h.stamina-spec.drain*dt*(h.breed===2?1.12:1))
   h.drainDelay=1
   const contact=beats.gallop[3][0]
   const stride=Math.round(h.cycle-contact)
@@ -93,19 +93,19 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
   if(h.stamina===0){h.sprinting=false;h.exhausted=true}
  }else{
   h.drainDelay=Math.max(0,h.drainDelay-dt)
-  if(h.drainDelay===0 && h.speed<=9.75)h.stamina=Math.min(100,h.stamina+spec.recover*dt)
+  if(h.drainDelay===0 && h.speed<=9.75)h.stamina=Math.min(100,h.stamina+spec.recover*dt*(h.breed===1?1.12:1))
   if(h.stamina>=25)h.exhausted=false
  }
  if(h.grounded){
   const top=(h.sprinting?spec.sprint:spec.gallop)*(grass?.86:1)
   const goal=drive<0?(h.backing?-spec.reverse:0):h.sprinting?top:drive*top
   const force=drive<0&&h.speed>0?spec.braking*traction:goal===0?spec.coast:
-   h.speed>goal?spec.braking:spec.acceleration*traction-incline*3
+   h.speed>goal?spec.braking:spec.acceleration*traction*(h.breed===2&&h.sprinting?1.15:1)-incline*3
   h.speed=move(h.speed,goal,dt*Math.max(.8,force))
  }
  const speed=Math.abs(h.speed)
  const limit=Math.min(1.484,spec.traction*traction/Math.max(1,speed))
- const turn=steering*limit*clamp(speed/1.35,h.river?.8:0,1)*(h.backing?-1:1)
+ const turn=steering*limit*(h.breed===1?.95:1)*clamp(speed/1.35,h.river?.8:0,1)*(h.backing?-1:1)
  h.turn+=(turn-h.turn)*(h.grounded?.12:.035)
  h.yaw+=h.turn*dt
  if(cmd.jump)h.queued=8

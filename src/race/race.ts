@@ -84,7 +84,7 @@ export class Sprint {
   }
   if(isFinite(e.time)){
    const place=this.place
-   this.result={place,ticks:e.time,order:this.order.map(r=>r.id),times:this.pack.map(r=>r.time),distances:this.pack.map(r=>Math.max(0,finish-r.s)),clean:e.clears,xp:10+(6-place)*3+e.clears,passes:e.passed}
+   this.result={place,ticks:e.time,order:this.order.map(r=>r.id),times:this.pack.map(r=>r.time),distances:this.pack.map(r=>Math.max(0,finish-r.s)),clean:e.clears,xp:50,passes:e.passed}
   }
  }
  private separate(){

@@ -10,6 +10,6 @@
 ## Sequence
 
 1. Test migrations, malformed data, denial, backup, duplicate claims, event sequence, guest changes and size cap before connecting gameplay.
-2. Apply four coats and three outfits to the same proven mount rig. Build an orbitable bay with a tack rail, bridle hooks, forage, flagstones, dust, route ledger and reward previews.
+2. Apply four coats and three outfits to the same proven mount rig. Build an orbitable bay with a tack rail, bridle hooks, loose straw, floorboards, dust, route ledger and reward previews.
 3. Connect race, first crossing, discovery and bond to the same reward model. Restore the last safe location and the selected gear. Keep race decisions separate from the stable.
 4. Prove three reloads and ten room transitions. Exercise the complete no-race path, race alternative fixtures, blocked storage, desktop and touch layouts, browser suites and package sizes. Report and stop before P7.

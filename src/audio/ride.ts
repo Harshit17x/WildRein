@@ -80,7 +80,7 @@ export class RideSound {
   src.start(ac.currentTime+delay)
   this.played++
  }
- chime(pan=-.73,answer=false){
+ chime(pan=-.73,answer=false,scale=1){
   const ac=this.context
   if(!ac||this.muted||this.paused||ac.state!=='running')return
   const stereo=ac.createStereoPanner()
@@ -89,7 +89,7 @@ export class RideSound {
    const t=ac.currentTime+delay
    for(const [ratio,weight] of [[.5,.037],[1,.113],[1.503,.04],[2.01,.031],[2.73,.024],[4.21,.009]]){
     const tone=ac.createOscillator(),a=ac.createGain()
-    tone.frequency.value=pitch*ratio
+    tone.frequency.value=pitch*ratio*scale
     a.gain.setValueAtTime(0,t)
     a.gain.linearRampToValueAtTime(weight,t+.011)
     a.gain.exponentialRampToValueAtTime(.00008,t+3.1/Math.sqrt(ratio))
@@ -149,6 +149,20 @@ export class RideSound {
   const side=(Math.cos(h.yaw)*x+Math.sin(h.yaw)*z)/Math.max(2,d)
   const level=.36/(1+.069*d*d)
   this.play(e.type==='land'?'thump':e.surface,level,side)
+ }
+ private lastRustle=0
+ stable(){
+  if(!this.context||this.paused||this.muted)return
+  const t=this.context.currentTime
+  this.wind.gain.setTargetAtTime(.013+.006*Math.sin(t*.63),t,.19)
+  this.river.gain.setTargetAtTime(0,t,.13)
+  this.breath.gain.setTargetAtTime(.007+.044*Math.max(0,Math.sin(t*2.1))**2,t,.1)
+  if(t>this.lastRustle+5.2){
+   this.lastRustle=t
+   this.play('leaves',.068,-.33)
+   this.play('wood',.042,.12,.17)
+   this.play('creak',.075,.24,.32)
+  }
  }
  update(h:RideState){
   if(!this.context||this.paused||this.muted)return

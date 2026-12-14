@@ -22,7 +22,7 @@ test('first jump and duck using only the touch controls, with audio muted',async
    await touch('touchEnd',right)
    await page.waitForFunction(id=>(window as any).rideReview.record.some((e:any)=>e.type==='clear'&&e.foot===id),landmark,{timeout:3000})
   }
-  await page.screenshot({path:'review/P05/touch.png'})
+  await page.screenshot({path:'review/P06/touch.png'})
   await touch('touchCancel')
   expect(await page.evaluate(()=>(window as any).rideReview.trail.clean)).toBe(2)
   expect(errors).toEqual([])
