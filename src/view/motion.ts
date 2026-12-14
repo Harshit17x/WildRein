@@ -4,6 +4,7 @@ import {feet,sampleFoot,type Foot} from '../ride/footfall.ts'
 import type {RideState} from '../ride/horse.ts'
 import {clamp,world} from '../world/surface.ts'
 
+import {ground} from '../discovery/ford.ts'
 import {circuit} from '../race/course.ts'
 const tau=Math.PI*2
 const smooth=(x:number)=>{x=clamp(x,0,1);return x*x*(3-2*x)}
@@ -81,7 +82,8 @@ export function animator(model:T.Object3D){
   state.lock=stance
   state.f=f;state.y=y;state.fold=fold
   if(terrain&&h.grounded){
-   const sample=(h.racing?circuit:world).sampleSupport(h.x+cs*side+sn*(home+f),h.z+sn*side-cs*(home+f))
+   const px=h.x+cs*side+sn*(home+f),pz=h.z+sn*side-cs*(home+f)
+   const sample=h.river?{height:ground(px,pz),valid:true}:(h.racing?circuit:world).sampleSupport(px,pz)
    if(sample.valid)y+=clamp(sample.height-h.y,-.195,.195)
   }
   const bob=spine.position.y-base.y,load=target.load*weight*(h.grounded?1:0)
@@ -154,7 +156,7 @@ export function animator(model:T.Object3D){
   const blink=Math.max(0,Math.cos(1.28+time*1.498+Math.sin(.832*time)*.53))**204
   for(const k of ['L','R']){
    const s=k==='R'?1:-1
-   const listen=Math.max(k==='L'?h.listen:0,Math.max(0,Math.sin(time*1.52+2*s+Math.sin(time*.78)*.68))**11)
+   const listen=Math.max(k==='L'?h.listen:-h.listen,Math.max(0,Math.sin(time*1.52+2*s+Math.sin(time*.78)*.68))**11)
    b['Ear'+k].rotation.set(.36*listen+.66*tuck-.13*effort+.039*Math.sin(time*3.1+s),
       s*(.11+.97*listen+.23*Math.max(0,s*h.turn)),-s*(.049+.22*listen))
    b['Eye'+k].scale.y=1-.966*blink

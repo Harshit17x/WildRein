@@ -38,7 +38,8 @@ export class RiderCamera {
   const tuck=h.duck*h.duck*(3-2*h.duck)
   const reach=tuck*(this.comfort?0:.16)
   cam.position.set(h.x+reach*Math.sin(h.yaw),this.height+2.35-this.low*.23+this.bob-landing-tuck*(.47-.16*this.low),h.z-reach*Math.cos(h.yaw))
-  cam.rotation.set(-.128+this.pitch+motion*.0055*Math.sin(phase-.9),-h.yaw-this.yaw,0,'YXZ')
+  const arch=h.river?clamp((-h.z-81)/19,0,1)*Math.max(0,Math.cos(h.yaw+this.yaw))*.41:0
+  cam.rotation.set(-.128+arch+this.pitch+motion*.0055*Math.sin(phase-.9),-h.yaw-this.yaw,0,'YXZ')
   const fov=this.fov+(this.zoom&&!this.comfort?3*Math.max(0,this.speed-8)/10:0)
   if(Math.abs(cam.fov-fov)>.01){cam.fov=fov;cam.updateProjectionMatrix()}
  }

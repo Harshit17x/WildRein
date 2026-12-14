@@ -18,6 +18,7 @@ import { RideSound } from './audio/ride.ts'
 import { $,hud } from './ui/ride.ts'
 
 import {silks} from './view/silks.ts'
+import {journey} from './discovery/journey.ts'
 import {Sprint} from './race/race.ts'
 import {field,fieldIndices} from './view/field.ts'
 import {track} from './view/sprint.ts'
@@ -100,6 +101,11 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(!session.resume())return
   clear();menu.close();audio.setMute(audio.muted,false);audio.unlock()
  }
+ const mystery=journey(asset,game,h,mare,scene,maps,audio,()=>{
+  clear();Object.assign(prev,h);view.reset();ui.reset();trail.reset();lookout.reset();effects.reset()
+ })
+ $('quitQuest').onclick=()=>{mystery.leave();resume()}
+ mystery.restore()
  function launch(){
   if(!stage||!group)return
   if(!race)Object.assign(returnPoint,h)
@@ -113,7 +119,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   entry.blur()
  }
  async function enter(){
-  if(loading||race||!mare||session.paused)return
+  if(mystery.on||loading||race||!mare||session.paused)return
   audio.unlock()
   if(stage&&group){launch();return}
   loading=true;entry.disabled=true;ui.say('Saddling the field…',8)
@@ -121,7 +127,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    const indices=await fieldIndices()
    stage=track(maps)
    group=field(stage.scene,asset,indices)
-   if(!session.paused)launch()
+   if(!session.paused&&!mystery.on)launch()
   }catch(error){
    console.warn(error);ui.say('Race unavailable  ·  Try again',4)
   }finally{loading=false;entry.disabled=false}
@@ -145,6 +151,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  panel.podium.oncancel=e=>{e.preventDefault();leave()}
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
  function reset(recover=false){
+  if(mystery.on){mystery.recover();return}
   if(race){
    if(recover){race.recover();view.reset();clear();Object.assign(prev,h)}
    else launch()
@@ -191,6 +198,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    return
   }
   if(session.paused)return
+  if(!race&&e.code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
+  if(mystery.on&&(e.code==='KeyQ'||e.code==='KeyE'&&mystery.action)){
+   e.preventDefault();if(!e.repeat)mystery.perform(e.code==='KeyQ');return
+  }
   if(rideKeys.includes(e.code)){
    e.preventDefault()
    if(!e.repeat){audio.unlock();a.press(e.code)}
@@ -281,8 +292,14 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(race.player.delay===84){view.reset();Object.assign(prev,h)}
    return
   }
+  if(mystery.river){
+   stepHorse(h,command,mystery.ford,events)
+   for(const e of events)audio.event(e)
+   events.length=0;mystery.tick();return
+  }
   stepHorse(h,command,world,events)
-  if(lookout.update(h,view.yaw))audio.chime()
+  if(mystery.on)mystery.tick()
+  if(!mystery.on&&lookout.update(h,view.yaw))audio.chime()
   const milestone=trail.advance(h)
   if(milestone)ui.say(milestone,4)
   for(const e of events){
@@ -299,7 +316,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   events.length=0
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  renderer.setAnimationLoop(now=>{
   if(session.paused||panel.podium.open)return
@@ -314,17 +331,21 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    stage.update(view.camera.position,race.player.s,time,!renderer.shadowMap.enabled)
    group.draw(race,alpha,!renderer.shadowMap.enabled)
    panel.update(race,duck=>audio.signal(duck))
+  }else if(mystery.river){
+   mystery.draw(view.camera.position,elapsed)
   }else{
    const near=-h.z>M-47
    entry.hidden=h.distance>18&&!near
+   $('quest').hidden=entry.hidden&&Math.abs(h.z+83)>18
    entry.classList.toggle('ready',near)
    environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
    effects.update(frame,time)
    ui.update(h,now,lookout.caption(h))
+   if(mystery.on)mystery.draw(view.camera.position,elapsed)
   }
   drawHorse(frame,time,view.comfort?.26:1,view.low)
   audio.update(h)
-  renderer.render(race&&stage?stage.scene:scene,view.camera)
+  renderer.render(race&&stage?stage.scene:mystery.river?mystery.scene!:scene,view.camera)
   if(race?.result){
    if(document.pointerLockElement)document.exitPointerLock()
    panel.settle(race);clear();audio.setMute(audio.muted,true)

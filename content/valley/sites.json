@@ -1,0 +1,13 @@
+{
+ "sites":[
+  {"id":1,"name":"Oak Bridge","token":"Bell notch","x":-2,"z":0,"line":"Two notes. A third groove, worn smooth."},
+  {"id":2,"name":"The wash line","token":"Linen knot","x":-56,"z":83,"line":"A shell sewn into every hem."},
+  {"id":3,"name":"Reed bank","token":"Shell carving","x":-4,"z":4,"line":"Four signs. One horse who walks the tide."},
+  {"id":4,"name":"Orchard bell","token":"Apple blossom","x":62,"z":52,"line":"The bronze remembers the missing note."},
+  {"id":10,"name":"Bell Arch","token":"Third bell","x":0,"z":-106,"line":"The third note returns across the water."}
+ ],
+ "paths":[[-56,121,-56,83],[-56,83,62,52],[-56,83,0,10],[62,52,0,10],[0,10,0,0],[0,10,12,16]],
+ "stable":{"x":12,"z":16},
+ "bank":{"x":0,"z":0},
+ "island":{"x":0,"z":-99}
+}
