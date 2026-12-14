@@ -41,15 +41,20 @@ function landscape(scene:T.Scene,maps:Maps){
  }
  const pos:number[]=[],c:number[]=[],uv:number[]=[],idx:number[]=[]
  const steps=[-122,-87,-61,-43,-32,-24,-18,-14,-10,-8,-6,-3,0,3,6,8,10,14,18,24,32,43,61,87,122],n=steps.length
- for(let s=-65;s<=finish+134;s+=1.5){
+ for(let s=-97;s<=finish+103;s+=1.5){
   const line=station(s)
   for(let j=0;j<n;j++){
    let d=steps[j]
    // Tighten the inside skirts where the downs turn sharply.
    if(d< -24)d=-24+(d+24)*(1-.95*ease(1-Math.abs(s-1095)/107))
    const p=surface(s,d),i=pos.length/3
-   p.y+=ease((s-finish-42)/75)*(13+Math.sin(d*.077)*3)
-   pos.push(p.x,p.y,p.z);uv.push(d,s,line.w)
+   // Roll the skirts down into the base at all four edges, including the back
+   // of the grid. Don't extend the orchard hill over the first straight.
+   const rise=ease(Math.max((-s-23)/40,(s-finish-34)/39))
+   p.y+=rise*(11+Math.sin(d*.077)*3)
+   const edge=Math.max(ease((Math.abs(steps[j])-82)/38),ease((-s-68)/28),ease((s-finish-80)/21))
+   p.y+=( -3-p.y)*edge
+   pos.push(p.x,p.y,p.z);uv.push(d,s,line.w-10*rise)
    const wheat=s<292&&d>8
    const hue=new T.Color(wheat?0xbc9141:0x56863f).lerp(new T.Color(wheat?0xffdc67:0xc8c553),.4+.26*Math.cos(.25*d+.13*s)+.19*Math.sin(p.z*.07))
    hue.lerp(new T.Color(0x537567),ease((Math.abs(d)-35)/57)*.71)

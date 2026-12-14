@@ -17,6 +17,7 @@ import { RiderCamera } from './view/camera.ts'
 import { RideSound } from './audio/ride.ts'
 import { $,hud } from './ui/ride.ts'
 
+import {silks} from './view/silks.ts'
 import {Sprint} from './race/race.ts'
 import {field,fieldIndices} from './view/field.ts'
 import {track} from './view/sprint.ts'
@@ -108,7 +109,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   Object.assign(prev,h);stage.scene.add(mare!.root)
   panel.mode(true);ui.reset();view.reset();clear();effects.reset()
   environment.plants.budget.seek(0,0)
-  audio.setMute(audio.muted,false);audio.unlock()
+  audio.setMute(audio.muted,false);audio.unlock();audio.startTone(false)
   entry.blur()
  }
  async function enter(){
@@ -298,7 +299,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   events.length=0
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  renderer.setAnimationLoop(now=>{
   if(session.paused||panel.podium.open)return

@@ -40,7 +40,7 @@
 @media(pointer:coarse),(max-width:700px){
  #raceEntry{top:74px;left:auto;right:var(--edge);font-size:15px;padding:6px 12px;min-height:48px}
  #raceEntry kbd{display:none}
- .racing aside{top:134px}
+ .racing aside{top:147px}
  #coach{bottom:5%;font-size:12px;white-space:normal;max-width:45vw}
  #raceCue{bottom:auto;top:22%;font-size:13px;padding:7px 12px}
  #release{font-size:47px}

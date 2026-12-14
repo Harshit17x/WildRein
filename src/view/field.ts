@@ -6,6 +6,7 @@ import {hoofDust} from './hoofDust.ts'
 import {silks} from './silks.ts'
 import type {Sprint} from '../race/race.ts'
 import type {RideState} from '../ride/horse.ts'
+import {station} from '../race/course.ts'
 import {clamp} from '../world/surface.ts'
 
 // Only the two reduced index sets travel with the course. The five mounts share Sienna's vertices.
@@ -81,14 +82,14 @@ export function field(scene:T.Scene,asset:Asset,indices:Awaited<ReturnType<typeo
    const r=Math.hypot(b.x-player.x,b.z-player.z)
    contact.visible=m.root.visible=r<190&&!e.delay
    if(!m.root.visible)continue
-   const far=r>(safe?6:23)
+   const far=r>(safe?5:23)
    mesh.geometry=versions[far?1:0]
    mesh.castShadow=!safe&&r<23;mesh.receiveShadow=!safe
    Object.assign(state,b)
    for(const key of ['x','y','z','yaw','speed','turn','cycle','landing','duck','vy'] as const)state[key]=a[key]+(b[key]-a[key])*alpha
    const {x,y,z,yaw}=state
    contact.position.set(x,state.grounded?y+.035:y-Math.max(0,(4.5**2-state.vy**2)/22)+.04,z)
-   contact.rotation.set(0,-yaw,0)
+   contact.rotation.set(Math.atan(station(e.s).slope),-yaw,0,'YXZ')
    if(r>48&&(count+i)%(r>85?4:2)){
     m.root.position.set(x,y,z);m.root.rotation.y=-yaw;continue
    }
