@@ -77,7 +77,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   audio.unlock();setMode('bridge')
   if(range(h,sites[0])<18)place(h.x,h.z,h.yaw)
   else place(0,0)
-  say('At Oak Bridge, slow down for the missing note.')
+  say('Ride with W. Brake with S to listen at the bridge.')
   save()
  }
  function leave(){
@@ -186,7 +186,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   const side=d<3?'':Math.abs(a)<.19?'↑ ':Math.abs(a)>2.55?'↶ ':a<0?'← ':'→ '
   action=choice
   if(title.textContent!==name)title.textContent=name
-  label('distance',side+Math.round(d)+' m')
+  label('distance',name==='The valley answers'?'':side+Math.round(d)+' m')
   const sideSound=focus?Math.sin(angle(h,focus)):0
   const cue=focus&&!journal.seals.has(focus.id)&&Math.abs(ear)>ticks-80?(Math.abs(sideSound)<.1?'♪ Ahead   ·   ':sideSound<0?'♪ Left   ·   ':'♪ Right   ·   ')+focus.token:''
   label('hint',ticks<until?notice:cue||hint)

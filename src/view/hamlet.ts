@@ -121,13 +121,34 @@ export function hamlet(scene:T.Scene,time:{value:number}){
   b.box(x+2,y+5.5,z-1,.84,3.1,.89,0x945347)
  }
  // Wind-blown linen, orchard fruit and the smaller answering bell.
+ const cloth=new Batch()
  const line=ground(-56,83)+3.74
  for(const x of [-63,-49])b.beam([x,line-4,83],[x,line+.3,83],.125,wood)
  b.beam([-63,line,83],[-49,line,83],.044,wood)
  for(let i=0;i<9;i++){
   const x=-62+i*1.5
-  b.box(x,line-.65,83,1.25,1.31,.075,i%3===0?blue:cream,.09)
-  b.box(x,line-1.18,82.99,1.29,.071,.18,brass)
+  for(const k of [-1,1])b.box(x+k*.48,line,83,.062,.24,.12,wood)
+  cloth.add(new T.PlaneGeometry(1.25,1.31,9,8),i%3===0?blue:cream,x,line-.655,83)
+  cloth.add(new T.PlaneGeometry(1.25,.069,9,1),brass,x,line-1.18,83.008)
+  cloth.add(new T.PlaneGeometry(1.25,.035,9,1),blue,x,line-1.07,83.008)
+ }
+ const linen=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ linen.onBeforeCompile=s=>{
+  s.uniforms.clock=time
+  s.vertexShader='uniform float clock;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   float hem=clamp((`+line.toFixed(3)+`-position.y)*.78,0.,1.);
+   transformed.z+=hem*(.155*sin(position.x*1.9+clock*2.3)+.086*sin(position.x*12.+clock)+.149);
+   transformed.y+=hem*.04*sin(clock+position.x*5.);
+  `)
+ }
+ cloth.finish(scene,false,linen)
+ // The shell relief repeats the symbol stitched into the journal.
+ const sy=ground(-4,4)
+ b.add(new T.DodecahedronGeometry(1).scale(1.26,.83,.68),0x806055,-4,sy+.42,4)
+ for(let j=-4;j<=4;j++){
+  const a=j*.252
+  b.beam([-4,sy+.27,4.64],[-4+.73*Math.sin(a),sy+.39+.69*Math.cos(a),4.61],.04,j%2?brass:cream,.09)
  }
  for(let i=0;i<17;i++){
   const x=47+(i%6)*5,z=39+Math.floor(i/6)*12
@@ -140,7 +161,7 @@ export function hamlet(scene:T.Scene,time:{value:number}){
  const oy=ground(62,52)
  for(const x of [60,64])b.beam([x,oy-.4,52],[x,oy+5,52],.17,wood)
  b.box(62,oy+4.73,52,5,.34,.41,wood);bell(scene,62,oy+4.6,52,.72)
- for(const [x,z] of [[-56,86],[-4,4],[62,55],[12,16],[-21,73],[22,63],[-29,48],[33,32]]){
+ for(const [x,z] of [[-59,86],[-5.42,4],[65,55],[14,16],[-21,77],[22,66],[-32,48],[36,30]]){
   const y=ground(x,z)
   b.box(x,y+1.42,z,.19,2.94,.19,wood)
   b.box(x,y+2,z,1.28,1.28,.145,blue,0,0,.785)

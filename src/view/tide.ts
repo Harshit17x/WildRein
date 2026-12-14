@@ -8,7 +8,9 @@ export function tideCoat(mare:ReturnType<typeof mount>){
   if(!(mesh instanceof T.SkinnedMesh))return
   const name=mesh.material.name
   if(!['Hide','Hair','Felt','Leather'].includes(name))return
-  const base=mesh.geometry,pearl=base.clone(),p=pearl.attributes.position,c=pearl.attributes.color
+  const base=mesh.geometry,pearl=new T.BufferGeometry(),p=base.attributes.position,c=base.attributes.color
+  pearl.setIndex(base.index)
+  for(const key of Object.keys(base.attributes))pearl.setAttribute(key,base.attributes[key])
   const col=new T.Color(),warm=new T.Color(0xfff0df)
   const tone=new T.Float32BufferAttribute(new Float32Array(c.count*3),3)
   for(let i=0;i<c.count;i++){
