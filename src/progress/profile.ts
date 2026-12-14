@@ -1,0 +1,34 @@
+export const horses=[
+ {name:'Sienna',breed:'Bay Mustang',trait:'Quick through tight bends. Your first trail partner.',gate:'Ready to ride',coat:'#b2653c'},
+ {name:'Alba',breed:'Royal White',trait:'12% faster recovery with a gentler turn.',gate:'2 seals or 1 race',coat:'#f9ecd6'},
+ {name:'Flint',breed:'Black Lightning',trait:'15% more sprint acceleration. Uses 12% more stamina.',gate:'3 seals or 2 different races',coat:'#464155'},
+ {name:'Tidewalker',breed:'Tidewalker',trait:'Raises the stone road at Bellwater. Normal pace in races.',gate:'4 seals including Reed bank',coat:'#80c6c2'}
+]
+export const outfits=['Frontier','Trail Scout','Silk Racer']
+export const dyes=['Evergreen','Mulberry','Kingfisher','Marigold']
+export const pigments=[0x285a50,0x9f334a,0x2472aa,0xd79029]
+export const ranks=['First ride','Trusted','Tassel','Private call','Heartwood']
+export const levels=[0,2,5,9,14]
+export const rank=(marks:number)=>levels.filter(n=>n<=marks).length-1
+export function cleanName(text:string,id:number){
+ return Array.from(text.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,18).join('')||horses[id].name
+}
+export function fresh(){
+ return {version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
+  seals:[] as number[],bonds:horses.map(()=>[] as number[]),medals:[0,0,0],best:[0,0,0],sequence:0,recent:[] as number[],
+  ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0}}
+}
+export type Profile=ReturnType<typeof fresh>
+export function valid(p:Profile){
+ const n=(v:number,max=999999999)=>Number.isSafeInteger(v)&&v>=0&&v<=max
+ const list=(a:number[],max:number)=>Array.isArray(a)&&a.length<=max+1&&a.every(v=>n(v,max))&&new Set(a).size===a.length
+ const s=p?.settings
+ return !!p&&p.version===2&&n(p.revision)&&n(p.xp)&&n(p.gold)&&n(p.sequence)&&n(p.outfit,Math.min(2,Math.floor(p.xp/80)))&&
+  list(p.owned,3)&&p.owned.includes(0)&&p.owned.includes(p.mount)&&list(p.dyes,3)&&p.dyes.includes(0)&&p.dyes.includes(p.dye)&&
+  Array.isArray(p.names)&&p.names.length===4&&p.names.every((v,i)=>typeof v==='string'&&cleanName(v,i)===v)&&
+  list(p.seals,10)&&p.seals.every(i=>[1,2,3,4,10].includes(i))&&Array.isArray(p.bonds)&&p.bonds.length===4&&p.bonds.every(b=>list(b,31))&&
+  Array.isArray(p.recent)&&p.recent.length<=16&&p.recent.every(i=>n(i,p.sequence))&&
+  Array.isArray(p.medals)&&p.medals.length===3&&p.medals.every(i=>n(i,6))&&Array.isArray(p.best)&&p.best.length===3&&p.best.every(i=>Number.isFinite(i)&&i>=0)&&
+  ['rise','bridge','village','bank','island','mill'].includes(p.ground)&&!!s&&['auto','safe','balanced','high'].includes(s.quality)&&
+  n(s.camera,1)&&n(s.fov,80)&&s.fov>=50&&[s.mute,s.comfort,s.zoom,s.assist,s.dwell].every(v=>typeof v==='boolean')
+}
