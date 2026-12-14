@@ -1,0 +1,173 @@
+{
+  "errors": [],
+  "stats": [
+    {
+      "name": "start",
+      "s": -8,
+      "tick": -180,
+      "frame": 71,
+      "calls": 60,
+      "triangles": 375209,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 103,
+        "textures": 16
+      }
+    },
+    {
+      "name": "mill",
+      "s": 18.012383188594622,
+      "tick": 241,
+      "frame": 102,
+      "calls": 61,
+      "triangles": 372841,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 103,
+        "textures": 16
+      }
+    },
+    {
+      "name": "chase",
+      "s": 82.17898921063501,
+      "tick": 549,
+      "frame": 132,
+      "calls": 53,
+      "triangles": 337390,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 107,
+        "textures": 16
+      }
+    },
+    {
+      "name": "jump",
+      "s": 105.09574309727219,
+      "tick": 659,
+      "frame": 162,
+      "calls": 52,
+      "triangles": 337178,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 107,
+        "textures": 16
+      }
+    },
+    {
+      "name": "linen",
+      "s": 198.0235293412142,
+      "tick": 1105,
+      "frame": 193,
+      "calls": 53,
+      "triangles": 329981,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 109,
+        "textures": 16
+      }
+    },
+    {
+      "name": "linen-duck",
+      "s": 263.02286640601204,
+      "tick": 1417,
+      "frame": 223,
+      "calls": 53,
+      "triangles": 330141,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 111,
+        "textures": 16
+      }
+    },
+    {
+      "name": "high",
+      "s": 417.195205216451,
+      "tick": 2157,
+      "frame": 253,
+      "calls": 50,
+      "triangles": 299510,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 114,
+        "textures": 16
+      }
+    },
+    {
+      "name": "chalk",
+      "s": 551.1557889231021,
+      "tick": 2800,
+      "frame": 283,
+      "calls": 48,
+      "triangles": 247599,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 120,
+        "textures": 16
+      }
+    },
+    {
+      "name": "abbey",
+      "s": 842.0629766434755,
+      "tick": 4003,
+      "frame": 315,
+      "calls": 44,
+      "triangles": 237445,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 127,
+        "textures": 16
+      }
+    },
+    {
+      "name": "downs",
+      "s": 1082.0381073912713,
+      "tick": 5120,
+      "frame": 347,
+      "calls": 38,
+      "triangles": 186958,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 130,
+        "textures": 16
+      }
+    },
+    {
+      "name": "orchard",
+      "s": 1225.1882625071264,
+      "tick": 5807,
+      "frame": 377,
+      "calls": 43,
+      "triangles": 194590,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 131,
+        "textures": 16
+      }
+    },
+    {
+      "name": "result",
+      "s": 1259.7723061985134,
+      "tick": 5973,
+      "frame": 378,
+      "calls": 43,
+      "triangles": 194590,
+      "points": 176,
+      "lines": 0,
+      "memory": {
+        "geometries": 131,
+        "textures": 16
+      }
+    }
+  ]
+}

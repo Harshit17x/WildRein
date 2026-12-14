@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "width": 1280,
+      "pageWidth": 1280,
+      "rate": 0.25,
+      "small": 320,
+      "images": 8
+    },
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "rate": 0.25,
+      "small": 320,
+      "images": 8
+    }
+  ],
+  "errors": []
+}

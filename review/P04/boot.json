@@ -1,0 +1,919 @@
+{
+  "method": "Chromium CDP, independent contexts, cache disabled, 80 ms latency, units ms and bytes",
+  "browser": "158.0.8127.109",
+  "medians": [
+    {
+      "rate": 10,
+      "medianResponse": 2569,
+      "slowestResponse": 3334
+    },
+    {
+      "rate": 5,
+      "medianResponse": 4212,
+      "slowestResponse": 4221
+    }
+  ],
+  "rows": [
+    {
+      "down": 10,
+      "i": 1,
+      "ready": 2954,
+      "input": 3161,
+      "response": 3334,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 113
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 119,
+          "end": 408
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 119,
+          "end": 231
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 438,
+          "end": 1995
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 438,
+          "end": 1272
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 438,
+          "end": 1591
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 438,
+          "end": 932
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 438,
+          "end": 1060
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 2190,
+          "end": 2313
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 2190,
+          "end": 2313
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 2,
+      "ready": 2383,
+      "input": 2462,
+      "response": 2569,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 90
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 95,
+          "end": 383
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 95,
+          "end": 205
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 416,
+          "end": 1984
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 417,
+          "end": 1246
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 417,
+          "end": 903
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 417,
+          "end": 1043
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 417,
+          "end": 1581
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 2184,
+          "end": 2318
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 2185,
+          "end": 2318
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 3,
+      "ready": 2368,
+      "input": 2440,
+      "response": 2549,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 110
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 117,
+          "end": 401
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 117,
+          "end": 231
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 433,
+          "end": 1979
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 433,
+          "end": 1245
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 434,
+          "end": 1040
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 434,
+          "end": 1576
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 434,
+          "end": 925
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 2171,
+          "end": 2292
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 2172,
+          "end": 2292
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 4,
+      "ready": 2375,
+      "input": 2449,
+      "response": 2559,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 92
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 95,
+          "end": 383
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 96,
+          "end": 216
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 417,
+          "end": 1988
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 417,
+          "end": 902
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 417,
+          "end": 1039
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 417,
+          "end": 1239
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 417,
+          "end": 1579
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 2178,
+          "end": 2301
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 2178,
+          "end": 2301
+        }
+      ]
+    },
+    {
+      "down": 10,
+      "i": 5,
+      "ready": 2412,
+      "input": 2493,
+      "response": 2614,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 107
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 114,
+          "end": 396
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 114,
+          "end": 222
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 426,
+          "end": 1973
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 427,
+          "end": 1240
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 427,
+          "end": 1577
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 427,
+          "end": 916
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 427,
+          "end": 1034
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 2189,
+          "end": 2313
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 2189,
+          "end": 2313
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 1,
+      "ready": 4031,
+      "input": 4103,
+      "response": 4214,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 109
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 117,
+          "end": 573
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 117,
+          "end": 227
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 604,
+          "end": 3641
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 605,
+          "end": 2150
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 605,
+          "end": 1741
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 605,
+          "end": 2822
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 605,
+          "end": 1507
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 3837,
+          "end": 3974
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 3837,
+          "end": 3973
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 2,
+      "ready": 4030,
+      "input": 4103,
+      "response": 4212,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 109
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 116,
+          "end": 573
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 116,
+          "end": 229
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 606,
+          "end": 3641
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 606,
+          "end": 2158
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 607,
+          "end": 2808
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 607,
+          "end": 1739
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 607,
+          "end": 1493
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 3838,
+          "end": 3971
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 3838,
+          "end": 3986
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 3,
+      "ready": 4015,
+      "input": 4086,
+      "response": 4199,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 101
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 108,
+          "end": 552
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 108,
+          "end": 214
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 581,
+          "end": 3608
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 581,
+          "end": 2141
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 581,
+          "end": 2810
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 582,
+          "end": 1476
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 582,
+          "end": 1704
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 3814,
+          "end": 3959
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 3814,
+          "end": 3959
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 4,
+      "ready": 4012,
+      "input": 4084,
+      "response": 4191,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 94
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 97,
+          "end": 554
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 97,
+          "end": 208
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 586,
+          "end": 3623
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 586,
+          "end": 1736
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 586,
+          "end": 2147
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 586,
+          "end": 2812
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 586,
+          "end": 1491
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 3814,
+          "end": 3956
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 3815,
+          "end": 3956
+        }
+      ]
+    },
+    {
+      "down": 5,
+      "i": 5,
+      "ready": 4026,
+      "input": 4112,
+      "response": 4221,
+      "bytes": 2039212,
+      "resources": [
+        {
+          "resource": "/wildrein/",
+          "encoded": 947,
+          "transfer": 1247,
+          "raw": 1524,
+          "start": 0,
+          "end": 103
+        },
+        {
+          "resource": "/wildrein/assets/index-Bvcponva.js",
+          "encoded": 210994,
+          "transfer": 211294,
+          "raw": 764874,
+          "start": 109,
+          "end": 562
+        },
+        {
+          "resource": "/wildrein/assets/index-Oc9Sge7G.css",
+          "encoded": 3485,
+          "transfer": 3785,
+          "raw": 10702,
+          "start": 109,
+          "end": 219
+        },
+        {
+          "resource": "/wildrein/packs/mustang/sienna.glb.gz",
+          "encoded": 915374,
+          "transfer": 915674,
+          "raw": 2294024,
+          "start": 596,
+          "end": 3631
+        },
+        {
+          "resource": "/wildrein/packs/valley/alpine.webp",
+          "encoded": 221846,
+          "transfer": 222146,
+          "raw": 221846,
+          "start": 596,
+          "end": 2144
+        },
+        {
+          "resource": "/wildrein/packs/valley/flora.webp",
+          "encoded": 425832,
+          "transfer": 426132,
+          "raw": 425832,
+          "start": 597,
+          "end": 2816
+        },
+        {
+          "resource": "/wildrein/packs/valley/grit.webp",
+          "encoded": 135408,
+          "transfer": 135708,
+          "raw": 135408,
+          "start": 597,
+          "end": 1728
+        },
+        {
+          "resource": "/wildrein/packs/valley/ao.webp",
+          "encoded": 98142,
+          "transfer": 98442,
+          "raw": 98142,
+          "start": 597,
+          "end": 1483
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow-1.bin",
+          "encoded": 13576,
+          "transfer": 13876,
+          "raw": 13576,
+          "start": 3828,
+          "end": 3962
+        },
+        {
+          "resource": "/wildrein/packs/valley/meadow0.bin",
+          "encoded": 13608,
+          "transfer": 13908,
+          "raw": 13608,
+          "start": 3829,
+          "end": 3962
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

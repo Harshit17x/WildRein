@@ -1,0 +1,97 @@
+
+> wildrein@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ 1,800 ticks at all presentation rates (6.8369ms)
+✔ long gap is bounded, reset removes accumulated debt (0.5447ms)
+✔ pause reasons compose and resume needs focus (2.4506ms)
+✔ jump, back, sprint edges occur once, reset removes held axes (5.0616ms)
+✔ measured line and both passing edges are connected (46.3525ms)
+✔ finite directed start, ordered gates, recovery and legal return (1.1244ms)
+✔ fractional finish and a true tie break by ID (0.4386ms)
+✔ walk, trot, canter and gallop, then brake without reversing (28.1117ms)
+✔ turning inertia, cap and speed dependent radius (1.7651ms)
+✔ sprint crosses deck without river hits, then exhaustion latches (38.6315ms)
+✔ flat takeoff, flight and landing with no phantom contacts (3.342ms)
+✔ a jump in the last 100 ms before landing is buffered once (2.905ms)
+✔ split rail blocks a miss, permits a jump or a wide bypass (8.631ms)
+✔ fore contact bonus cannot stack within a stride (0.6724ms)
+✔ 30 second input trace is frame independent across five rates (96.936ms)
+✔ accelerating around the mill seats either leading forefoot within two frames of the gallop beat (80.1689ms)
+✔ clear or splash once through the pool, direction 1 (22.3186ms)
+✔ oak can be ducked or avoided, jumping counts as a brush, direction 1 (8.936ms)
+✔ canvas can be ducked or avoided, jumping counts as a brush, direction 1 (4.333ms)
+✔ clear or splash once through the pool, direction -1 (4.2068ms)
+✔ oak can be ducked or avoided, jumping counts as a brush, direction -1 (2.7237ms)
+✔ canvas can be ducked or avoided, jumping counts as a brush, direction -1 (3.0156ms)
+✔ tap ducks once, hold extends, comfort camera stays level, release restores (4.1177ms)
+✔ clearances cannot be farmed or credited from a reversed crossing (1.0961ms)
+Fastest and slowest fields {
+  seed: 13,
+  times: [ 102.665, 98.224, 101.893, 102.027, 100.874 ],
+  fast: 98.224,
+  last: 102.665,
+  leader: 2,
+  swaps: 1,
+  peak: 18.06,
+  closest: 2.4201285072268,
+  closeTicks: 0,
+  resets: 0,
+  misses: 0
+} {
+  seed: 19,
+  times: [ 102.223, 100.136, 101.454, 105.956, 101.168 ],
+  fast: 100.136,
+  last: 105.956,
+  leader: 2,
+  swaps: 1,
+  peak: 18.06,
+  closest: 2.4000006531375178,
+  closeTicks: 0,
+  resets: 0,
+  misses: 0
+}
+1 99.53585227464943 7 [ 2, 2 ]
+6 108.13368045040777 0 [ 1, 1 ]
+✔ 50 fields complete every gate under the same limits (2650.5535ms)
+✔ clean strategic riding can win, missed actions can lose, results settle once (116.0384ms)
+✔ side fences are part of the simulation even without rendering (2.3603ms)
+✔ a refusal is a standstill, including before releasing throttle (8.9011ms)
+✔ off-road surface rolls into the distant hills (0.4196ms)
+✔ can brake, step back and retry after riding into the rail (29.1859ms)
+✔ comfort fixes horizon and lens while camera look remains bounded (2.1729ms)
+✔ touch braking can be followed by deliberate reverse (4.2795ms)
+✔ a near-stationary jump cannot slip through the rail when descending (7.7102ms)
+✔ border samples and support agree to a centimetre across the opening (18.367ms)
+✔ resident plants, rocks and quantized meadow footprints leave the track and bypass open (41.7884ms)
+✔ survey sightlines from ride height keep the sail and bridge lookout clear (1.0845ms)
+✔ twenty sprints and reversals with out-of-order and rejected requests (117.9041ms)
+✔ the bridge clue is directional, never takes the reins and does not retrigger on the return (0.3999ms)
+✔ corrupt detail cannot install a partial scene (0.3248ms)
+✔ walk 1.94 m/s · closure, both leads, grounded drift under 5 cm (19.277ms)
+✔ walk 1.94 m/s · every audible contact starts a stance (1.4817ms)
+✔ trot 4.17 m/s · closure, both leads, grounded drift under 5 cm (6.7058ms)
+✔ trot 4.17 m/s · every audible contact starts a stance (0.2401ms)
+✔ canter 7.78 m/s · closure, both leads, grounded drift under 5 cm (5.6279ms)
+✔ canter 7.78 m/s · every audible contact starts a stance (0.2718ms)
+✔ gallop 12.5 m/s · closure, both leads, grounded drift under 5 cm (5.3343ms)
+✔ gallop 12.5 m/s · every audible contact starts a stance (0.3206ms)
+✔ gallop 18.06 m/s · closure, both leads, grounded drift under 5 cm (2.2922ms)
+✔ gallop 18.06 m/s · every audible contact starts a stance (0.3902ms)
+✔ start, transition, jump, brake and halt emit no airborne or duplicated beats (25.6571ms)
+✔ a running landing restarts at the leading forefoot, with both hind feet clear (0.4409ms)
+✔ running lead changes begin before the first hind strike of the next stride (0.4424ms)
+✔ survey transform preserves the surveyed distances (9.2934ms)
+✔ deck is continuous and above the river (0.9861ms)
+✔ 20 fast sweeps against the sides and across the hurdle (6.7773ms)
+✔ head-on refusal comes to rest and S backs up immediately (8.0672ms)
+✔ cue is based on predicted plane crossing, suppressed on bypass, departure and flight (0.5914ms)
+✔ recovery is upstream of the upcoming obstacle in both directions (0.79ms)
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3210.5576
