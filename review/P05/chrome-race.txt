@@ -1,0 +1,11 @@
+
+> wildrein@0.1.0 test:e2e
+> playwright test tests/bellwater.spec.ts --reporter=list --output=test-results
+
+
+Running 2 tests using 1 worker
+
+  ok 1 tests\bellwater.spec.ts:17:1 › Classic stays independent, then a rider can follow the first clue (4.7s)
+  ok 2 tests\bellwater.spec.ts:40:1 › muted touch, dwell, late turn, pause and safe reload on the far bank (11.1s)
+
+  2 passed (17.3s)

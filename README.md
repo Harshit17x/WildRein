@@ -1,10 +1,14 @@
 # Wildrein  /  Beyond the Saddle
 
-**Phase 4 · Red Sail Sprint · 15 December 2026**
+**Phase 5 · The third bell · 15 December 2026**
 
 First-person horseback racing and discovery for CrazyGames. *Your horse hears a trail you can’t see.*
 
-[Race offline](output/Wildrein-Phase-4.html) · [Meet the field and watch the sprint](review/P04/index.html) · [Phase 4 report](docs/reports/P04.md) · [Race research and plan](docs/design/phase-4-sprint.md)
+[Ride offline](output/Wildrein-Phase-5.html) · [Watch the river crossing](review/P05/index.html) · [Phase 5 report](docs/reports/P05.md) · [Water, sound and accessibility research](docs/design/phase-5-bellwater.md)
+
+![The lantern ford at sunset](review/P05/D.png)
+
+[Phase 4 race](output/Wildrein-Phase-4.html) · [Meet the field and watch the sprint](review/P04/index.html) · [Phase 4 report](docs/reports/P04.md) · [Race research and plan](docs/design/phase-4-sprint.md)
 
 ![Six at the mill](review/P04/mill.png)
 
@@ -18,9 +22,17 @@ Open the downloaded HTML files in Chrome or Edge. GitHub’s file viewer display
 
 [Phase 1 ride](output/Wildrein-Phase-1.html) · [Phase 1 report](docs/reports/P01.md) · [Obstacle design and research](docs/design/phase-1-obstacles.md)
 
-## Race the field
+## Follow the third bell
 
-Open `output/Wildrein-Phase-4.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
+Open `output/Wildrein-Phase-5.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
+
+Press **N** or select **The third bell**. Ride toward Oak Bridge with **W** and brake with **S**. Within 12 m, slow to a walk and use **E** to sketch the first mark. Use **E** again to ride to Bellwater. Take the other three signs in any order. Follow the brass markers, the direction beside the destination and the horse’s ears. In Bellwater you can use **A / D** to turn while standing still.
+
+At the river stable, mount Tidewalker and press **Q** facing the lanterns. Ride across when the stones rise. Ring the bell with **E**, raise the ford again with **Q** and ride home. **T** recovers to shore. Touch players can tap the gold prompts. The pause menu offers automatic sketching after a one-second stop, Comfort and an exit to free ride.
+
+Progress lasts for the current ride session. The open mystery can recover to a safe location after a refresh if the browser permits session storage.
+
+## Race the field
 
 Press **G** or choose **Red Sail Sprint** at the start or mill. Hold **W** during the count. Follow the flags for 1.26 km and beat five riders to the orchard. Use **A / D** to pick a line, **Space** to jump and **E** to duck. Try to keep some sprint for the downs. You can ride around the edges of an obstacle at the cost of speed. For full steering control, pause and turn off **Follow course bends**.
 
@@ -42,6 +54,7 @@ Ride across Oak Bridge, follow the trail to the windmill, ease off, turn left an
 | Mouse drag / click / X | Look around, capture the mouse, center the view. |
 | C / M | Switch head and body cameras, mute or unmute. |
 | P or Esc | Pause, adjust graphics and field of view, toggle Comfort or speed zoom. |
+| N | Start the third bell journey. E interacts with clues and Q raises the ford. |
 | G | Enter the sprint from free ride. |
 | T / R | Recover to the last gate or trail, restart the race or ride. |
 | Touch | Left stick for direction and speed. Tap Jump or Duck, hold Sprint. Swipe to look, tap the scene to center. |
@@ -56,9 +69,13 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 |---|---|
 | `npm run dev` | Serve sources locally. |
 | `npm run typecheck` and `npm test` | Check types and deterministic logic. |
-| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-4.html`. Earlier checkpoints stay intact. |
+| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-5.html`. Earlier checkpoints stay intact. |
 | `npm run bake:valley` | Regenerate landscape data and textures from the valley sources using local Chrome. Run before building if the sources change. |
 | `npm run budget` | Verify package contents and byte limits after the build. |
+| `node tools/river/loop.mjs balanced` | Ride the mystery from start to return. Repeat with `safe` for muted Comfort and `film` to record the crossing. |
+| `node tools/world/residency.mjs --river` | Inspect repeated Bellwater entries and return to the opening trail. |
+| `node tools/river/views.mjs` | Capture progress at fixed camera locations. |
+| `node tools/check-video.mjs --river` and `node tools/river/gallery.mjs` | Check the clip, sound and offline gallery. |
 | `node tools/race/indices.mjs` | Regenerate the two reduced horse meshes from the Mustang after geometry changes. |
 | `node tools/race/lines.mjs` | Compare five player strategies across 50 field seeds. |
 | `node tools/race/retry.mjs` and `node tools/world/residency.mjs --sprint` | Interrupt the rider download, retry, then measure repeated course entries and exits. |
@@ -81,7 +98,7 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 | `node tools/world/gallery.mjs` | Check the offline comparison controls, images, recording and links. |
 | `node tools/load.mjs` | Run two sets of five cold boots under network emulation. |
 
-Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The horse authoring scripts write to the original Phase 2 evidence directory. The race, trace and load tools use a local `?review` query to read diagnostics. Keep this review package separate from any future portal release.
+River evidence is in `review/P05/`. Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The horse authoring scripts write to the original Phase 2 evidence directory. The race, trace and load tools use a local `?review` query to read diagnostics. Keep this review package separate from any future portal release.
 
 ## Where to start
 
@@ -94,4 +111,4 @@ Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The h
 | How will I know a phase works? | [Phase gates](docs/superpowers/plans/2026-12-13-wildrein.md) and [report template](docs/reports/template.md) |
 | Where is the map data? | [Survey coordinates](docs/design/valley-anchors.csv) and [trail sequences](docs/design/trails.csv) |
 
-Phase 4 is ready for review. Phase 5 remains on hold. The Git tags `phase-1`, `phase-2`, `phase-3` and `phase-4` identify the playable checkpoints.
+Phase 5 is ready for review. Phase 6 remains on hold. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4` and `phase-5` identify the playable checkpoints.

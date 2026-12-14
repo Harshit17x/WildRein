@@ -5,6 +5,7 @@ import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {trailX,world} from '../../src/world/surface.ts'
 
+const river=process.argv.includes('--river')
 const sprint=process.argv.includes('--sprint')
 const browser=await chromium.launch({channel:'chrome'})
 try{
@@ -60,13 +61,13 @@ try{
     road:r.environment.scene.children.filter(o=>o.name.startsWith('Resident trail ')).length}
   }
  })
- await page.goto(pathToFileURL(sprint?'output/Wildrein-Phase-4.html':'output/Wildrein-Phase-3.html').href+'?review')
+ await page.goto(pathToFileURL(river?'output/Wildrein-Phase-5.html':sprint?'output/Wildrein-Phase-4.html':'output/Wildrein-Phase-3.html').href+'?review')
  await page.waitForFunction(()=>window.rideReview?.frames>6)
  const stops=[0,74,138,210,285,301,210,135,62,0].map(s=>{
   const x=trailX(s)
   return {x,z:-s,y:world.sampleSupport(x,-s).height}
  })
- const results=await page.evaluate(async ({stops,sprint})=>{
+ const results=await page.evaluate(async ({stops,sprint,river})=>{
   const r=rideReview,quality=document.querySelector('#quality')
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
   const results=[]
@@ -76,6 +77,37 @@ try{
    const arrivals=[]
    let peak={total:0},minRoad=7
    for(let i=0;i<10;i++){
+    if(river){
+     const q=r.mystery
+     const waitFor=async value=>{
+      for(let n=0;n<50&&q.action!==value;n++)await frame()
+      if(q.action!==value)throw Error('Expected '+value+' got '+q.action)
+     }
+     q.begin()
+     Object.assign(r.h,{x:0,z:-83,y:0})
+     if(!q.journal.seals.has(1)){await waitFor('mark');q.perform()}
+     await waitFor('path');q.perform()
+     if(!q.river)throw Error('No basin')
+     if(!q.journal.tide){
+      for(const [x,z] of [[-56,87],[59,52],[-4,5]]){
+       Object.assign(r.h,{x,z})
+       await waitFor('mark');q.perform()
+      }
+      Object.assign(r.h,{x:10,z:15})
+      await waitFor('mount');q.perform()
+     }
+     await waitFor('wake');q.perform(true)
+     for(let n=0;n<121;n++)q.ford.step(4)
+     for(const z of [3,-31,-83,-101]){
+      Object.assign(r.h,{x:0,z})
+      await frame();await frame()
+      const m=readMemory()
+      if(m.total>peak.total)peak=m
+     }
+     q.leave()
+     await frame();await frame()
+     if(q.on||document.querySelectorAll('canvas').length!==1)throw Error('Multiple views')
+    }
     if(sprint){
      r.setSeed(4)
      document.querySelector('#raceEntry').click()
@@ -109,7 +141,7 @@ try{
    results.push({mode,peak,minRoad,arrivals})
   }
   return results
- },{stops,sprint})
+ },{stops,sprint,river})
  for(const {mode,peak,minRoad,arrivals} of results){
   console.log(mode,peak,arrivals.map(m=>m.total))
   assert.equal(minRoad,7)
@@ -118,5 +150,5 @@ try{
   assert.ok(arrivals.every(m=>mode==='safe'?m.regions===0:m.regions>0))
  }
  assert.deepEqual(errors,[])
- await writeFile(sprint?'review/P04/residency.json':'review/P03/residency.json',JSON.stringify({results,errors},null,2))
+ await writeFile(river?'review/P05/residency.json':sprint?'review/P04/residency.json':'review/P03/residency.json',JSON.stringify({results,errors},null,2))
 }finally{await browser.close()}
