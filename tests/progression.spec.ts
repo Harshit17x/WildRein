@@ -93,3 +93,23 @@ test('touch stable protects locked items, pauses travel, and retries quota failu
   await expect(page.locator('#raceEntry')).toBeVisible()
  }finally{await page.close()}
 })
+
+test('a quick stable exit still has hoof audio and clears held input',async({page})=>{
+ const errors:string[]=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.goto('./?review')
+ await page.locator('#visit').waitFor()
+ await page.keyboard.press('b')
+ await page.keyboard.down('w')
+ await page.keyboard.press('Escape')
+ await page.keyboard.up('w')
+ await expect(page.locator('#barn')).toBeHidden()
+ expect(await page.evaluate(()=>(window as any).rideReview.h.speed)).toBe(0)
+ await page.keyboard.down('w')
+ await page.waitForFunction(()=>{
+  const r=(window as any).rideReview
+  return r.h.speed>2&&r.audio.played>0
+ })
+ await page.keyboard.up('w')
+ expect(errors).toEqual([])
+})

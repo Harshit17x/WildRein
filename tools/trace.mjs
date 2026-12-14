@@ -3,12 +3,13 @@ import {preview} from 'vite'
 import {pilot} from './pilot.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const root='review/P03/'
+const bond=process.argv.includes('--bond')
+const root=bond?'review/P06/':'review/P03/'
 await mkdir(root,{recursive:true})
 const long=process.argv.includes('--soak'),video=process.argv.includes('--video')
 const safe=process.argv.includes('--safe'),balanced=process.argv.includes('--balanced')
 const profile=process.argv.includes('--profile'),repeat=process.argv.includes('--repeat')
-const label=long?'soak':repeat?'repeat':balanced?'balanced':profile?'profile':video?'movie':safe?'safe':'ride'
+const label=bond?'bond':long?'soak':repeat?'repeat':balanced?'balanced':profile?'profile':video?'movie':safe?'safe':'ride'
 const server=await preview({base:'/wildrein/',preview:{port:0,host:'127.0.0.1'}})
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
 const page=await browser.newPage({viewport:{width:1280,height:720}})
@@ -176,6 +177,18 @@ try{
   const bins=[[],[],[]]
   for(const ms of intervals){t+=ms;const j=Math.floor((t-15000)/90000);if(bins[j])bins[j].push(ms)}
   summary.windows=bins.map(metrics)
+ }
+ if(bond){
+  summary.marks=await page.evaluate(()=>rideReview.store.p.bonds[0])
+  await page.keyboard.press('b')
+  await page.locator('#barn').waitFor()
+  await page.waitForTimeout(450)
+  await shot('heartwood')
+  assert.deepEqual([...summary.marks].sort((a,b)=>a-b),Array.from({length:14},(_,i)=>i))
+  assert.match(await page.locator('#sBody').innerText(),/Heartwood/)
+  await page.reload()
+  await wait(()=>window.rideReview?.frames>5)
+  assert.deepEqual(await page.evaluate(()=>rideReview.store.p.bonds[0]),summary.marks)
  }
  console.log(summary)
  await writeFile(root+label+'-summary.json',JSON.stringify(summary,null,2))

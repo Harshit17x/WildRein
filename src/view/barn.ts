@@ -105,10 +105,22 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
  b.box(0,-.26,0,90,.37,90,0x829e4d)
  b.box(0,4.34,0,15,.5,9,tar)
  for(let i=-3;i<=3;i++)b.box(0,3.71,i*1.1,12,.26,.21,wood)
+ // Two flat, upward-facing triangles per straw, baked straight into the room batch.
+ const straw:number[][]=[[],[]]
  for(let i=0;i<1250;i++){
   const a=rand()*6.283,r=1.1+rand()*2.55
-  b.box(Math.cos(a)*r,.002+rand()*.009,Math.sin(a)*r,.044+rand()*.22,.006,.009,rand()<.5?0xc09a58:0xdea54b,0,rand()*3)
+  const x=Math.cos(a)*r,y=.005+rand()*.009,z=Math.sin(a)*r
+  const half=.022+rand()*.11,out=straw[rand()<.5?0:1],theta=rand()*3
+  const c=Math.cos(theta),s=Math.sin(theta),u=half*c,v=-half*s,w=.005*s,t=.005*c
+  out.push(x-u-w,y,z-v-t,x-u+w,y,z-v+t,x+u+w,y,z+v+t,
+           x-u-w,y,z-v-t,x+u+w,y,z+v+t,x+u-w,y,z+v-t)
  }
+ straw.forEach((points,i)=>{
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  g.computeVertexNormals()
+  b.add(g,i?0xdea54b:0xc09a58,0,0,0)
+ })
  b.finish(scene,false,grain).receiveShadow=true
  light.finish(scene,false,new T.MeshBasicMaterial({vertexColors:true}))
  // Twin lantern halos share one draw. Depth keeps both behind the horse.

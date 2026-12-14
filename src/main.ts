@@ -113,7 +113,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   clear();Object.assign(prev,h);local.active(!on)
   if(on){
    if(document.pointerLockElement)document.exitPointerLock()
-   audio.unlock()
+   audio.unlock(true)
    if(store.p.seals.includes(10))audio.chime(0,true)
   }else view.reset()
  })

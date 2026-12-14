@@ -14,7 +14,8 @@ export class RideSound {
  muted=false
  paused=false
  played=0
- unlock(){
+ private pending?:Generator<void>
+ unlock(inStable=false){
   if(this.muted||this.paused||!window.AudioContext)return
   if(this.context){if(this.context.state==='suspended')void this.context.resume().catch(()=>{});return}
   try{
@@ -33,6 +34,24 @@ export class RideSound {
     return amp
    }
    this.wind=loop(580,90);this.river=loop(3600,600);this.breath=loop(1750,470)
+   this.pending=this.impacts(ac)
+   if(inStable){
+    // Render the room first, then synthesize one impact variant per slice.
+    const slice=()=>{
+     if(!this.pending)return
+     try{
+      if(this.pending.next().done)this.pending=undefined
+      else setTimeout(slice,4)
+     }catch{this.pending=undefined}
+    }
+    requestAnimationFrame(()=>setTimeout(slice,0))
+   }else{
+    while(!this.pending.next().done){ /* Ready before the first footfall. */ }
+    this.pending=undefined
+   }
+  }catch{this.context=undefined;this.muted=true}
+ }
+ private *impacts(ac:AudioContext):Generator<void>{
    const tones:Record<Surface| 'creak'|'thump'|'leaves',number[]>={wood:[191,328,467],grass:[82,130,176],dirt:[97,160,255],water:[157,494,321],leaves:[393,862,1406],creak:[460,698],thump:[67,104,184]}
    for(const [name,freq] of Object.entries(tones)){
     const variants=[]
@@ -60,10 +79,10 @@ export class RideSound {
       data[i]=sample*Math.min(1,t*1200)*Math.min(1,(data.length-i)/120)
      }
      variants.push(buffer)
+     yield
     }
     this.banks.set(name,variants)
    }
-  }catch{this.context=undefined;this.muted=true}
  }
  setMute(mute:boolean,paused=this.paused){
   this.muted=mute;this.paused=paused
@@ -72,8 +91,14 @@ export class RideSound {
  private play(id:string,level:number,pan:number,delay=0){
   const ac=this.context
   if(!ac||this.paused||this.muted||ac.state!=='running')return
+  // The player can leave before the background slices finish.
+  while(this.pending&&!this.banks.has(id)){
+   if(this.pending.next().done)this.pending=undefined
+  }
+  const bank=this.banks.get(id)
+  if(!bank)return
   const src=ac.createBufferSource(),amp=ac.createGain(),stereo=ac.createStereoPanner()
-  src.buffer=this.banks.get(id)![Math.floor(this.random()*4)]
+  src.buffer=bank[Math.floor(this.random()*4)]
   src.playbackRate.value=.96+.09*this.random()
   amp.gain.value=level;stereo.pan.value=pan
   src.connect(stereo).connect(amp).connect(this.master)
