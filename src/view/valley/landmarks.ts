@@ -49,8 +49,8 @@ function arch(scene:T.Scene,maps:Maps){
  const m=b.finish(scene,false,grain(maps,true));m.name='Bell arch'
  return m
 }
-function mill(scene:T.Scene,maps:Maps){
- const x=millX,z=millZ,y=terrain(x,z),b=new Batch()
+export function mill(scene:T.Scene,maps:Maps,x=millX,z=millZ,y=terrain(x,z)){
+ const b=new Batch()
  const hub=survey.mill.hub
  b.add(new T.CylinderGeometry(2.76,4.14,18,28),0xffe3b3,x,y+8,z)
  b.add(new T.ConeGeometry(3.62,4.86,24),0x343638,x,y+19.19,z)

@@ -38,6 +38,8 @@ test('50 fields complete every gate under the same limits',()=>{
   assert.ok(field.every(e=>e.next===gates.length&&e.time<14400&&e.splits.length===7),'seed '+seed+' '+JSON.stringify(times))
   rows.push({seed,times,fast:Math.min(...times),last:Math.max(...times),leader:g.order[0].id,swaps,peak,closest,closeTicks,resets:field.reduce((a,b)=>a+b.resets,0),misses:field.reduce((a,b)=>a+b.misses,0)})
  }
+ assert.equal(new Set(rows.map(r=>r.leader)).size,5)
+ assert.ok(rows.every(r=>r.resets===0&&r.closeTicks===0))
  if(process.env.SPRINT_REPORT)writeFileSync('review/P04/field.json',JSON.stringify(rows,null,2))
  console.log('Fastest and slowest fields',rows.toSorted((a,b)=>a.fast-b.fast)[0],rows.toSorted((a,b)=>b.last-a.last)[0])
 })
@@ -46,11 +48,12 @@ test('clean strategic riding can win, missed actions can lose, results settle on
   const g=new Sprint(4)
   for(let i=0;i<10500&&!g.result;i++){
    const e=g.player,o=nextEffort(e),eta=o?(o.s-e.s)/e.h.speed:4
-   g.step({drive:1,sprint:clean&&e.s>35&&e.s<175,jump:clean&&eta<.49&&!o?.duck&&!e.h.gather&&e.h.grounded,duck:clean&&eta<.49&&o?.duck})
+   g.step({drive:1,sprint:clean&&e.s>700,jump:clean&&eta<.49&&!o?.duck&&!e.h.gather&&e.h.grounded,duck:clean&&eta<.49&&o?.duck})
   }
   assert.ok(g.result)
   console.log(g.result.place,g.result.ticks/60,g.result.clean,g.passes)
   assert.equal(g.result.place,clean?1:6)
+  if(clean){assert.equal(g.result.clean,7);assert.ok(g.passes.every(n=>n>0))}
   const saved=g.result
   g.step({drive:1})
   assert.equal(saved,g.result)

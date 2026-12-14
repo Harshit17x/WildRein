@@ -1,0 +1,59 @@
+#raceEntry,#sprintHud{position:absolute;left:var(--edge);top:calc(var(--edge) + 76px)}
+#raceEntry{display:flex;gap:9px;align-items:center;color:#fff3d7;background:linear-gradient(115deg,#25372beb,#0e211eda);border:1px solid #f7df996f;border-radius:5px;padding:9px 15px 9px 12px;font:18px Georgia,serif;box-shadow:0 4px 15px #24150028}
+#raceEntry:hover{color:#ffdf92;border-color:var(--gold)}
+#raceEntry.ready{background:#782f1eeb}
+#raceEntry[hidden],#sprintHud,#free,#guideLine,.racing #raceEntry,.racing header,.racing #tips,.racing #toast,.racing #listen{display:none}
+.racing #sprintHud,.racing #free{display:block}
+.racing #guideLine{display:flex}
+#free{width:100%;background:transparent;color:#ffc2a7;padding:0 6px 12px}
+#sprintHud{top:var(--edge);width:min(270px,43vw);pointer-events:none;text-shadow:0 2px 6px #19120ad9;font-variant-numeric:tabular-nums}
+#standing{display:flex;align-items:center;gap:15px;white-space:nowrap;background:linear-gradient(90deg,#0f271fe0 64%,#15251b00);padding:5px 10px;border-left:2px solid #ffd58e;}
+#standing strong{font:42px/1 Georgia,serif}
+#standing span{font-weight:600;color:#ffe6a1}
+#leg{letter-spacing:.13em}
+#clock{font-size:19px;letter-spacing:.04em}
+#ribbon{position:relative;margin:12px 0;height:3px;background:#1a2b25aa;box-shadow:0 2px 5px #29140533}
+#ribbon i{display:block;width:100%;height:100%;background:var(--gold);transform-origin:left}
+#ribbon em{position:absolute;width:6px;height:6px;background:#ffe3a1;transform:rotate(45deg);top:-1.5px}
+#pursuit{display:inline-block;color:#fff8dc;font-size:14px;font-weight:600;white-space:pre;background:#142620b5;border-left:2px solid var(--gold);padding:4px 10px}
+#release,#raceCue,#coach{position:fixed;text-align:center;left:50%;transform:translateX(-50%);white-space:pre}
+#release{top:24%;font:italic 70px/1 Georgia,serif;color:#fff6d6;text-shadow:0 2px 18px #240c00}
+#raceCue,#coach{bottom:19%;background:#122622df;padding:10px 16px;border-radius:5px}
+#raceCue.ready{color:#192c26;background:var(--gold);text-shadow:none;font-weight:650}
+#coach{bottom:var(--edge);font-size:14px}
+#raceCue:empty,#coach:empty{display:none}
+#podium{width:min(510px,94vw);border-top:3px solid #e9b85c;background:linear-gradient(145deg,#254538f7,#0e241ffa);font-variant-numeric:tabular-nums}
+.finishLine{display:flex;align-items:center;justify-content:space-between}
+.finishLine h1{font-size:42px;color:#fff4ce}
+#finishTime{font:24px Georgia,serif}
+#score{font-size:16px;white-space:pre;color:#ffe09d}
+#tableLabel{margin-top:24px;color:#e1dbc5}
+#standings{padding:0;margin:8px 0}
+#standings li{display:grid;grid-template-columns:20px 12px 1fr 1.1fr 80px;gap:8px;align-items:center;border-top:1px solid #fff2;padding:7px 5px;font-size:15px}
+#standings i{height:10px;width:10px;transform:rotate(45deg);border:1px solid #ffffff68}
+#standings small{color:#eadac2}
+#standings li span:last-child{text-align:right}
+#standings .you{color:var(--gold);background:#f4cd7a14}
+#best{font-size:14px;color:#d2dccb;margin-bottom:20px;white-space:pre}
+#podium footer button{width:48%;padding:11px 4px}
+#again{background:var(--gold);color:var(--ink);font-weight:650}
+@media(pointer:coarse),(max-width:700px){
+ #raceEntry{top:74px;left:auto;right:var(--edge);font-size:15px;padding:6px 12px;min-height:48px}
+ #raceEntry kbd{display:none}
+ .racing aside{top:134px}
+ #coach{bottom:5%;font-size:12px;white-space:normal;max-width:45vw}
+ #raceCue{bottom:auto;top:22%;font-size:13px;padding:7px 12px}
+ #release{font-size:47px}
+}
+@media(max-width:630px){
+ #standing strong{font-size:29px}#standing{gap:6px}#leg{font-size:9px;letter-spacing:.06em}#clock,#pursuit{font-size:12px}
+ #raceCue{top:32%}#release{top:35%}
+ #standings li{gap:4px;grid-template-columns:14px 10px 1fr 1fr 72px;font-size:13px}
+ #score,#best{font-size:13px}
+}
+@media(max-height:585px){
+ #podium{padding:10px 19px}#tableLabel{margin-top:8px}
+ #standings li{padding:3px 5px}#best{margin-bottom:9px}
+ .finishLine h1{font-size:28px}#score,#best{font-size:13px}
+ #podium footer button{padding:7px 3px}
+}

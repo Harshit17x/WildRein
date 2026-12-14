@@ -81,7 +81,8 @@ export const circuit={
  race:true,
  sampleSupport(x:number,z:number){
   const {s,d,a,k}=locate(x,z)
-  const material:Surface=Math.abs(d)>a.w?'grass':'dirt'
+  const wide=Math.abs(d)>a.w-1.15&&hazards.some(o=>Math.abs(o.s-s)<12)
+  const material:Surface=wide||Math.abs(d)>a.w?'grass':'dirt'
   return {height:a.y+k*a.slope,material,normal:{x:-a.dx*a.slope,y:1,z:-a.dz*a.slope},valid:s>=-24&&s<=finish+48&&Math.abs(d)<=a.w+2,layer:'land'}
  },
  sweep(){return null}

@@ -17,6 +17,12 @@ import { RiderCamera } from './view/camera.ts'
 import { RideSound } from './audio/ride.ts'
 import { $,hud } from './ui/ride.ts'
 
+import {Sprint} from './race/race.ts'
+import {field,fieldIndices} from './view/field.ts'
+import {track} from './view/sprint.ts'
+import {sprintHud} from './ui/sprint.ts'
+import {M,trailX} from './world/surface.ts'
+
 const game=$('game')
 const canvas=document.createElement('canvas')
 const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
@@ -61,6 +67,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  game.append(canvas)
  const trail=new Trail(),lookout=new Lookout()
  const ui=hud(game,trail,duck=>audio.signal(duck))
+ const panel=sprintHud(game),entry=$<HTMLButtonElement>('raceEntry')
+ let race:Sprint|undefined,stage:ReturnType<typeof track>|undefined,group:ReturnType<typeof field>|undefined
+ let loading=false,startSeed=1,returnPoint=horse()
  const menu=$<HTMLDialogElement>('pauseTitle').closest('dialog')!
  const quality=$<HTMLSelectElement>('quality')
  let scale=1,first=true,last=0,n=0,seconds=0,slow=0,fast=0
@@ -81,6 +90,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   $('stick').firstElementChild!.removeAttribute('style')
  }
  function pause(reason:'blur'|'hidden'|'menu'|'context'='menu'){
+  if(panel.podium.open&&reason!=='context')return
   session.pause(reason);clear();audio.setMute(audio.muted,true)
   if(!menu.open)menu.showModal()
   if(document.pointerLockElement)document.exitPointerLock()
@@ -89,7 +99,56 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(!session.resume())return
   clear();menu.close();audio.setMute(audio.muted,false);audio.unlock()
  }
+ function launch(){
+  if(!stage||!group)return
+  if(!race)Object.assign(returnPoint,h)
+  race=new Sprint(startSeed++)
+  race.assisted=$<HTMLInputElement>('assist').checked
+  Object.assign(h,race.player.h);race.player.h=h
+  Object.assign(prev,h);stage.scene.add(mare!.root)
+  panel.mode(true);ui.reset();view.reset();clear();effects.reset()
+  environment.plants.budget.seek(0,0)
+  audio.setMute(audio.muted,false);audio.unlock()
+  entry.blur()
+ }
+ async function enter(){
+  if(loading||race||!mare||session.paused)return
+  audio.unlock()
+  if(stage&&group){launch();return}
+  loading=true;entry.disabled=true;ui.say('Saddling the field…',8)
+  try{
+   const indices=await fieldIndices()
+   stage=track(maps)
+   group=field(stage.scene,asset,indices)
+   if(!session.paused)launch()
+  }catch(error){
+   console.warn(error);ui.say('Race unavailable  ·  Try again',4)
+  }finally{loading=false;entry.disabled=false}
+ }
+ function leave(){
+  if(!race)return
+  race=undefined;scene.add(mare!.root)
+  if(-returnPoint.z>M-35){
+   Object.assign(returnPoint,horse(trailX(M-5),-M+5,Math.PI))
+   trail.next=3
+  }
+  Object.assign(h,returnPoint);Object.assign(prev,h)
+  panel.mode(false);clear();ui.reset();view.reset()
+  audio.setMute(audio.muted,false)
+  if(session.paused)resume()
+ }
+ entry.onclick=enter
+ $('free').onclick=leave
+ $('again').onclick=launch
+ $('roam').onclick=leave
+ panel.podium.oncancel=e=>{e.preventDefault();leave()}
+ $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
  function reset(recover=false){
+  if(race){
+   if(recover){race.recover();view.reset();clear();Object.assign(prev,h)}
+   else launch()
+   return
+  }
   if(!recover||trail.complete){trail.reset();lookout.reset();recover=false}
   Object.assign(h,recover?trail.recover():horse());Object.assign(prev,h);view.reset()
   clear();ui.reset();effects.reset();if(recover)lookout.reset()
@@ -123,7 +182,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause('context')})
  canvas.addEventListener('webglcontextrestored',()=>session.clear('context'))
  window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.ctrlKey||e.altKey||e.metaKey||panel.podium.open)return
+  if(e.code==='KeyG'&&!e.repeat){void enter();return}
   if(e.code==='Escape'||e.code==='KeyP'){
    e.preventDefault()
    if(!e.repeat){if(session.paused)resume();else pause()}
@@ -145,7 +205,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  let hadLock=false
  document.addEventListener('pointerlockchange',()=>{
   const locked=document.pointerLockElement===canvas
-  if(!locked&&hadLock&&!session.paused)pause()
+  if(!locked&&hadLock&&!session.paused&&!race?.result)pause()
   hadLock=locked
  })
  canvas.onpointerdown=e=>{
@@ -200,7 +260,26 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const samples:unknown[]=[],record:RideEvent[]=[],keys=['x','y','z','yaw','speed','turn','braking','cycle','vy','landing','duck'] as const
  function simulate(){
   Object.assign(prev,h)
-  const command=a.readCommand(h.tick+1)
+  const command=a.readCommand(race?race.tick+181:h.tick+1)
+  if(race){
+   if(race.result)return
+   race.step(command)
+   group?.burst(race)
+   const t=race.tick
+   if(t%60===0&&t<=0)audio.startTone(t===0)
+   for(let i=1;i<=5;i++){
+    const other=race.pack[i]
+    for(const hit of race.events[i])if(hit.type==='hoof'||hit.type==='land')audio.rival(h,other.h,hit)
+   }
+   for(const hit of race.events[0]){
+    audio.event(hit)
+    if(hit.type==='clear')panel.message('Clean  ·  '+hit.foot,t)
+    if(hit.type==='brush')panel.message('Clipped  ·  '+hit.foot,t)
+    if(hit.type==='perfect')panel.message('In stride',t)
+   }
+   if(race.player.delay===84){view.reset();Object.assign(prev,h)}
+   return
+  }
   stepHorse(h,command,world,events)
   if(lookout.update(h,view.yaw))audio.chime()
   const milestone=trail.advance(h)
@@ -219,23 +298,36 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   events.length=0
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  renderer.setAnimationLoop(now=>{
-  if(session.paused)return
+  if(session.paused||panel.podium.open)return
   const elapsed=last?(now-last)*.001:0
   last=now
   const alpha=clock.advance(elapsed,simulate)
   Object.assign(frame,h)
   for(const k of keys)frame[k]=prev[k]+(h[k]-prev[k])*alpha
-  const time=(h.tick+alpha)/60
+  const time=((race?race.tick+181:h.tick)+alpha)/60
   view.update(frame,elapsed)
-  environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
-  effects.update(frame,time)
+  if(race&&stage&&group){
+   stage.update(view.camera.position,race.player.s,time,!renderer.shadowMap.enabled)
+   group.draw(race,alpha,!renderer.shadowMap.enabled)
+   panel.update(race,duck=>audio.signal(duck))
+  }else{
+   const near=-h.z>M-47
+   entry.hidden=h.distance>18&&!near
+   entry.classList.toggle('ready',near)
+   environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
+   effects.update(frame,time)
+   ui.update(h,now,lookout.caption(h))
+  }
   drawHorse(frame,time,view.comfort?.26:1,view.low)
   audio.update(h)
-  ui.update(h,now,lookout.caption(h))
-  renderer.render(scene,view.camera)
+  renderer.render(race&&stage?stage.scene:scene,view.camera)
+  if(race?.result){
+   if(document.pointerLockElement)document.exitPointerLock()
+   panel.settle(race);clear();audio.setMute(audio.muted,true)
+  }
   if(first){
    first=false;diagnostics.ms=performance.now()
    canvas.setAttribute('aria-label','First-person horseback view')

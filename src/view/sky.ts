@@ -13,7 +13,10 @@ export function horizon(scene:T.Scene,maps:Maps){
     vec3 d=normalize(ray);
     float az=atan(d.x,-d.z);
     float h=asin(clamp(d.y,-1.,1.));
-    vec2 coords=vec2(az*.31830989+.698,.234+h*1.20);
+    float u=az*.31830989+.698;
+    // Ease the join at the back of the panorama regardless of the starting bearing.
+    u+=.302*smoothstep(2.66,3.14159,abs(az));
+    vec2 coords=vec2(u,.234+h*1.20);
     vec3 c=texture2D(image,coords).rgb;
     c=mix(c,vec3(.15,.43,.74),smoothstep(.74,1.25,h));
     vec3 sun=normalize(vec3(-.543,.351,-.95));

@@ -26,7 +26,7 @@ export class Sprint {
  get place(){return this.order.indexOf(this.player)+1}
  get gate(){return gates[this.player.next]}
  recover(e:Entry=this.player){
-  if(isFinite(e.time)||this.tick<=0||this.result)return
+  if(isFinite(e.time)||this.tick<=0||this.result||e.delay>0)return
   resetAtGate(e)
   const b=this.brains[e.id];b.target=e.d;b.held=0;b.action=-1;b.command={}
  }

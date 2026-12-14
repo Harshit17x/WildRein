@@ -131,11 +131,30 @@ export class RideSound {
    if(e.type==='land')this.play(e.surface,.4,-.17,.116)
   }
  }
+ startTone(go:boolean){
+  const c=this.context
+  if(!c||this.paused||this.muted)return
+  const t=c.currentTime
+  for(const f of go?[523,784,1046]:[392]){
+   const o=c.createOscillator(),v=c.createGain()
+   o.frequency.value=f
+   v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.055,t+.024)
+   v.gain.exponentialRampToValueAtTime(.0001,t+(go?.86:.29))
+   o.connect(v).connect(this.master);o.start(t);o.stop(t+1)
+  }
+ }
+ rival(h:RideState,b:RideState,e:RideEvent){
+  const x=b.x-h.x,z=b.z-h.z,d=Math.hypot(x,z)
+  if(d>23)return
+  const side=(Math.cos(h.yaw)*x+Math.sin(h.yaw)*z)/Math.max(2,d)
+  const level=.36/(1+.069*d*d)
+  this.play(e.type==='land'?'thump':e.surface,level,side)
+ }
  update(h:RideState){
   if(!this.context||this.paused||this.muted)return
   const t=this.context.currentTime,v=Math.abs(h.speed)/18
   this.wind.gain.setTargetAtTime((.038+.33*v*v+.01*Math.sin(t))*(1-h.duck*.54)*(1-h.listen*.67),t,.14)
-  this.river.gain.setTargetAtTime(.14*clamp(1-Math.abs(h.z+B)/39,0,1),t,.17)
+  this.river.gain.setTargetAtTime(h.racing?0:.14*clamp(1-Math.abs(h.z+B)/39,0,1),t,.17)
   const exhale=Math.max(0,Math.sin(h.cycle*Math.PI*2-.5))**2
   this.breath.gain.setTargetAtTime(.012*(1+Math.sin(t*2.1))+.18*v*exhale+(100-h.stamina)*.00038,t,.053)
  }

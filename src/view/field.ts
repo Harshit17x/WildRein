@@ -1,0 +1,100 @@
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mareAsset,mount} from './horse.ts'
+import {riders} from '../race/opponent.ts'
+import {hoofDust} from './hoofDust.ts'
+import {silks} from './silks.ts'
+import type {Sprint} from '../race/race.ts'
+import type {RideState} from '../ride/horse.ts'
+import {clamp} from '../world/surface.ts'
+
+// Only the two reduced index sets travel with the course. The five mounts share Sienna's vertices.
+export async function fieldIndices(){
+ const pack=document.getElementById('valley-data')
+ const compressed=pack?Uint8Array.from(atob(JSON.parse(pack.textContent!)['field.bin']),c=>c.charCodeAt(0)):
+  new Uint8Array(await (await fetch('./packs/valley/field.bin')).arrayBuffer())
+ const bytes=compressed[0]===31?await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():compressed.buffer
+ const [n,m]=new Uint32Array(bytes,0,2)
+ if(8+(n+m)*2!==bytes.byteLength)throw Error('Invalid racing indices')
+ return [new T.BufferAttribute(new Uint16Array(bytes,8,n),1),new T.BufferAttribute(new Uint16Array(bytes,8+2*n,m),1)]
+}
+type Asset=Awaited<ReturnType<typeof mareAsset>>
+const coats=[0,0xb4441e,0x282127,0xe2d5bf,0x743616,0x656b77]
+const manes=[0,0x732e15,0x170f12,0xb99977,0x160e0b,0x25242b]
+export function field(scene:T.Scene,asset:Asset,indices:Awaited<ReturnType<typeof fieldIndices>>){
+ const sources:T.SkinnedMesh[]=[]
+ asset.scene.traverse(o=>{if(o instanceof T.SkinnedMesh)sources.push(o)})
+ const all=mergeGeometries(sources.map(o=>o.geometry)),p=all.attributes.position
+ const original=all.attributes.color
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.74,side:T.DoubleSide})
+ const dust=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:
+  'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.115,.053,.014,.59*(1.-smoothstep(.03,1.,dot(v,v))));}'})
+ const trail=hoofDust(scene)
+ const plane=new T.CircleGeometry(1,18).rotateX(-Math.PI*.5)
+ const crew=riders.slice(1).map(({silk,name},i)=>{
+  const id=i+1,m=mount(scene,asset,false)
+  m.root.name=name
+  const horses:T.SkinnedMesh[]=[]
+  m.model.traverse(o=>{if(o instanceof T.SkinnedMesh)horses.push(o)})
+  const mesh=horses[0],color=new T.Float32BufferAttribute(new Float32Array(p.count*3),3)
+  let k=0
+  for(const part of horses){
+   const group=(part.material as T.Material).name
+   for(let j=0;j<part.geometry.attributes.position.count;j++,k++){
+    const x=p.getX(k),y=p.getY(k),z=p.getZ(k)
+    const c=new T.Color(original.getX(k),original.getY(k),original.getZ(k))
+    const brightness=c.r*.54+c.g*.36+c.b*.1
+    if(group==='Hide'){
+     const grey=id===5?1+.15*Math.cos(y*42+x*8)*Math.sin(z*36)+.09*Math.sin(x*47+y*15):1
+     const sock=y<.31+.063*Math.cos(x*31+z*10)&&((id===1&&z>0)||(id===2&&x<0)||id===4)
+     const blaze=id!==3&&y>1.34&&z< -1.195&&Math.abs(x)<.024+.013*Math.sin(y*15+id)
+     const pie=id===4&&y>.78&&Math.sin(y*6+x*3)+Math.sin(z*7-y*3)>.69
+     c.setHex(sock||blaze||pie?0xf5e6cf:coats[id]).multiplyScalar(clamp(brightness*2.85+.06,.17,1.53)*grey)
+     if(sock)c.lerp(new T.Color(0xc7b49a),.75)
+    }else if(group==='Hair'){
+     c.setHex(manes[id]).multiplyScalar(.53+Math.sqrt(brightness)*2.4)
+    }else if(group==='Felt')c.setHex(silk).multiplyScalar(.65+brightness)
+    color.setXYZ(k,c.r,c.g,c.b)
+   }
+   if(part!==mesh)part.removeFromParent()
+  }
+  const versions=indices.map(index=>{
+   const g=new T.BufferGeometry()
+   for(const key of ['position','normal','skinIndex','skinWeight'])g.setAttribute(key,all.attributes[key])
+   g.setAttribute('color',color);g.setIndex(index)
+   return g
+  })
+  mesh.geometry=versions[0];mesh.material=material
+  const rider=silks(m.root,m.motion.b,id)
+  const contact=new T.Mesh(plane,dust)
+  contact.scale.set(.78,1,1.67);scene.add(contact)
+  return {m,mesh,rider,versions,contact,state:{...{} as RideState}}
+ })
+ let count=0
+ const draw=(race:Sprint,alpha:number,safe:boolean)=>{
+  const player=race.player.h,time=(race.tick+181+alpha)/60
+  count++;trail.draw((race.tick+alpha)/60)
+  for(const [i,row] of crew.entries()){
+   const e=race.pack[i+1],a=e.prev,b=e.h
+   const {m,rider,versions,contact,mesh,state}=row
+   const r=Math.hypot(b.x-player.x,b.z-player.z)
+   contact.visible=m.root.visible=r<190&&!e.delay
+   if(!m.root.visible)continue
+   const far=r>(safe?6:23)
+   mesh.geometry=versions[far?1:0]
+   mesh.castShadow=!safe&&r<23;mesh.receiveShadow=!safe
+   Object.assign(state,b)
+   for(const key of ['x','y','z','yaw','speed','turn','cycle','landing','duck','vy'] as const)state[key]=a[key]+(b[key]-a[key])*alpha
+   const {x,y,z,yaw}=state
+   contact.position.set(x,state.grounded?y+.035:y-Math.max(0,(4.5**2-state.vy**2)/22)+.04,z)
+   contact.rotation.set(0,-yaw,0)
+   if(r>48&&(count+i)%(r>85?4:2)){
+    m.root.position.set(x,y,z);m.root.rotation.y=-yaw;continue
+   }
+   m.draw(state,time+i*.361,1,0,true)
+   rider(state,time,race.pack,e,far)
+  }
+ }
+ return {draw,crew,burst:trail.burst}
+}

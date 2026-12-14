@@ -5,11 +5,11 @@ import type {RideCommand} from '../input/actions.ts'
 
 export const riders=[
  {name:'You',mount:'Sienna',silk:0xfbc677,trim:0x423026,style:'Free rein',pace:12.5,kick:0},
- {name:'Nia',mount:'Sorrel',silk:0xd73729,trim:0xffe9be,style:'Fast starter',pace:11.72,kick:20},
- {name:'Tomas',mount:'Coal',silk:0x11738a,trim:0xd3eeea,style:'Corner specialist',pace:12.08,kick:417},
- {name:'Liv',mount:'Fable',silk:0xf0ae22,trim:0x313044,style:'Gap hunter',pace:11.94,kick:638},
- {name:'Idris',mount:'Juniper',silk:0x286041,trim:0xfde4af,style:'Late charge',pace:11.89,kick:1119},
- {name:'Mara',mount:'Tempest',silk:0x573699,trim:0xffcc72,style:'All-rounder',pace:12.26,kick:890}
+ {name:'Nia',mount:'Sorrel',silk:0xd73729,trim:0xffe9be,style:'Fast starter',pace:12.31,kick:20},
+ {name:'Tomas',mount:'Coal',silk:0x11738a,trim:0xd3eeea,style:'Corner specialist',pace:12.34,kick:417},
+ {name:'Liv',mount:'Fable',silk:0xf0ae22,trim:0x313044,style:'Gap hunter',pace:12.33,kick:638},
+ {name:'Idris',mount:'Juniper',silk:0x286041,trim:0xfde4af,style:'Late charge',pace:12.39,kick:1119},
+ {name:'Mara',mount:'Tempest',silk:0x573699,trim:0xffcc72,style:'All-rounder',pace:12.46,kick:890}
 ]
 export const noise=(seed:number)=>{const x=Math.sin(seed*12.9898+78.233)*43758.5453;return (x-Math.floor(x))*2-1}
 export function guide(e:Entry,lane:number){
@@ -36,7 +36,7 @@ export class Brain {
   const n=seed*103+e.id*997,bio=riders[e.id]
   this.target=e.d
   this.reaction=Math.round(6+6*noise(n+1))
-  this.pace=bio.pace+.17*noise(n+2)
+  this.pace=bio.pace+.135*noise(n+2)
   this.kick=bio.kick+27*noise(n+3)
   this.nerve=noise(n+4)
  }
@@ -47,7 +47,7 @@ export class Brain {
   if(tick<this.reaction||e.delay)return
   const aim=station(s+v*1.25+8)
   const risk=noise(seed+id*47+Math.floor((s+3*id)/76))
-  let pace=this.pace+.19*risk+.08*Math.sin(s*.031+id)
+  let pace=Math.min(12.5,this.pace+.14*risk+.08*Math.sin(s*.031+id))
   let bend=0
   for(let ahead=0;ahead<=36;ahead+=4){
    const f=station(Math.max(4,s+ahead))
@@ -59,7 +59,8 @@ export class Brain {
   const cut=clamp(bend*24,-1,1)
   let want=(id===2?clamp((station(s+6).bend*2-aim.bend)*180,-1,1):cut)*3.1
   want+=risk*(id===3?1.2:.55)+Math.sin(id*5)*.95
-  const kick=s>this.kick&&s<this.kick+130&&h.stamina>1
+  const attack=id===5?(s>30&&s<105||s>this.kick&&s<this.kick+98):s>this.kick&&s<this.kick+163
+  const kick=attack&&h.stamina>.1
   if(kick&&pace>11&&Math.abs(bend)<.18)pace=18.06
   if(this.held>0)this.held--
   let best=Infinity,chosen=this.target
@@ -81,7 +82,7 @@ export class Brain {
    }
    if(cost<best){best=cost;chosen=lane}
   }
-  if(s>4&&s<finish-32&&Math.abs(chosen-this.target)>.48){
+  if(s>17&&s<finish-32&&Math.abs(chosen-this.target)>.48){
    this.target=chosen;this.held=id===3?6:13
   }
   e.lane=this.target

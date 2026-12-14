@@ -1,0 +1,107 @@
+import './sprint.css'
+import {$} from './ride.ts'
+import {anchors,finish,obstacles,station} from '../race/course.ts'
+import {nextEffort,riders} from '../race/opponent.ts'
+import type {Sprint} from '../race/race.ts'
+const ordinal=['','1st','2nd','3rd','4th','5th','6th']
+export function stopwatch(ticks:number){
+ const n=Math.round(Math.max(0,ticks)*100/60)
+ return Math.floor(n/6000)+':'+String(Math.floor(n/100)%60).padStart(2,'0')+'.'+String(n%100).padStart(2,'0')
+}
+const colours=riders.map(r=>'#'+r.silk.toString(16).padStart(6,'0'))
+const flag='<svg viewBox="0 0 26 28" width="24" height="27" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 26V3"/><path fill="#ec5941" d="M5 4Q10 1 15 4T25 4l-4 5 4 6q-5 3-10 0T5 15Z"/><path fill="none" stroke="#ffcf77" stroke-width="2" d="M5 7q5-3 10 0t8 0"/></svg>'
+export function sprintHud(game:HTMLElement){
+ const dialog=$('pauseTitle').closest('dialog')!
+ const help=dialog.querySelector('p')!,oldHelp=help.textContent
+ const assist=document.createElement('label')
+ assist.id='guideLine';assist.innerHTML='Follow course bends <input type="checkbox" id="assist" checked>'
+ help.after(assist)
+ $('recover').insertAdjacentHTML('afterend','<button id="free">Leave sprint</button>')
+ game.insertAdjacentHTML('beforeend',`
+ <button id="raceEntry">`+flag+`<span>Red Sail Sprint</span><kbd>G</kbd></button>
+ <section id="sprintHud">
+  <div id="standing"><div><strong id="place"></strong><span> / 6</span></div><div><b class="caps" id="leg"></b><div id="clock"></div></div></div>
+  <div id="ribbon"><i id="progress"></i>`+anchors.map(a=>'<em style="left:'+100*a.s/finish+'%"></em>').join('')+`</div>
+  <div id="pursuit"></div>
+  <div id="raceCue" role="status"></div>
+  <div id="release"></div>
+  <div id="coach"></div>
+ </section>
+ <dialog id="podium" aria-labelledby="resultTitle">
+ <div class="caps">Red Sail Sprint &nbsp; / &nbsp; Orchard</div>
+ <div class="finishLine"><h1 id="resultTitle"></h1><strong id="finishTime"></strong></div>
+ <div id="score"></div>
+ <div id="tableLabel" class="caps">Field at your finish</div>
+ <ol id="standings"></ol>
+ <div id="best"></div>
+ <footer><button id="roam">Free ride</button><button id="again" autofocus>Rematch &nbsp; ↻</button></footer></dialog>`)
+ const podium=$<HTMLDialogElement>('podium')
+ const coarse=matchMedia('(pointer:coarse), (max-width:700px)')
+ let last=-500,alert='',until=-500,lastCue='',total=0,pb=Infinity,split=0
+ const set=(id:string,value:string)=>{const element=$(id);if(element.textContent!==value)element.textContent=value}
+ function mode(active:boolean){
+  game.classList.toggle('racing',active)
+  help.textContent=active?'Pass between the flags. Steer to change lines, jump the rails and duck under the cloth. Go wide to bypass. Recovering costs time.':oldHelp
+  set('recover',active?'Return to last gate':'Return to trail')
+  set('restart',active?'New race':'Restart')
+  last=-500;alert='';until=-500;lastCue='';split=0
+  $('listen').textContent=''
+  for(const id of ['jump','duck','toast'])$(id).classList.remove('ready')
+  if(podium.open)podium.close()
+ }
+ function message(text:string,tick:number){alert=text;until=tick+77}
+ function update(r:Sprint,signal:(low:boolean)=>void){
+  const e=r.player,h=e.h,t=r.tick
+  if(t-last<2&&!r.result)return
+  last=t
+  const ahead=r.order[r.place-2],other=ahead??r.order[1]
+  const inFront=!!ahead
+  const next=anchors.slice(1).find(a=>a.s>e.s)??anchors[6]
+  const final=e.s>finish-155
+  set('leg',final?'Home straight':next.name+'  ·  '+Math.max(0,Math.ceil(next.s-e.s))+' m')
+  set('clock',stopwatch(t))
+  set('place',ordinal[r.place])
+  $('progress').style.transform='scaleX('+Math.max(0,Math.min(1,e.s/finish))+')'
+  set('speed',String(Math.round(Math.abs(h.speed)*3.6)))
+  set('gait',!h.grounded?'Jump':h.duck>.7?'Duck':h.sprinting?'Sprint':h.gait)
+  $('fill').style.transform='scaleX('+h.stamina/100+')'
+  $('fill').style.background=h.exhausted?'#ef8e68':''
+  const margin=Math.abs(other.s-e.s)
+  const otherName=riders[other.id].name
+  if(e.splits.length>split){
+   split=e.splits.length
+   if(split>1&&t-e.splits.at(-1)!<2.1)message(anchors[split-1].name+'  ·  '+stopwatch(e.splits[split-1]),t)
+  }
+  set('pursuit',t<1?'Red Sail Sprint   ·   1.26 km':t<until?alert:otherName+'   '+(margin<.85?'alongside':(Math.round(margin*10)/10)+' m '+(inFront?'ahead':'behind')))
+  set('release',e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':'')
+  const hint=coarse.matches?'Push the stick forward  ·  Steer to pass':'W  Ride     A / D  Choose line     Shift  Sprint'
+  set('coach',t<85||h.distance<2?hint:h.exhausted?'Ease off to restore stamina':final&&h.stamina>15&&!h.sprinting?'Sprint for the line':'')
+  const o=nextEffort(e),ready=o&&Math.abs(e.d)<station(o.s).w-1.15&&h.grounded&&!h.gather&&h.speed>3
+  const eta=o?(o.s-e.s)/Math.max(3,h.speed):99
+  let cue='',action=''
+  if(o&&eta<2.05&&ready&&!e.delay){
+   const now=eta<.68&&eta>.08
+   if(lastCue!==o.label){lastCue=o.label;signal(o.duck)}
+   const key=coarse.matches?'':o.duck?'E  ':'Space  '
+   cue=o.label+'  ·  '+(o.duck&&h.duck>.6?'Stay low':key+(o.duck?'↓ Duck':'↑ Jump')+(now?' now':' ahead'))
+   if(now)action=o.duck?'duck':'jump'
+  }else if(t>0&&!r.assisted&&Math.cos(h.yaw-station(e.s).yaw)<0)cue='Wrong way  ·  Return to gate'
+  set('raceCue',cue)
+  $('raceCue').classList.toggle('ready',!!action)
+  for(const id of ['jump','duck'])$(id).classList.toggle('ready',action===id)
+ }
+ function settle(r:Sprint){
+  if(!r.result||podium.open)return
+  const m=r.result
+  total+=m.xp
+  const improved=m.ticks<pb&&isFinite(pb)
+  pb=Math.min(pb,m.ticks)
+  set('resultTitle',m.place===1?'Victory':ordinal[m.place]+' place')
+  set('finishTime',stopwatch(m.ticks))
+  set('score',m.clean+'/'+obstacles.length+' clean   ·   '+m.passes+' passes   ·   +'+m.xp+' XP')
+  $('standings').innerHTML=m.order.map((id,i)=>`<li class="`+(id?'':'you')+`"><span>`+(i+1)+`</span><i style="background:`+colours[id]+`"></i><b>`+riders[id].name+`</b><small>`+riders[id].mount+`</small><span>`+(isFinite(m.times[id])?stopwatch(m.times[id]):Math.ceil(m.distances[id])+' m left')+`</span></li>`).join('')
+  set('best',(improved?'New best':'Session best')+'  '+stopwatch(pb)+'    ·    '+total+' XP this session')
+  podium.showModal()
+ }
+ return {mode,podium,update,message,settle}
+}
