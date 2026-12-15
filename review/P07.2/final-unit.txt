@@ -1,0 +1,34 @@
+✔ walk, trot, canter and gallop, then brake without reversing (239.5158ms)
+✔ turning inertia, cap and speed dependent radius (25.3331ms)
+✔ sprint crosses deck without river hits, then exhaustion latches (261.0283ms)
+✔ flat takeoff, flight and landing with no phantom contacts (26.2966ms)
+✔ a jump in the last 100 ms before landing is buffered once (28.9039ms)
+✔ split rail blocks a miss, permits a jump or a wide bypass (94.0059ms)
+✔ fore contact bonus cannot stack within a stride (3.0083ms)
+✔ 30 second input trace is frame independent across five rates (411.5384ms)
+✔ mount tradeoffs affect recovery and acceleration while Tidewalker stays neutral (4.541ms)
+✔ ground rows keep the same stride across tiles and the entire loop has a clear line (300.1867ms)
+✔ only a forward home crossing between posts ends the last leg, even at sprint speed (5.0591ms)
+✔ manual steering takes priority, and the descent cue agrees with the next chevrons (5.8343ms)
+✔ assisted return crosses every gate with all eight clean passes, sprint false (772.9622ms)
+✔ assisted return crosses every gate with all eight clean passes, sprint true (352.6332ms)
+✔ border samples and support agree to a centimetre across the opening (159.505ms)
+✔ resident plants, rocks and quantized meadow footprints leave the track and bypass open (274.8354ms)
+✔ survey sightlines from ride height keep the sail and bridge lookout clear (2.5359ms)
+✔ twenty sprints and reversals with out-of-order and rejected requests (845.0204ms)
+✔ the bridge clue is directional, never takes the reins and does not retrigger on the return (6.6908ms)
+✔ corrupt detail cannot install a partial scene (1.9387ms)
+✔ survey transform preserves the surveyed distances (29.6934ms)
+✔ deck is continuous and above the river (7.7097ms)
+✔ 20 fast sweeps against the sides and across the hurdle (30.6047ms)
+✔ head-on refusal comes to rest and S backs up immediately (81.0876ms)
+✔ cue is based on predicted plane crossing, suppressed on bypass, departure and flight (3.72ms)
+✔ recovery is upstream of the upcoming obstacle in both directions (5.7508ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4398.1984

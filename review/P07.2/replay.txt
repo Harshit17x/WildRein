@@ -1,0 +1,55 @@
+{
+  success: true,
+  x: 3.196809665577088e-7,
+  z: 0,
+  tick: 3838,
+  meters: 736.9782501860759,
+  clean: 8,
+  refusals: 0
+}
+{
+  success: true,
+  x: 3.196809665577088e-7,
+  z: 0,
+  tick: 3838,
+  meters: 736.9782501860759,
+  clean: 8,
+  refusals: 0
+}
+{
+  success: true,
+  x: 3.196809665577088e-7,
+  z: 0,
+  tick: 3838,
+  meters: 736.9782501860759,
+  clean: 8,
+  refusals: 0
+}
+{
+  success: true,
+  x: 3.196809665577088e-7,
+  z: 0,
+  tick: 3838,
+  meters: 736.9782501860759,
+  clean: 8,
+  refusals: 0
+}
+{
+  success: true,
+  x: 3.196809665577088e-7,
+  z: 0,
+  tick: 3838,
+  meters: 736.9782501860759,
+  clean: 8,
+  refusals: 0
+}
+{
+  success: true,
+  x: 3.196809665577088e-7,
+  z: 0,
+  tick: 3838,
+  meters: 736.9782501860759,
+  clean: 8,
+  refusals: 0
+}
+Accelerated simulation seconds 383.80000000000007

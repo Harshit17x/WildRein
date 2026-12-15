@@ -1,0 +1,10 @@
+> wildrein@0.1.0 test:e2e
+> playwright test opening.spec.ts --reporter=list --output=test-results-edge
+
+
+Running 2 tests using 1 worker
+
+  ok 1 tests\opening.spec.ts:3:1 › home crossing freezes the ride, blocks dismissal and offers four deliberate exits (15.9s)
+  ok 2 tests\opening.spec.ts:44:1 › mill post and recovery both face the next gate, assistance is optional (8.6s)
+
+  2 passed (30.8s)

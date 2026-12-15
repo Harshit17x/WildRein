@@ -1,0 +1,12 @@
+> wildrein@0.1.0 test:e2e
+> playwright test opening.spec.ts valley.spec.ts --reporter=list --output=test-results
+
+
+Running 4 tests using 1 worker
+
+  ok 1 tests\opening.spec.ts:3:1 › home crossing freezes the ride, blocks dismissal and offers four deliberate exits (16.2s)
+  ok 2 tests\opening.spec.ts:44:1 › mill post and recovery both face the next gate, assistance is optional (8.3s)
+  ok 3 tests\valley.spec.ts:3:1 › a rejected meadow pack leaves the road, muted lookout and steering usable (11.9s)
+  ok 4 tests\valley.spec.ts:26:1 › local meadow tiles dispose on Safe and repopulate without duplicate meshes (2.9s)
+
+  4 passed (45.4s)
