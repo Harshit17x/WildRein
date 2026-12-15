@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test'
 import {writeFile} from 'node:fs/promises'
 
-const root='review/P08/'
+const root='.cache/qa/'
 const panel=(p:Page,name:string)=>p.locator('[data-page="'+name+'Page"]')
 async function ready(p:Page){
  await p.goto('./?review')

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Clock } from './app/clock.ts'
 import { Session } from './app/session.ts'
+import {connect,type Portal} from './platform/crazygames.ts'
 import { local } from './platform/local.ts'
 import { Actions,rideKeys } from './input/actions.ts'
 import { horse,stepHorse,type RideEvent } from './ride/horse.ts'
@@ -32,12 +33,12 @@ import {field,fieldIndices} from './view/field.ts'
 import {track} from './view/sprint.ts'
 import {sprintHud} from './ui/sprint.ts'
 
+const portalBuild=import.meta.env.MODE==='basic'
 const game=$('game')
 const canvas=document.createElement('canvas')
 const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
 if(!gl)game.innerHTML='<p role="alert">Wildrein needs WebGL 2. Enable hardware acceleration in your browser, then reload this page.</p>'
 else {
- game.innerHTML='<p role="status">Saddling Sienna…</p>'
  const loadingKeys=new Set<string>()
  const down=(e:KeyboardEvent)=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)loadingKeys.add(e.code)}
  const up=(e:KeyboardEvent)=>loadingKeys.delete(e.code)
@@ -45,14 +46,17 @@ else {
  window.addEventListener('keydown',down)
  window.addEventListener('keyup',up)
  window.addEventListener('blur',release)
- const inspect=location.hash==='#study'||document.body.hasAttribute('data-study')
- Promise.all([mareAsset(),inspect?undefined:landscape()]).then(([asset,maps])=>{
+ const inspect=!portalBuild&&(location.hash==='#study'||document.body.hasAttribute('data-study'))
+ const connection=portalBuild?connect():undefined
+ Promise.all([mareAsset(),inspect?undefined:landscape(),connection]).then(([asset,maps,portal])=>{
   game.replaceChildren()
   if(!maps)study(game,canvas,gl,asset)
-  else start(gl,asset,loadingKeys,maps)
+  else start(gl,asset,loadingKeys,maps,portal)
  }).catch(error=>{
+  void connection?.then(p=>p.loaded())
   console.error(error)
-  game.innerHTML='<p role="alert">Unable to saddle Sienna. Reload the page or open the complete offline build.</p>'
+  game.innerHTML='<p role="alert">Sienna could not load. Check your connection.</p><button id="retryLoad">Try again</button>'
+  $('retryLoad').onclick=()=>location.reload()
  }).finally(()=>{
   window.removeEventListener('keydown',down)
   window.removeEventListener('keyup',up)
@@ -60,8 +64,8 @@ else {
  })
 }
 
-function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,maps:Maps){
- const debug=new URLSearchParams(location.search).has('review')
+function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,maps:Maps,portal?:Portal){
+ const debug=!portalBuild&&new URLSearchParams(location.search).has('review')
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
@@ -69,7 +73,21 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const environment=valley(scene,maps),effects=obstacles(scene)
  const mare=debug&&location.search.includes('proxy')?undefined:mount(scene,asset)
  const drawHorse=mare?.draw??proxy(scene)
- const audio=new RideSound(),session=new Session(local)
+ const audio=new RideSound()
+ portal?.bindMute(value=>audio.platformMute(value))
+ // Collapse same-turn menu transfers into one edge, e.g. home to map.
+ let queued=false,focusPause=false
+ function syncPlay(){
+  queued=false
+  if(first)return
+  const on=!(session.paused||panel.podium.open||ui.home.open||yard.active||map.book.open||loading)
+  local.active(on)
+  if(!focusPause)portal?.active(on)
+ }
+ function changed(){
+  if(!queued){queued=true;queueMicrotask(syncPlay)}
+ }
+ const session=new Session({active:changed})
  const h=horse(),prev=horse(),frame=horse(),events:RideEvent[]=[]
  const a=new Actions(),clock=new Clock()
  renderer.info.autoReset=false
@@ -102,6 +120,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   $('stick').firstElementChild!.removeAttribute('style')
  }
  function pause(reason:'blur'|'hidden'|'menu'|'context'='menu'){
+  if((reason==='blur'||reason==='hidden')&&!session.paused&&!map.book.open&&!yard.active&&!panel.podium.open&&!ui.home.open)focusPause=true
   if(map.book.open)map.close()
   if(ui.home.open||panel.podium.open)return
   session.pause(reason);clear();audio.setMute(audio.muted,true)
@@ -111,13 +130,13 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  function resume(){
   if(gl.isContextLost()||!session.resume())return
-  if(yard.active)local.active(false)
+  focusPause=false;changed()
   clear();menu.close();audio.setMute(audio.muted,false);audio.unlock()
  }
- const store=new Save()
+ const store=portal?.store??new Save()
  const dress=mare?livery(mare):undefined
  const yard=stable(game,store,()=>barn(asset,maps),audio,on=>{
-  clear();Object.assign(prev,h);local.active(!on)
+  clear();Object.assign(prev,h);changed()
   if(on){
    if(document.pointerLockElement)document.exitPointerLock()
    audio.unlock(true)
@@ -152,7 +171,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    }
   }else void enter(id,tour)
  },on=>{
-  clear();audio.setMute(audio.muted,on);local.active(!on)
+  clear();audio.setMute(audio.muted,on);changed()
   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
  },()=>audio.chime(0))
  function showMap(){
@@ -161,6 +180,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  $('valleyMap').onclick=showMap
  $('trailExit').onclick=leave
  function launch(tour=false){
+  changed()
   if(!stage||(!group&&!tour))return
   if(!race)Object.assign(returnPoint,h)
   race=new Sprint(startSeed++,tour)
@@ -181,7 +201,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(stages.has(id)&&(tour||group)){
    selectCourse(id);stage=stages.get(id);launch(tour);return
   }
-  loading=true;entry.disabled=true;ui.say('Saddling the field…',8)
+  loading=true;changed();entry.disabled=true;ui.say('Saddling the field…',8)
   try{
    if(!tour&&!group)group=field(crew,asset,await fieldIndices())
    selectCourse(id)
@@ -190,10 +210,11 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(!session.paused&&!mystery.on&&!ui.home.open)launch(tour)
   }catch(error){
    console.warn(error);ui.say('Race unavailable  ·  Try again',4)
-  }finally{loading=false;entry.disabled=false}
+  }finally{loading=false;changed();entry.disabled=false}
  }
  function leave(){
   if(!race)return
+  changed()
   map.mode(false);race=undefined;scene.add(mare!.root)
   Object.assign(h,returnPoint);Object.assign(prev,h)
   panel.mode(false);clear();ui.reset();view.reset()
@@ -227,7 +248,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  function depart(choice:string){
   ui.home.close();game.classList.remove('riding')
-  reset();audio.setMute(audio.muted,false);local.active(true)
+  reset();audio.setMute(audio.muted,false);changed()
   if(choice==='homeRace')void enter()
   if(choice==='homeMap')showMap()
   if(choice==='homeStable')visit()
@@ -449,7 +470,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   events.length=0
   if(trail.complete){
-   clear();Object.assign(prev,h);local.active(false)
+   clear();Object.assign(prev,h);changed()
    hadLock=false
    if(document.pointerLockElement)document.exitPointerLock()
    $('homeScore').textContent=Math.round(trailLength)+' m route   ·   '+trail.clean+' / 8 clean passes'
@@ -507,9 +528,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    const unlock=(store.p.owned.length>old.owned.length?' · '+store.p.names[store.p.owned.at(-1)!]+' unlocked':'')+(store.p.challenge&&!old.challenge?' · Mara beaten':'')
    yard.warning()
    panel.settle(race,old.best[route],store.p.xp,store.p.names[store.p.mount],unlock);clear();audio.setMute(audio.muted,true)
+   changed()
   }
   if(first){
-   first=false;diagnostics.ms=performance.now()
+   first=false;portal?.loaded();changed();diagnostics.ms=performance.now()
    canvas.setAttribute('aria-label','First-person horseback view')
    performance.mark('ride-ready')
   }

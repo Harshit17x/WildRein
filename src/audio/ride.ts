@@ -18,6 +18,11 @@ export class RideSound {
  private breath!:GainNode
  private banks=new Map<string,AudioBuffer[]>()
  private random=randomSource(372)
+ private portalMuted=false
+ platformMute(value:boolean){
+  this.portalMuted=value
+  this.setMute(this.muted)
+ }
  muted=false
  paused=false
  played=0
@@ -28,7 +33,7 @@ export class RideSound {
   try{
    const ac=this.context=new AudioContext()
    this.master=ac.createGain()
-   this.master.gain.value=.68
+   this.master.gain.value=this.portalMuted?0:.68
    this.master.connect(ac.destination)
    for(const name of ['ambience','hooves','bells'] as const){
     const bus=this.layers[name]=ac.createGain()
@@ -98,7 +103,7 @@ export class RideSound {
  }
  setMute(mute:boolean,paused=this.paused){
   this.muted=mute;this.paused=paused
-  if(this.context)this.master.gain.setTargetAtTime(paused||mute?0:.68,this.context.currentTime,.012)
+  if(this.context)this.master.gain.setTargetAtTime(paused||mute||this.portalMuted?0:.68,this.context.currentTime,.012)
  }
  private play(id:string,level:number,pan:number,delay=0){
   const ac=this.context

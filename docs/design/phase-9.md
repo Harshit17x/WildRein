@@ -1,0 +1,8 @@
+# Phase 9 · Basic Launch
+
+The [launch rules](https://docs.crazygames.com/requirements/intro/) limit revenue to selected Full Launch games. Ship one ad-free Basic ZIP. Preserve local play and the Phase 8 rollback. Do not submit, enroll or change payment settings.
+
+1. Load [HTML5 SDK v3](https://docs.crazygames.com/sdk/intro/) concurrently with assets only in Basic. Bound the wait, protect temporary progress, disable production review hooks. Pair [loading and play events](https://docs.crazygames.com/sdk/game/) around first render, real breaks and returns. Keep platform mute, rider mute and menu silence independent. Test focus, hidden tabs and interruption.
+2. Give [SDK Data](https://docs.crazygames.com/sdk/data/) sole ownership of one versioned stable slot. It handles guest migration and account selection. Invalidate writes immediately on [login](https://docs.crazygames.com/sdk/user/) and reopen through a clean page load. Never use user IDs for authentication. Test an existing account, logout, denied storage and a late SDK.
+3. Basic only. No advertisements, prompts or reward paths. The owner will upload and supply engagement evidence before any further phases.
+4. Verify [technical requirements](https://docs.crazygames.com/requirements/technical/) against the extracted ZIP under a nested path. Check entry, asset types, hashes, budgets, lifecycle and Basic ad absence. Produce [three covers and two previews](https://docs.crazygames.com/requirements/game-covers/) directly from the game. Include credits, English listing and the remaining Preview and release checks. Stop for review.

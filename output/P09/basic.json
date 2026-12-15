@@ -1,0 +1,24 @@
+{
+  "mode": "basic",
+  "bytes": 2208283,
+  "raw": 2867983,
+  "sha256": "c9c8d942af8aa5a92d005b2c03f2587e458a67e39563aabf905efee871a5ff87",
+  "files": {
+    "assets/index-BZwAAGUK.js": "d750cd3d40568754b091a27a910cd20bd9ecd447f9beb63d305cc5ee99469685",
+    "assets/index-DFU8sbKg.css": "6d73c042ddd1b45845dd3b3aec3ad63c42a70344437d83f814a2e922d22d45c7",
+    "index.html": "a07d60d357bdf5bb7537129bf310421eefa5a2e77bec8eee8e6f1d54b7209ae6",
+    "packs/mustang/sienna.glb.gz": "0cf36aff130c1231431a9a2843b443a38e01558848770ef5eaa7a97e20fbaed8",
+    "packs/valley/alpine.webp": "43d74f191a140347ceb5aeff98371b06912bb0cd7a6f660511c86da3aa419fae",
+    "packs/valley/ao.webp": "2cdb9fef2dae87409d5cefeb14fbc812c38a90532987fc4f56343b7b5e742eb3",
+    "packs/valley/field.bin": "4eed0a4849efb6f7d17f5c5c26aa4ecd7ccc7498cd51b95ec00449f5c30ac8fd",
+    "packs/valley/flora.webp": "987eb09adf8957dcbae6222f39587cca023278ddf5ebe994ec64c4100c19854d",
+    "packs/valley/grit.webp": "d8056aa473342f9a5253c2730aab00adba20c5a575fc3a5421ba361389c248b3",
+    "packs/valley/meadow-1.bin": "f9f484ad54946798266c81a6aea32baf462c00005865c1e4811140bf31d6fb5e",
+    "packs/valley/meadow0.bin": "8651544bbbcc179522a533d404f419d9ca37c91025cfd2272689c971a6200bb5",
+    "packs/valley/meadow1.bin": "611eaf1fa334e4564e5fe525f72c2726eed6bf3378388b9cee167ebb1ad3d8d0",
+    "packs/valley/meadow2.bin": "9c3d68f1cd270ad3b3f17bcc1690c935354c46e203b0737bb89d020544797f13",
+    "packs/valley/meadow3.bin": "5685c3c3fe491b5f0318317d3dd5d4dc6cca8647a192c6600e6ec114c2904d24",
+    "packs/valley/meadow4.bin": "21835655fb863ed918274602085e6c680b58896ced2624a9c626f03bdaaaaf97",
+    "packs/valley/meadow5.bin": "12580fc5f47826bc8a20eb5aa0d811d6f3bb1c0a54da3c10b3e1bc1055a7cf91"
+  }
+}
