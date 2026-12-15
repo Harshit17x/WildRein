@@ -1,12 +1,13 @@
 import * as T from 'three'
-import {point,finish,station,gates,obstacles,anchors} from '../race/course.ts'
+import {point,lap as finish,route,local,station,gates,obstacles,anchors} from '../race/course.ts'
 import {Batch,randomSource,meshData} from './geometry.ts'
 import {horizon} from './sky.ts'
 import {mill} from './valley/landmarks.ts'
 import {wind,type Maps} from './valley/assets.ts'
+import {regionArt} from './regionArt.ts'
 import {ease} from '../world/surface.ts'
 
-const scarlet=0xb4251a,ivory=0xffedbf,gold=0xf4ae35,timber=0x643b24,slate=0x46414a
+const ivory=0xffedbf,gold=0xf4ae35,timber=0x643b24,slate=0x46414a
 function surface(s:number,d=0){
  const p=point(s,d),u=Math.abs(d)
  const chalk=ease((s-470)/70)*ease((735-s)/50)
@@ -41,22 +42,24 @@ function landscape(scene:T.Scene,maps:Maps){
  }
  const pos:number[]=[],c:number[]=[],uv:number[]=[],idx:number[]=[]
  const steps=[-122,-87,-61,-43,-32,-24,-18,-14,-10,-8,-6,-3,0,3,6,8,10,14,18,24,32,43,61,87,122],n=steps.length
- for(let s=-97;s<=finish+103;s+=1.5){
+ const count=Math.ceil(finish/1.5)
+ for(let row=route?0:-64;row<=count+(route?0:68);row++){
+  const s=row*finish/count
   const line=station(s)
   for(let j=0;j<n;j++){
    let d=steps[j]
    // Tighten the inside skirts where the downs turn sharply.
-   if(d< -24)d=-24+(d+24)*(1-.95*ease(1-Math.abs(s-1095)/107))
+   if(!route&&d< -24)d=-24+(d+24)*(1-.95*ease(1-Math.abs(s-1095)/107))
    const p=surface(s,d),i=pos.length/3
    // Roll the skirts down into the base at all four edges, including the back
    // of the grid. Don't extend the orchard hill over the first straight.
-   const rise=ease(Math.max((-s-23)/40,(s-finish-34)/39))
+   const rise=route?0:ease(Math.max((-s-23)/40,(s-finish-34)/39))
    p.y+=rise*(11+Math.sin(d*.077)*3)
-   const edge=Math.max(ease((Math.abs(steps[j])-82)/38),ease((-s-68)/28),ease((s-finish-80)/21))
+   const edge=Math.max(ease((Math.abs(steps[j])-82)/38),route?0:ease((-s-68)/28),route?0:ease((s-finish-80)/21))
    p.y+=( -3-p.y)*edge
    pos.push(p.x,p.y,p.z);uv.push(d,s,line.w-10*rise)
-   const wheat=s<292&&d>8
-   const hue=new T.Color(wheat?0xbc9141:0x56863f).lerp(new T.Color(wheat?0xffdc67:0xc8c553),.4+.26*Math.cos(.25*d+.13*s)+.19*Math.sin(p.z*.07))
+   const wheat=route===1?s<480:!route&&s<292&&d>8
+   const hue=new T.Color(wheat?0xbc9141:route===2?0x235946:0x56863f).lerp(new T.Color(wheat?0xffdc67:route===2?0x77ac75:0xc8c553),.4+.26*Math.cos(.25*d+.13*s)+.19*Math.sin(p.z*.07))
    hue.lerp(new T.Color(0x537567),ease((Math.abs(d)-35)/57)*.71)
    c.push(hue.r,hue.g,hue.b)
    if(i>=n&&j)idx.push(i-n-1,i-1,i,i-n-1,i,i-n)
@@ -89,13 +92,13 @@ function flora(scene:T.Scene,maps:Maps,clock:{value:number}){
   shader.fragmentShader='varying vec3 tint;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=tint;')
  }
  const holder=new T.Object3D(),groups:{s:number;mesh:T.InstancedMesh;detail:boolean}[]=[]
- for(let start=-32;start<finish+40;start+=96)for(const detail of [false,true]){
+ for(let start=route?0:-32;start<finish+(route?0:40);start+=96)for(const detail of [false,true]){
   const rows:number[][]=[]
   for(let j=0;j<(detail?1320:146);j++){
    const s=start+rand()*96,sign=rand()>.5?1:-1
    const offset=detail?rand()**2*10:rand()**1.29*59
    const d=sign*(station(s).w+(detail?.18:5)+offset)
-   if(d< -19&&Math.abs(s-1095)<87)continue
+   if(route&&s>finish||!route&&d< -19&&Math.abs(s-1095)<87)continue
    const p=surface(s,d)
    if(!detail&&s<67&&d<0&&Math.abs(d)<24)continue
    const h=detail?.23+rand()*.54:3.3+rand()*7
@@ -118,11 +121,12 @@ function flora(scene:T.Scene,maps:Maps,clock:{value:number}){
   mesh.computeBoundingSphere();scene.add(mesh);groups.push({s:start+48,mesh,detail})
  }
  return (s:number,safe:boolean)=>{
-  for(const g of groups)g.mesh.visible=Math.abs(s-g.s)<(g.detail?(safe?96:145):365)
+  for(const g of groups)g.mesh.visible=Math.min(Math.abs(local(s)-g.s),route?finish-Math.abs(local(s)-g.s):Infinity)<(g.detail?(safe?96:145):365)
  }
 }
 
 function furnishings(scene:T.Scene,clock:{value:number}){
+ const scarlet=[0xb4251a,0x87421b,0x146473][route]
  const rand=randomSource(9742),wood=new Batch(),flags=new Batch(),stone=new Batch()
  const post=(s:number,d:number,h:number,wide=.135)=>{
   const p=surface(s,d)
@@ -134,6 +138,7 @@ function furnishings(scene:T.Scene,clock:{value:number}){
   const p=surface(s,d);b.box(p.x,p.y+y,p.z,w,h,z,c,0,-p.yaw)
  }
  for(const g of gates){
+  if(route&&g.s>=finish-.01)continue
   const end=g.s===0||g.s===finish
   for(const k of [-1,1]){
    const d=(g.w+1.96)*k,h=end?6.4:g.major?5:3.25
@@ -160,10 +165,11 @@ function furnishings(scene:T.Scene,clock:{value:number}){
   }
  }
  for(const o of obstacles){
-  const w=station(o.s).w-1.15
+  if(o.s>finish)continue
+  const w=station(o.s).w-1.15,wet=route===2&&o.s===577
   for(const k of [-1,1]){
-   post(o.s,k*w,o.duck?3.66:1.26)
-   if(!o.duck)bar(o.s,k*w,1.04,.58,.32,.14,scarlet)
+   post(o.s,wet&&k<0?-3.4:k*w,o.duck?3.66:1.26)
+   if(!o.duck)bar(o.s,wet&&k<0?-3.4:k*w,1.04,.58,.32,.14,scarlet)
   }
   if(o.duck){
    bar(o.s,0,3.26,2*w+.26,.11,.14,timber)
@@ -174,12 +180,13 @@ function furnishings(scene:T.Scene,clock:{value:number}){
     bar(o.s,d,2.26,w/8.45,.079,.047,scarlet,flags)
    }
   }else{
-   for(let j=0;j<15;j++)bar(o.s,(j-7)*w*2/15,.51,w*2/15+.012,.22,.21,j%2?ivory:scarlet)
-   bar(o.s,0,.208,w*2,.137,.16,timber)
+   const span=wet?w+3.4:2*w
+   for(let j=0;j<15;j++)bar(o.s,w-(j+.5)*span/15,.51,span/15+.012,.22,.21,j%2?ivory:scarlet)
+   bar(o.s,w-span*.5,.208,span,.137,.16,timber)
    if(o.s===493)for(let j=-12;j<=12;j++)bar(o.s+.17,j*w/13,.23,.46,.42,.37,0x65783a)
   }
  }
- for(let s=-18;s<finish+40;s+=4.6){
+ for(let s=route?0:-18;s<finish+(route?-4:40);s+=4.6){
   for(const k of [-1,1]){
    if((s>60&&s<1120&&Math.cos(s*.054+k)<-.29))continue
    const d=(station(s).w+2.65)*k
@@ -188,18 +195,19 @@ function furnishings(scene:T.Scene,clock:{value:number}){
    for(const h of [.54,1.04])wood.beam([p.x,p.y+h,p.z],[q.x,q.y+h,q.z],.053,timber)
   }
  }
- for(let i=0;i<76;i++){
+ if(route!==2)for(let i=0;i<76;i++){
   const s=rand()*216,d=11+rand()*23,p=surface(s,d)
   const straw=[0xeabd63,0xdb9d46,0xf3c772][i%3]
   wood.add(new T.CylinderGeometry(.87,.9,1.49,10),straw,p.x,p.y+.71,p.z,1.57,-p.yaw)
   for(const t of [-1,1])wood.add(new T.CylinderGeometry(.901,.905,.065,12),0xaa6a2c,p.x+t*.48*Math.sin(p.yaw),p.y+.71,p.z-t*.48*Math.cos(p.yaw),1.57,-p.yaw)
  }
- for(let i=0;i<168;i++){
+ if(route!==2)for(let i=0;i<168;i++){
   const s=492+rand()*198,k=i%2?1:-1,d=k*(10.5+rand()*9),p=surface(s,d)
   const h=(2+rand()*9)*ease(1-Math.abs(s-591)/112)
   stone.add(new T.DodecahedronGeometry(1).scale(2.1,h+1.7,2.3),[0xc3b493,0xe2d2ad,0xaa9b7a][i%3],p.x,p.y+.37,p.z,.16,rand()*3,.14*k)
  }
  // Old abbey nave, a pair of ruined lancets and a square bell tower.
+ if(!route){
  const abbey=anchors[4].s
  for(let j=0;j<7;j++){
   const s=abbey-27+j*6,d=-12
@@ -220,6 +228,7 @@ function furnishings(scene:T.Scene,clock:{value:number}){
   }
   const p=surface(s,-17);stone.add(new T.ConeGeometry(5.5,9.7,4),slate,p.x,p.y+24,p.z,0,-p.yaw+.79)
  }
+ }
  // Triangular swallowtails, stitched in contrasting bands.
  const waving=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  waving.onBeforeCompile=s=>{
@@ -236,7 +245,8 @@ function furnishings(scene:T.Scene,clock:{value:number}){
    diffuseColor.rgb*=.9+.1*band-.16*pow(max(band,0.),15.);
   `)
  }
- stone.finish(scene,false,limestone);flags.finish(scene,false,waving)
+ if(route!==2)stone.finish(scene,false,limestone)
+ flags.finish(scene,false,waving)
 }
 export function track(maps:Maps){
  const scene=new T.Scene(),clock={value:0}
@@ -245,15 +255,16 @@ export function track(maps:Maps){
  landscape(scene,maps)
  const plants=flora(scene,maps,clock)
  furnishings(scene,clock)
- const at=surface(42,-18)
+ regionArt(scene,surface,clock)
+ const at=surface(route===2?1290:42,-18)
  const wheel=mill(scene,maps,at.x,at.z,at.y)
- const sun=new T.DirectionalLight(0xffdfae,2.59)
+ const sun=new T.DirectionalLight(route===1?0xffbf76:route===2?0xffeed1:0xffdfae,2.59)
  sun.castShadow=true
  sun.shadow.mapSize.setScalar(1024)
  Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:1,far:118})
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.027;sun.shadow.bias=-.00026
- scene.add(sun,sun.target,new T.HemisphereLight(0xfff7f5,0xc4afa0,1.72))
+ scene.add(sun,sun.target,new T.HemisphereLight(route===2?0xbfe8ff:0xfff7f5,0xc4afa0,1.72))
  function update(p:T.Vector3,s:number,time:number,safe:boolean){
   clock.value=time;wheel.rotation.z=.69+.29*time
   sky.position.copy(p);plants(s,safe)

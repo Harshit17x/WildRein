@@ -54,7 +54,7 @@ export async function mareAsset(){
  return {scene,animations}
 }
 
-export function mount(parent:T.Scene,asset:Awaited<ReturnType<typeof mareAsset>>,saddle=true){
+export function mount(parent:T.Scene|T.Group,asset:Awaited<ReturnType<typeof mareAsset>>,saddle=true){
  const root=new T.Group(),model=clone(asset.scene)
  parent.add(root);root.add(model)
  // SkeletonUtils deep-clones a skeleton per primitive. Use one palette per horse

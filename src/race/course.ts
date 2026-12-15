@@ -1,18 +1,26 @@
-import layout from '../../content/valley/sprint.json' with {type:'json'}
+import sprint from '../../content/valley/sprint.json' with {type:'json'}
 import {clamp,type Point,type Surface} from '../world/surface.ts'
+import mill from '../../content/valley/millwheel.json' with {type:'json'}
+import banks from '../../content/valley/two-banks.json' with {type:'json'}
+import contracts from '../../content/valley/contracts.json' with {type:'json'}
+export {contracts}
+export const grid=sprint.grid
+export function wrap(angle:number){return Math.atan2(Math.sin(angle),Math.cos(angle))}
+function bake(route:number){
+const layout=[sprint,mill,banks][route]
+const closed=route!==0,laps=contracts.laps[route],segments=layout.anchors.length-1
 const anchors=layout.anchors.map(([name,x,z,y],i)=>({name:String(name),x:+x-621,z:+z-472,y:+y,w:layout.widths[i],s:0}))
-export {anchors}
-export const grid=layout.grid
-export const hazards=layout.efforts.map(([s,type,label])=>({s:+s,duck:type==='duck',label:String(label)}))
+
+const hazards=layout.efforts.map(([s,type,label])=>({s:+s,duck:type==='duck',label:String(label)}))
 const raw:typeof anchors=[]
 function curve(a:number,b:number,c:number,d:number,t:number){
  return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))
 }
 let length=0
-for(let i=0;i<6;i++){
+for(let i=0;i<segments;i++){
  const b=anchors[i],c=anchors[i+1]
  const extend=(u:typeof b,v:typeof b)=>({...u,x:2*u.x-v.x,z:2*u.z-v.z,y:u.y})
- const a=anchors[i-1]??extend(b,c),d=anchors[i+2]??extend(c,b)
+ const a=anchors[i-1]??(closed?anchors[segments-1]:extend(b,c)),d=anchors[i+2]??(closed?anchors[1]:extend(c,b))
  for(let j=0;j<=400;j++){
   if(i&&j===0)continue
   const t=j/400
@@ -23,7 +31,10 @@ for(let i=0;i<6;i++){
   if(j===400)c.s=length
  }
 }
-export const finish=length
+const lap=length,finish=length*laps
+if(laps===2)hazards.push(...hazards.map(o=>({...o,s:o.s+lap})))
+const local=(s:number)=>closed?(s%lap+lap)%lap:s
+const unwrap=(s:number,near:number)=>closed?s+Math.round((near-s)/lap)*lap:s
 let cursor=1
 const samples=Array.from({length:Math.ceil(length)+1},(_,i)=>{
  const s=Math.min(length,i)
@@ -31,22 +42,22 @@ const samples=Array.from({length:Math.ceil(length)+1},(_,i)=>{
  const p=raw[cursor-1],q=raw[cursor],t=(s-p.s)/(q.s-p.s)
  return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,y:p.y+(q.y-p.y)*t,w:p.w+(q.w-p.w)*t,s}
 })
-function at(i:number){return samples[clamp(i,0,samples.length-1)]}
+function at(i:number){return samples[clamp(closed?Math.round(local(i)):i,0,samples.length-1)]}
 function direction(i:number){
- i=clamp(i,0,samples.length-1)
+ if(!closed)i=clamp(i,0,samples.length-1)
  const a=at(i-2),b=at(i+2)
  return Math.atan2(b.x-a.x,a.z-b.z)
 }
-export function wrap(angle:number){return Math.atan2(Math.sin(angle),Math.cos(angle))}
+
 const path=samples.map((p,i)=>{
  const yaw=direction(i),dx=Math.sin(yaw),dz=-Math.cos(yaw)
  const bend=wrap(direction(i+5)-direction(i-5))/10
  const slope=(at(i+1).y-at(i-1).y)*.5
  return {...p,yaw,dx,dz,bend,slope,limit:Math.min(18.06,Math.sqrt(6.2/Math.max(.0001,Math.abs(bend))))}
 })
-export function station(s:number){return path[clamp(Math.round(s),0,path.length-1)]}
-export function point(s:number,d=0){
- const a=station(s),k=s-a.s
+function station(s:number){return path[clamp(Math.round(local(s)),0,path.length-1)]}
+function point(s:number,d=0){
+ const a=station(s),k=unwrap(s,a.s)-a.s
  const yaw=a.yaw+wrap(station(a.s+Math.sign(k)).yaw-a.yaw)*Math.min(1,Math.abs(k))
  return {x:a.x+k*a.dx+d*Math.cos(yaw),z:a.z+k*a.dz+d*Math.sin(yaw),y:a.y+k*a.slope,yaw}
 }
@@ -62,7 +73,7 @@ for(let i=0;i<path.length;i+=6){
  }
 }
 const all=path.map((_,i)=>i).filter(i=>!(i%6))
-export function locate(x:number,z:number){
+function locate(x:number,z:number){
  const run=bins.get(key(x,z))??all
  let best=Infinity,id=0
  for(let j=0;j<run.length;j++){
@@ -77,23 +88,44 @@ export function locate(x:number,z:number){
  const k=(x-a.x)*a.dx+(z-a.z)*a.dz
  return {s:a.s+k,d:(z-a.z)*a.dx-(x-a.x)*a.dz,a,k}
 }
-export const circuit={
+const circuit={
  race:true,
  sampleSupport(x:number,z:number){
   const {s,d,a,k}=locate(x,z)
   const wide=Math.abs(d)>a.w-1.15&&hazards.some(o=>Math.abs(o.s-s)<12)
-  const material:Surface=wide||Math.abs(d)>a.w?'grass':'dirt'
+  const wet=route===2&&s>=contracts.cut[0]&&s<=contracts.cut[1]&&d< -3.4
+  const material:Surface=wet?'water':wide||Math.abs(d)>a.w?'grass':'dirt'
   return {height:a.y+k*a.slope,material,normal:{x:-a.dx*a.slope,y:1,z:-a.dz*a.slope},valid:s>=-24&&s<=finish+48&&Math.abs(d)<=a.w+2,layer:'land'}
  },
  sweep(){return null}
 }
-export const gates=[{...station(0),name:anchors[0].name,major:true}]
+const gates=[{...station(0),name:anchors[0].name,major:true}]
 for(let i=1;i<anchors.length;i++){
  const a=anchors[i-1],b=anchors[i],n=Math.ceil((b.s-a.s)/83)
  for(let j=1;j<=n;j++){
-  const end=j===n&&i===6
+  const end=j===n&&i===segments
   gates.push({...end?path.at(-1)!:station(a.s+(b.s-a.s)*j/n),name:b.name,major:j===n})
  }
+}
+if(laps===2){
+ gates.push(...gates.slice(1).map(g=>({...g,s:g.s+lap})))
+ anchors.push(...anchors.slice(1).map(g=>({...g,s:g.s+lap})))
+}
+const obstacles=hazards.map(o=>({...o,gate:{...station(o.s),name:o.label,major:false}}))
+return {anchors,hazards,finish,lap,laps,station,point,locate,circuit,gates,obstacles,local,unwrap}
+}
+// A single field is live. Publish a complete table together between rides.
+const tables=new Map<number,ReturnType<typeof bake>>()
+export let route=0
+export let {anchors,hazards,finish,lap,laps,station,point,locate,circuit,gates,obstacles,local,unwrap}=bake(0)
+tables.set(0,{anchors,hazards,finish,lap,laps,station,point,locate,circuit,gates,obstacles,local,unwrap})
+export function selectCourse(id:number){
+ if(route===id)return
+ if(![0,1,2].includes(id))throw Error('Invalid course')
+ const table=tables.get(id)??bake(id)
+ tables.set(id,table)
+ route=id
+ ;({anchors,hazards,finish,lap,laps,station,point,locate,circuit,gates,obstacles,local,unwrap}=table)
 }
 export type Gate=typeof gates[number]
 export function crossing(g:Gate,a:Point,b:Point){
@@ -103,4 +135,3 @@ export function crossing(g:Gate,a:Point,b:Point){
  const side=(a.z+(b.z-a.z)*t-g.z)*g.dx-(a.x+(b.x-a.x)*t-g.x)*g.dz
  return Math.abs(side)<=g.w+1.65?t:-1
 }
-export const obstacles=hazards.map(o=>({...o,gate:{...station(o.s),name:o.label,major:false}}))

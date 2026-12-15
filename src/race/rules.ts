@@ -1,4 +1,4 @@
-import {gates,crossing,point,locate,grid,finish,station} from './course.ts'
+import {gates,crossing,point,locate,grid,finish,station,unwrap} from './course.ts'
 import {horse} from '../ride/horse.ts'
 export function entrant(id:number){
  const [s,d]=grid[id],p=point(s,d),h=horse(p.x,p.z,p.yaw)
@@ -16,7 +16,7 @@ export function resetAtGate(e:Entry){
 export function judge(e:Entry,tick:number){
  const {h,prev}=e
  const pos=locate(h.x,h.z)
- e.s=pos.s;e.d=pos.d
+ e.s=unwrap(pos.s,e.s);e.d=pos.d
  const g=gates[e.next]
  if(!g)return
  const t=crossing(g,prev,h)

@@ -1,0 +1,14 @@
+{
+ "events":["Red Sail Sprint","Millwheel","Two Banks"],
+ "laps":[1,2,1],
+ "posts":["Stable Rise","Red Sail Mill","Orchard"],
+ "finds":[
+  {"id":5,"route":0,"s":34,"name":"Flour chute","token":"Millwright’s cog"},
+  {"id":6,"route":0,"s":211,"name":"Linen field","token":"Indigo thread"},
+  {"id":7,"route":0,"s":602,"name":"Chalk echo","token":"Spiral fossil"},
+  {"id":8,"route":0,"s":821,"name":"Abbey yard","token":"Broken rose"},
+  {"id":9,"route":2,"s":694,"name":"Glazed kiln","token":"Blue tile"}
+ ],
+ "challenge":{"rival":5,"event":2,"name":"Beat Mara on Two Banks"},
+ "cut":[522,629]
+}

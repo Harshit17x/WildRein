@@ -75,7 +75,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  h.braking+=((drive<0&&h.speed>1?1:0)-h.braking)*.095
  const ground=course.sampleSupport(h.x,h.z)
  const grass=ground.material==='grass'
- const traction=grass?.81:1
+ const traction=grass?.81:h.racing&&ground.material==='water'?.69:1
  const forwardX=Math.sin(h.yaw),forwardZ=-Math.cos(h.yaw)
  const incline=-(forwardX*ground.normal.x+forwardZ*ground.normal.z)
  h.sprinting=!!cmd.sprint&&drive>=0&&h.speed>=5&&!h.exhausted

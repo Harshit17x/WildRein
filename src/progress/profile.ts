@@ -16,7 +16,7 @@ export function cleanName(text:string,id:number){
 export function fresh(){
  return {version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
   seals:[] as number[],bonds:horses.map(()=>[] as number[]),medals:[0,0,0],best:[0,0,0],sequence:0,recent:[] as number[],
-  ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0}}
+  posts:1,sketch:false,challenge:false,ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0}}
 }
 export type Profile=ReturnType<typeof fresh>
 export function valid(p:Profile){
@@ -26,9 +26,10 @@ export function valid(p:Profile){
  return !!p&&p.version===2&&n(p.revision)&&n(p.xp)&&n(p.gold)&&n(p.sequence)&&n(p.outfit,Math.min(2,Math.floor(p.xp/80)))&&
   list(p.owned,3)&&p.owned.includes(0)&&p.owned.includes(p.mount)&&list(p.dyes,3)&&p.dyes.includes(0)&&p.dyes.includes(p.dye)&&
   Array.isArray(p.names)&&p.names.length===4&&p.names.every((v,i)=>typeof v==='string'&&cleanName(v,i)===v)&&
-  list(p.seals,10)&&p.seals.every(i=>[1,2,3,4,10].includes(i))&&Array.isArray(p.bonds)&&p.bonds.length===4&&p.bonds.every(b=>list(b,31))&&
+  list(p.seals,10)&&p.seals.every(i=>i>0)&&Array.isArray(p.bonds)&&p.bonds.length===4&&p.bonds.every(b=>list(b,31))&&
   Array.isArray(p.recent)&&p.recent.length<=16&&p.recent.every(i=>n(i,p.sequence))&&
   Array.isArray(p.medals)&&p.medals.length===3&&p.medals.every(i=>n(i,6))&&Array.isArray(p.best)&&p.best.length===3&&p.best.every(i=>Number.isFinite(i)&&i>=0)&&
+  (p.posts===undefined||n(p.posts,7)&&!!(p.posts&1))&&[p.sketch,p.challenge].every(v=>v===undefined||typeof v==='boolean')&&
   ['rise','bridge','village','bank','island','mill'].includes(p.ground)&&!!s&&['auto','safe','balanced','high'].includes(s.quality)&&
   n(s.camera,1)&&n(s.fov,80)&&s.fov>=50&&[s.mute,s.comfort,s.zoom,s.assist,s.dwell].every(v=>typeof v==='boolean')
 }

@@ -3,6 +3,7 @@ import {barn} from '../../view/barn.ts'
 import {horses,outfits,dyes,pigments,rank,ranks,levels,cleanName} from '../../progress/profile.ts'
 import {shop} from '../../progress/rewards.ts'
 import type {Save} from '../../progress/save.ts'
+import {contracts} from '../../race/course.ts'
 import {sites} from '../../discovery/sites.ts'
 import {stopwatch} from '../sprint.ts'
 import {$} from '../ride.ts'
@@ -91,7 +92,9 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
    body.innerHTML=`<svg viewBox="0 0 240 108" id="stitch" aria-label="Stitched route"><path d="M0 18Q50 52 100 34T240 22" stroke="#6ac7ba" stroke-width="10" opacity=".25" fill="none"/>`+
    sites.map(({id},i)=>'<path d="'+paths[i]+'" fill="none" stroke="'+(p.seals.includes(id)?'#ffc778':'#769084')+'" stroke-width="2" stroke-dasharray="4 3"/><circle cx="'+route[i][0]+'" cy="'+route[i][1]+'" r="5" fill="'+(p.seals.includes(id)?'#ffd38e':'#4e8277')+'"/>').join('')+'</svg>'+
    sites.map(s=>'<div class="split"><span>'+s.name+'</span><strong>'+(p.seals.includes(s.id)?s.token:'Undiscovered')+'</strong></div>').join('')+
-   '<h3>Red Sail Sprint</h3><p>'+(p.best[0]?stopwatch(p.best[0])+' · Best place '+p.medals[0]:'Finish to earn 50 XP and 25–50 gold.')+'</p><p>Visit new places and clear obstacles both ways to earn bond marks with each horse. Each new seal pays 40 XP and 20 gold.</p>'
+   contracts.finds.map(s=>'<div class="split"><span>'+s.name+'</span><strong>'+(p.seals.includes(s.id)?s.token:'Undiscovered')+'</strong></div>').join('')+
+   '<h3>Valley records</h3>'+contracts.events.map((n,i)=>'<div class="split"><span>'+n+'</span><strong>'+(p.best[i]?stopwatch(p.best[i])+' · #'+p.medals[i]:'Open')+'</strong></div>').join('')+
+   '<p>'+(p.challenge?'Mara defeated · Violet pennant':'Beat Mara on Two Banks for a pennant')+'</p><p>Visit new places and clear obstacles both ways to earn bond marks with each horse. Each new seal pays 40 XP and 20 gold.</p>'
   }
   update()
  }

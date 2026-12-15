@@ -1,0 +1,5 @@
+{
+ "anchors":[["Red Sail Mill",621,472,6],["Linen Field",815,499,3],["High Bend",911,309,16],["Chalk Cut",757,147,11],["Orchard",516,348,4],["Red Sail Mill",621,472,6]],
+ "widths":[7.4,6.4,6,6.1,6.5,7.4],
+ "efforts":[[120,"jump","Straw stack"],[308,"duck","Dyed linen"],[490,"jump","High rail"],[728,"duck","Chalk awning"],[855,"jump","Coppice"],[1010,"duck","Mill sash"]]
+}

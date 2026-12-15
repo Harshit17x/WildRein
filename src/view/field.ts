@@ -22,7 +22,7 @@ export async function fieldIndices(){
 type Asset=Awaited<ReturnType<typeof mareAsset>>
 const coats=[0,0xb4441e,0x282127,0xe2d5bf,0x743616,0x656b77]
 const manes=[0,0x732e15,0x170f12,0xb99977,0x160e0b,0x25242b]
-export function field(scene:T.Scene,asset:Asset,indices:Awaited<ReturnType<typeof fieldIndices>>){
+export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeof fieldIndices>>){
  const sources:T.SkinnedMesh[]=[]
  asset.scene.traverse(o=>{if(o instanceof T.SkinnedMesh)sources.push(o)})
  const all=mergeGeometries(sources.map(o=>o.geometry)),p=all.attributes.position

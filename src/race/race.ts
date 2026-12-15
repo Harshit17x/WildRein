@@ -1,12 +1,13 @@
 import {stepHorse,type RideEvent} from '../ride/horse.ts'
 import type {RideCommand} from '../input/actions.ts'
 import {clamp} from '../world/surface.ts'
-import {circuit,crossing,finish,gates,obstacles,point,station} from './course.ts'
+import {route,circuit,crossing,finish,gates,obstacles,point,station} from './course.ts'
 import {entrant,judge,compare,resetAtGate,recoveryNeeded,type Entry} from './rules.ts'
 import {Brain,guide,nextEffort} from './opponent.ts'
 
 export type Result={place:number,order:number[],times:number[],distances:number[],ticks:number,clean:number,xp:number,passes:number}
 export class Sprint {
+ tour=false
  seed:number
  pack=Array.from({length:6},(_,id)=>entrant(id))
  order=[...this.pack]
@@ -18,7 +19,8 @@ export class Sprint {
  events:RideEvent[][]=this.pack.map(()=>[])
  passes=[0,0]
  private positions=new Set<number>()
- constructor(seed:number){
+ constructor(seed:number,tour=false){
+  this.tour=tour;if(tour)this.tick=0
   this.seed=seed
   this.brains=this.pack.map(e=>new Brain(e,seed))
   this.order.sort(compare)
@@ -46,7 +48,7 @@ export class Sprint {
   judge(e,this.tick)
   if(o&&crossing(o.gate,e.prev,h)>=0){
    e.lastEffort=obstacles.indexOf(o)
-   if(Math.abs(e.d)>station(o.s).w-1.15)return
+   if(Math.abs(e.d)>station(o.s).w-1.15||route===2&&o.s===577&&e.d< -3.4)return
    const clear=o.duck?h.grounded&&h.duck>.72:!h.grounded&&h.y-o.gate.y>.48
    if(clear)e.clears++
    else {h.speed*=.56;h.brushed=.48;e.misses++;e.penalty=56}
@@ -65,6 +67,11 @@ export class Sprint {
    e.lane=clamp(e.lane+(command.steer??0)*.086,-w+.15,w-.15)
    command={...command,steer:guide(e,e.lane)}
   }else e.lane=e.d
+  if(this.tour){
+   this.move(e,command)
+   if(isFinite(e.time)){e.h.speed=0;e.h.turn=0}
+   return
+  }
   if(this.tick%6===1)for(const other of this.order){
    if(other.id)this.brains[other.id].plan(other,this.pack,this.tick,this.seed)
   }

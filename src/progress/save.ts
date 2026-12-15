@@ -35,6 +35,7 @@ export class Save{
     else if(valid(data.backup)&&!(data.primary?.version>2))this.p=data.backup
     throw Error()
    }
+   this.p={...fresh(),...this.p}
    this.good=structuredClone(this.p)
   }catch{
    this.blocked=true;this.warning='Unrecognized save protected. Temporary ride.'

@@ -1,0 +1,22 @@
+#valleyMap{position:absolute;right:var(--edge);top:calc(var(--edge) + 118px);background:#142d29ea;border:1px solid #ffe3a569;border-radius:6px;display:flex;align-items:center;gap:8px;font:18px Georgia;padding:10px 13px}
+.racing:not(.touring) #valleyMap,.seeking #valleyMap,#trailNote[hidden],#takeSeal[hidden]{display:none}
+#atlas{width:min(810px,95vw);border-top:3px solid #f1bd76;background:linear-gradient(148deg,#26483e,#102724 77%);padding:clamp(16px,3vw,32px)}
+#atlas h1{font:normal clamp(28px,3.5vw,43px) Georgia;margin:5px 0 15px}
+#atlas .caps{color:var(--gold)}
+#races,#posts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#races article{display:flex;flex-direction:column;border-top:2px solid var(--accent);background:#091f1f7d;padding:13px;gap:7px}
+#races svg{height:80px;background:repeating-linear-gradient(0deg,transparent,transparent 14px,#ffc47214 15px),repeating-linear-gradient(90deg,transparent,transparent 14px,#ffc47214 15px)}
+#races strong{font:22px Georgia;color:var(--accent)}
+#races small,#card{font-size:13px;color:#e6e6d4}
+#atlas button,#trailNote button{padding:9px;background:#1c3934;border:1px solid #f9d79969;border-radius:5px;font-weight:600}
+#atlas button:enabled:hover{outline:1px solid var(--gold)}
+#atlas #fold{position:absolute;top:12px;right:14px;font:22px/1 Georgia;width:42px}
+#atlas [data-race],#takeSeal:enabled{background:var(--accent,#ffd58d);color:#172921}
+#atlas button:disabled,#trailNote button:disabled{opacity:.65}
+#contract{color:#ffdb99;padding:15px 0}
+#posts,#card{margin-top:10px}
+#card{display:flex;gap:14px;align-items:center}
+#trailNote{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0a221fe8;border-radius:6px;color:#ffe7b5;font-size:14px}
+@media(max-width:950px),(pointer:coarse){#valleyMap{top:130px;font-size:15px}#valleyMap kbd{display:none}#trailNote{font-size:12px;bottom:3%;max-width:48%;padding:5px}#trailNote button{padding:7px}#races strong{font-size:18px}#races article{padding:9px}#races svg{height:50px}}
+@media(pointer:coarse),(max-width:700px){#valleyMap{top:184px;right:var(--edge);min-height:42px}.touring #valleyMap{top:74px}}
+@media(max-width:610px){#races,#posts{grid-template-columns:1fr}#races article{display:grid;grid-template-columns:1fr 1fr}#races svg{display:none}#valleyMap{top:190px}#trailNote{bottom:30%;max-width:94%;width:max-content}}

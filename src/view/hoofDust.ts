@@ -3,7 +3,7 @@ import {randomSource} from './geometry.ts'
 import type {Sprint} from '../race/race.ts'
 
 // One bounded pool of soft billboards for all hoof strikes and take-offs.
-export function hoofDust(scene:T.Scene){
+export function hoofDust(scene:T.Group){
  const n=176,positions=new T.Float32BufferAttribute(new Float32Array(n*3),3)
  const birth=new T.Float32BufferAttribute(new Float32Array(n*4).fill(-100),4)
  const g=new T.BufferGeometry()

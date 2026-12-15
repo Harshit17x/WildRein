@@ -132,9 +132,12 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   vertexShader:'uniform float size;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=size;}',
   fragmentShader:'void main(){float l=max(0.,1.-2.*length(gl_PointCoord-.5));gl_FragColor=vec4(1.,.58,.17,.55*l*l*l);}'
  })))
+ const trophy=new Batch()
+ for(let k=0;k<8;k++)trophy.box(-2.41,1.79-.109*k,-3.46,.71-k*.064,.113,.048,k===1||k===6?0xffbf42:0x693799)
+ const banner=trophy.finish(scene,false)
  const bells:T.Mesh[]=[]
- for(let i=0;i<5;i++){
-  const x=-1.05+i*.525
+ for(let i=0;i<10;i++){
+  const x=-1.35+i*.30
   const metal=new Batch()
   metal.beam([x,3.21,-3.55],[x,2.94,-3.55],.016,bronze)
   metal.add(new T.CylinderGeometry(.048,.117,.158,12),0xffc35b,x,2.91,-3.55)
@@ -181,6 +184,7 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
  }
  return {frame,rotate:(dx:number)=>angle+=dx,pet:()=>{pet=clock.value},show,
   apply:(p:Profile,id:number,dye:number,outfit:number)=>{marks=p.bonds[id].length
-   bells.forEach((bell,i)=>bell.visible=p.seals.includes([1,2,3,4,10][i]))
+   banner.visible=!!p.challenge
+   bells.forEach((bell,i)=>bell.visible=p.seals.includes(i+1))
    dress(p,id,dye,outfit)}}
 }

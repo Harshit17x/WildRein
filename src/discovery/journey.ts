@@ -80,6 +80,8 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
  }
  function begin(){
   if(mode!=='off'||!mare)return
+  for(const id of store.p.seals)journal.seals.add(id)
+  store.p.medals.forEach((place,i)=>{if(place)journal.events.add(String(i))})
   audio.unlock();setMode('bridge')
   if(range(h,sites[0])<18)place(h.x,h.z,h.yaw)
   else place(0,0)
@@ -175,7 +177,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
    const s=sites.filter(s=>s.id!==10&&!journal.seals.has(s.id)&&(mode==='bridge'?s.id===1:true)).sort((a,b)=>range(h,a)-range(h,b))[0]
    if(s)goal(s,s.name,'Follow the three gold cuts. Slow within 12 m.')
   }else if(!journal.tide){
-   goal(stable,'River stable','Four seals. Meet the horse with the shell braid.')
+   goal(stable,'River stable','Reed carving found. Meet the horse with the shell braid.')
    if(range(h,stable)<10)offer('mount','Mount Tidewalker')
   }else if(ford.active){
    const out=h.z>=-99&&h.z<=0?Math.cos(h.yaw)>=0:h.z>=0

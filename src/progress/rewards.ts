@@ -11,7 +11,7 @@ export function bond(p:Profile,id:number){
  marks.push(id);return true
 }
 export function claim(p:Profile,id:number){
- if(![1,2,3,4,10].includes(id)||p.seals.includes(id)||id===10&&!p.owned.includes(3))return false
+ if(!Number.isInteger(id)||id<1||id>10||p.seals.includes(id)||id===10&&!p.owned.includes(3))return false
  p.seals.push(id);p.gold+=20;p.xp+=id===10?100:40;bond(p,16+id)
  unlock(p);return true
 }

@@ -1,0 +1,5 @@
+{
+ "anchors":[["Orchard",516,348,4],["Downs",388,249,6],["Gorse",184,216,10],["Willow",82,324,3],["Kiln",125,523,5],["Village",292,582,3],["Split rail",523,558,5],["Red Sail Mill",621,472,6],["Orchard",516,348,4]],
+ "widths":[7.4,6.1,6.6,6.2,6.1,7,6.2,6,7.4],
+ "efforts":[[106,"duck","Apple bough"],[241,"jump","Gorse bank"],[405,"duck","Willow line"],[577,"jump","Flood rail"],[761,"duck","Kiln canopy"],[911,"jump","Village fence"],[1050,"duck","Wash line"],[1194,"jump","Split rail"],[1350,"duck","Mill colours"]]
+}
