@@ -32,12 +32,12 @@ export function hoofDust(scene:T.Group){
  let index=0,previous:Sprint|undefined
  function burst(r:Sprint){
   if(r!==previous){birth.array.fill(-100);birth.needsUpdate=true;previous=r}
-  for(let id=1;id<6;id++){
+  for(let id=r.tick<0?0:1;id<6;id++){
    const e=r.pack[id],h=e.h
-   if(Math.abs(e.s-r.player.s)>38||h.speed<6)continue
+   if(Math.abs(e.s-r.player.s)>38||id!==0&&h.speed<6)continue
    for(const hit of r.events[id]){
     if(hit.type!=='hoof'&&hit.type!=='land'&&hit.type!=='brush')continue
-    const count=hit.type==='hoof'?3:10
+    const count=!id?6:hit.type==='hoof'?3:10
     for(let i=0;i<count;i++){
      const side=(hit.foot.startsWith('L')?-.22:.22)+.12*(rand()-.5)
      const aft=hit.foot.endsWith('F')?-.56:.78

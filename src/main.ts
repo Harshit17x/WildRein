@@ -96,6 +96,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const ui=hud(game,trail,duck=>audio.signal(duck))
  const panel=sprintHud(game),entry=$<HTMLButtonElement>('raceEntry')
  let race:Sprint|undefined,stage:ReturnType<typeof track>|undefined,group:ReturnType<typeof field>|undefined
+ let playerSilks:ReturnType<typeof silks>|undefined
+ function trackside(visible:boolean){
+  if(!mare||!playerSilks||playerSilks.mesh.visible===visible)return
+  playerSilks.mesh.visible=visible
+  for(const {grip,ribbon} of mare.tack!.links)grip.visible=ribbon.visible=!visible
+ }
  let loading=false,startSeed=1,returnPoint=horse()
  const menu=$<HTMLDialogElement>('pauseTitle').closest('dialog')!
  const quality=$<HTMLSelectElement>('quality')
@@ -114,9 +120,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  quality.onchange=()=>{scale=1;slow=fast=n=seconds=0;resize()}
  resize()
  let drag=-1,px=0,py=0,sticking=-1,moved=false
- function clear(){
+ function clear(startingRace=false){
   h.reinTicks=0
-  a.clear();clock.reset();last=0;drag=sticking=-1
+  a.clear(startingRace);clock.reset();last=0;drag=sticking=-1
   $('stick').firstElementChild!.removeAttribute('style')
  }
  function pause(reason:'blur'|'hidden'|'menu'|'context'='menu'){
@@ -183,6 +189,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   changed()
   if(!stage||(!group&&!tour))return
   if(!race)Object.assign(returnPoint,h)
+  audio.stopCall()
+  trackside(false)
+  if(!tour){
+   playerSilks??=silks(mare!.root,mare!.motion.b,0)
+   audio.prepareCall()
+  }
   race=new Sprint(startSeed++,tour)
   crew.visible=!tour;stage.scene.add(crew)
   map.mode(tour)
@@ -190,7 +202,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   race.assisted=$<HTMLInputElement>('assist').checked
   Object.assign(h,race.player.h);race.player.h=h
   Object.assign(prev,h);stage.scene.add(mare!.root)
-  panel.mode(true);ui.reset();view.reset();clear();effects.reset()
+  panel.mode(true);ui.reset();view.reset();clear(!tour);effects.reset()
   environment.plants.budget.seek(0,0)
   audio.setMute(audio.muted,false);audio.unlock();if(!tour)audio.startTone(false)
   entry.blur()
@@ -215,6 +227,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  function leave(){
   if(!race)return
   changed()
+  audio.stopCall();trackside(false)
   map.mode(false);race=undefined;scene.add(mare!.root)
   Object.assign(h,returnPoint);Object.assign(prev,h)
   panel.mode(false);clear();ui.reset();view.reset()
@@ -395,6 +408,11 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   button.onblur=()=>{pointers.clear();a.release(code,'touch')}
  }
+ $('neigh').onclick=()=>{
+  if(!race||race.tour||session.paused||!race.call.available(race.tick))return
+  audio.unlock()
+  a.press('KeyH','touch');a.release('KeyH','touch')
+ }
  const stick=$('stick')
  function moveStick(e:PointerEvent){
   if(sticking!==e.pointerId)return
@@ -429,6 +447,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     for(const hit of race.events[i])if(hit.type==='hoof'||hit.type==='land')audio.rival(h,other.h,hit)
    }
    for(const hit of race.events[0]){
+    if(hit.type==='neigh'){
+     void audio.neigh(h.breed)
+     ui.sound(store.p.names[h.breed]+' neighs')
+    }
     audio.event(hit)
     if(hit.type==='splash'||hit.type==='brush')ui.sound(hit.type==='splash'?'Water splashes':'Branches rustle')
     if(hit.type==='clear')panel.message('Clean  ·  '+hit.foot,t)
@@ -492,6 +514,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   const alpha=clock.advance(elapsed,simulate)
   Object.assign(frame,h)
   for(const k of keys)frame[k]=prev[k]+(h[k]-prev[k])*alpha
+  if(h.rear)frame.rear=prev.rear+(h.rear-prev.rear)*alpha
   const time=((race?race.tick+181:h.tick)+alpha)/60
   ui.instruments(h)
   view.update(frame,elapsed)
@@ -516,6 +539,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   $('visit').hidden=mystery.on||!!race
   drawHorse(frame,time,view.comfort?.26:1,view.low)
+  if(race&&playerSilks){
+   trackside(!!frame.rear)
+   if(playerSilks.mesh.visible)playerSilks(frame,time,race.pack,race.player,false)
+  }
   audio.update(h)
   renderer.render(race&&stage?stage.scene:mystery.river?mystery.scene!:scene,view.camera)
   if(race?.result){

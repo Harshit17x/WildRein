@@ -1,7 +1,7 @@
 export interface RideCommand {
- drive?:number; steer?:number; sprint?:boolean; sprintTap?:boolean; backTap?:boolean; jump?:boolean; duck?:boolean
+ neigh?:boolean; drive?:number; steer?:number; sprint?:boolean; sprintTap?:boolean; backTap?:boolean; jump?:boolean; duck?:boolean
 }
-export const rideKeys=['Space','KeyE','KeyQ','ShiftRight','ShiftLeft','KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyF']
+export const rideKeys=['KeyH','Space','KeyE','KeyQ','ShiftRight','ShiftLeft','KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyF']
 export class Actions {
  private keys=new Set<string>()
  private taps=new Set<string>()
@@ -16,7 +16,14 @@ export class Actions {
   if(!set.has(key)){this.taps.add(key);set.add(key)}
  }
  release(key:string,source='keyboard'){(source==='touch'?this.touch:this.keys).delete(key)}
- clear(){this.touch.clear();this.taps.clear();this.keys.clear();this.stickX=this.stickY=0;this.pulling=false;this.lastTick=-1}
+ clear(startingRace=false){
+  const w=startingRace&&this.keys.has('KeyW'),up=startingRace&&this.keys.has('ArrowUp')
+  this.touch.clear();this.taps.clear();this.keys.clear()
+  this.stickX=this.stickY=0;this.pulling=false;this.lastTick=-1
+  // The field may finish loading while the rider is already asking to go.
+  if(w)this.keys.add('KeyW')
+  if(up)this.keys.add('ArrowUp')
+ }
  readCommand(tick:number){
   if(this.lastTick===tick)return this.command
   this.lastTick=tick
@@ -25,6 +32,7 @@ export class Actions {
   c.steer=Number(k.has('KeyD')||k.has('ArrowRight'))-Number(k.has('KeyA')||k.has('ArrowLeft'))||this.stickX
   c.backTap=e.has('KeyS')||e.has('ArrowDown')||(this.stickY<0&&!this.pulling)
   this.pulling=this.stickY<0
+  c.neigh=e.has('KeyH')
   c.jump=e.has('Space')
   c.duck=this.touch.has('KeyE')||k.has('KeyE')||k.has('KeyQ')||e.has('KeyE')||e.has('KeyQ')
   c.sprint=this.touch.has('KeyF')||k.has('ShiftLeft')||k.has('ShiftRight')||k.has('KeyF')

@@ -33,6 +33,8 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
   fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.115,.053,.014,.59*(1.-smoothstep(.03,1.,dot(v,v))));}'})
  const trail=hoofDust(scene)
  const plane=new T.CircleGeometry(1,18).rotateX(-Math.PI*.5)
+ const support=new T.Mesh(plane,dust)
+ support.visible=false;scene.add(support)
  const crew=riders.slice(1).map(({silk,name},i)=>{
   const id=i+1,m=mount(scene,asset,false)
   m.root.name=name
@@ -75,6 +77,13 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
  let count=0
  const draw=(race:Sprint,alpha:number,safe:boolean)=>{
   const player=race.player.h,time=(race.tick+181+alpha)/60
+  support.visible=!!player.rear
+  if(support.visible){
+   const s=Math.sin(player.yaw),c=Math.cos(player.yaw)
+   support.scale.set(.60,1,1.06)
+   support.rotation.set(Math.atan(station(race.player.s).slope),-player.yaw,0,'YXZ')
+   support.position.set(player.x-s*.44,player.y+.029,player.z+c*.44)
+  }
   count++;trail.draw((race.tick+alpha)/60)
   for(const [i,row] of crew.entries()){
    const e=race.pack[i+1],a=e.prev,b=e.h

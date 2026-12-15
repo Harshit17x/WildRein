@@ -23,6 +23,7 @@ export function animator(model:T.Object3D){
  const prev=feet.map(trajectory),start=feet.map(trajectory)
  const inv=new T.Quaternion()
  const spine=b.Spine,base=spine.position.clone()
+ let lift=0,brace=0
  let previous='',blend=1
  const anchor=new T.Vector3(),ang=new T.Quaternion()
  const legs=feet.map((id:Foot)=>{
@@ -99,6 +100,27 @@ export function animator(model:T.Object3D){
    // Femur reaches forward at the stifle, hock points backwards.
    a[1].set(x,.859+bob+.049*fold-.103*delta,.413-.49*f-.108*fold)
   }
+  if(h.rear){
+   // Rotate the roots with the trunk, but leave the hind soles in track space.
+   a[0].copy(rest[0]).sub(base).applyQuaternion(spine.quaternion).add(spine.position)
+   if(fore){
+    const t=h.rear
+    const curl=smooth((t-.13-s*.016)/.23)*(1-smooth((t-.56-s*.014)/.22))
+    const raised=smooth((t-.135-s*.013)/.30)*(1-smooth((t-.57-s*.02)/.27))
+    const paw=Math.sin(t*13+s*.96)*curl
+    a[1].set(x,-.25+.065*curl,.20-.26*curl-.045*paw)
+     .applyQuaternion(spine.quaternion).add(a[0])
+    // Fold the cannon back beneath the knee. Stagger unfolding and contact.
+    const reach=.18*lift-.049*curl+.092*paw
+    const up=raised*.875+.093*paw
+    a[4].y+=up;a[4].z+=reach
+    a[3].y+=up-.04*curl;a[3].z+=reach-.21*curl
+    fold=1.37*curl+.3*lift
+   }else{
+    a[1].set(x,.859-.14*lift-.055*brace,.413+.034*lift-.042*brace)
+    a[3].y-=.022*brace
+   }
+  }
   // Solve radius/tibia and cannon as a two-link chain in the sagittal plane.
   // Opposite poles for carpus and hock. Permit extension on the outermost steps.
   const dy=a[3].y-a[1].y,dz=a[3].z-a[1].z
@@ -144,7 +166,15 @@ export function animator(model:T.Object3D){
   spine.position.y+=.005*breath+stride*wave*(walk?.014:trot?.038:.041)-.10*land-.046*gather-.028*brake
   spine.position.x=stride*.012*Math.sin(phase)
   spine.rotation.set(stride*(run?.035:.011)*Math.sin(phase-.4)+arc*(.16-.32*air)-.031*brake,0,-h.turn*.035)
-  b.Pelvis.rotation.set(-nod*.42,.023*stride*Math.sin(phase+.35),stride*.035*Math.cos(phase))
+  const t=h.rear
+  lift=t?smooth((t-.118)/.326)*(1-smooth((t-.525)/.312)):0
+  brace=t?Math.sin(Math.PI*smooth(t/.28))+.8*Math.sin(Math.PI*smooth((t-.78)/.22)):0
+  if(t){
+   spine.rotation.x=.73*lift-.029*brace
+   spine.position.y+=.142*lift-.066*brace
+   spine.position.z+=.34*lift+.05*brace
+  }
+  b.Pelvis.rotation.set(-nod*.42-.24*lift,.023*stride*Math.sin(phase+.35),stride*.035*Math.cos(phase))
   b.Withers.rotation.x=.012*stride*Math.cos(phase*2)
   b.Ribs.scale.set(1+.018*breath,1+.008*breath,1)
   b.Neck.rotation.set(nod-.088*effort-.177*tuck-.123*low+.013*breath+.077*gather-.042*arc+.052*brake,
@@ -153,6 +183,15 @@ export function animator(model:T.Object3D){
   b.Skull.rotation.set(.019*Math.sin(time*1.67)-nod*.42+.034*effort+.096*arc-.087*brake,
    -.032*h.turn+.032*Math.sin(.73*time)*(1-effort),.008*Math.sin(time*1.3))
   b.Jaw.rotation.x=-.017*(1+breath)*(.21+effort)
+  if(t){
+   const voice=smooth(t/.24)*(1-smooth((t-.67)/.32))
+   const pulse=Math.sin(time*38)*.018
+   b.Neck.rotation.x+=.12*voice-.34*lift
+   b.Crest.rotation.x-=.14*lift
+   b.Skull.rotation.x+=.18*voice-.24*lift
+   b.Skull.rotation.y+=.085*Math.sin(t*7)*voice
+   b.Jaw.rotation.x-=voice*(.26+pulse)
+  }
   const blink=Math.max(0,Math.cos(1.28+time*1.498+Math.sin(.832*time)*.53))**204
   for(const k of ['L','R']){
    const s=k==='R'?1:-1
@@ -162,6 +201,10 @@ export function animator(model:T.Object3D){
    b['Eye'+k].scale.y=1-.966*blink
    b['Nostril'+k].scale.y=1+.14*breath+.24*effort
   }
+  if(t)for(const k of ['L','R']){
+   b['Nostril'+k].scale.y+=.36*lift
+   b['Ear'+k].rotation.x+=.44*lift+.12*brace
+  }
   for(const [i,name] of ['Forelock','ManeA','ManeB','ManeC'].entries()){
    const stream=phase-i*.49+time*.92
    b[name].rotation.set(-.046*effort+.026*Math.cos(stream)*stride,.024*Math.sin(stream)*motion,.025*Math.sin(time*3-i)+.075*effort*Math.sin(stream))
@@ -169,6 +212,11 @@ export function animator(model:T.Object3D){
   const swish=Math.max(0,Math.sin(time*.925))**6
   b.Tail.rotation.set(-.06-.62*effort+.11*Math.sin(phase)*stride-.16*arc,0,.085*Math.sin(time*2.1)+.53*swish*Math.sin(time*5))
   b.Switch.rotation.set(.067+.22*effort+.14*stride*Math.cos(phase-.67),.14*Math.sin(time*2),.16*Math.cos(time*2.12)+.53*swish*Math.sin(time*5-.89))
+  if(t){
+   b.Tail.rotation.x-=.92*lift
+   b.Switch.rotation.x+=.31*lift
+   for(const name of ['Forelock','ManeA','ManeB','ManeC'])b[name].rotation.x-=.34*lift
+  }
   for(let i=0;i<4;i++)leg(i,h,dt,terrain,air,h.landing)
   return b
  }

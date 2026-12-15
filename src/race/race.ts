@@ -1,3 +1,4 @@
+import {StartingCall} from './call.ts'
 import {clearance} from '../ride/rhythm.ts'
 import {stepHorse,type RideEvent} from '../ride/horse.ts'
 import type {RideCommand} from '../input/actions.ts'
@@ -8,6 +9,7 @@ import {Brain,guide,nextEffort} from './opponent.ts'
 
 export type Result={place:number,order:number[],times:number[],distances:number[],ticks:number,clean:number,xp:number,passes:number}
 export class Sprint {
+ readonly call=new StartingCall()
  tour=false
  seed:number
  pack=Array.from({length:6},(_,id)=>entrant(id))
@@ -40,7 +42,7 @@ export class Sprint {
   if(isFinite(e.time)&&h.speed<.01)return
   if(isFinite(e.time))command={drive:e.s<finish+21?.54:-1,steer:guide(e,(e.id-3)*2.32)}
   if(e.penalty){command={...command,drive:Math.min(.6,command.drive??0),sprint:false};e.penalty--}
-  stepHorse(h,command,circuit,events)
+  stepHorse(h,command,circuit,events,id?1:this.call.drive(this.tick,h,command))
   if(isFinite(e.time)){
    e.s+=h.speed/60
    return
@@ -61,7 +63,10 @@ export class Sprint {
  step(command:RideCommand){
   for(const list of this.events)list.length=0
   if(this.result)return
-  if(++this.tick<=0)return
+  if(++this.tick<=0){
+   this.call.prepare(this.tick,this.player.h,command,this.events[0])
+   return
+  }
   const e=this.player
   if(this.assisted){
    const w=station(e.s).w

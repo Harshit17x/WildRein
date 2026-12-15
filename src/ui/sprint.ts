@@ -31,6 +31,7 @@ export function sprintHud(game:HTMLElement){
   <div id="pursuit"></div>
   <div id="raceCue" role="status"></div>
   <div id="release"></div>
+  <button id="neigh" hidden><svg width="23" height="23" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 24C3 15 7 9 14 7l2-5 2 6 5 7-3 3-6-3c-2 3-2 6-1 9M4 14l-2 1 4-6 6-3M16 11h1M23 10l3-1M22 6l2-3"/></svg>Neigh <kbd></kbd></button>
   <div id="coach"></div>
  </section>
  <dialog id="podium" aria-labelledby="resultTitle">
@@ -46,6 +47,8 @@ export function sprintHud(game:HTMLElement){
  let last=-500,alert='',until=-500,lastCue='',total=0,pb=Infinity,split=0
  const set=(id:string,value:string)=>{const element=$(id);if(element.textContent!==value)element.textContent=value}
  function mode(active:boolean){
+  $('neigh').hidden=true
+  game.classList.remove('rearing')
   game.classList.toggle('racing',active)
   if(active)$('ribbon').innerHTML='<i id="progress"></i>'+anchors.map(a=>'<em style="left:'+100*a.s/finish+'%"></em>').join('')
   help.textContent=active?'Pass between the flags. Steer to change lines, jump the rails and duck under the cloth. Go wide to bypass. Recovering costs time.':oldHelp
@@ -61,6 +64,17 @@ export function sprintHud(game:HTMLElement){
   const e=r.player,h=e.h,t=r.tick
   if(t-last<2&&!r.result)return
   last=t
+  if(t<=6){
+   const available=!r.tour&&r.call.available(t)
+   const button=$('neigh')
+   if(button.hidden!==!available)button.hidden=!available
+   if(available){
+    const hint=button.querySelector('kbd')!
+    if(hint.textContent!==keyName('KeyH'))hint.textContent=keyName('KeyH')
+   }
+   game.classList.toggle('rearing',!!h.rear)
+  }
+  if(t>0&&t<=12&&r.call.strong&&alert!=='Flying start')message('Flying start',t)
   const ahead=r.order[r.place-2],other=ahead??r.order[1]
   const inFront=!!ahead
   const next=anchors.slice(1).find(a=>a.s>e.s)??anchors.at(-1)!

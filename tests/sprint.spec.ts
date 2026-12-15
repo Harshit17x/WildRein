@@ -7,7 +7,7 @@ test('the sprint stays local, pauses, recovers, changes settings and returns to 
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await context.setOffline(true)
- await page.goto(pathToFileURL('output/Wildrein-Phase-9.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Neigh.html').href+'?review')
  await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.press('g')
  await expect(page.locator('#sprintHud')).toBeVisible()

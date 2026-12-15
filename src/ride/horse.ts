@@ -8,7 +8,7 @@ import {passEfforts} from './efforts.ts'
 import {beats,gaitFor,strideLength,type Gait} from './stride.ts'
 
 export interface RideEvent {
- type:'clear'|'brush'|'splash'|'hoof'|'takeoff'|'land'|'refuse'|'perfect'|'gather'
+ type:'neigh'|'clear'|'brush'|'splash'|'hoof'|'takeoff'|'land'|'refuse'|'perfect'|'gather'
  tick:number
  foot:string
  surface:Surface
@@ -16,7 +16,7 @@ export interface RideEvent {
 }
 export function horse(x=0,z=0,yaw=0){
  return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,braking:0,vy:0,grounded:true,
-  breed:0,tick:0,river:false,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
+  breed:0,rear:0,tick:0,river:false,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
   reinTicks:0,balance:0,balanceLock:0,launchTick:-100,foldTick:-100,exitUntil:0,exitLow:false,askTick:-100,pushTicks:0,
   backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
@@ -56,7 +56,7 @@ function contacts(h:RideState,meters:number,events:RideEvent[]){
   emit(h,events,'hoof',h.lead<0?foot.replace(/[LR]/g,s=>s==='R'?'L':'R'):foot)
  }
 }
-export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEvent[]){
+export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEvent[],startForce=1){
  h.racing='race' in course
  h.river='wake' in course
  h.tick++
@@ -105,7 +105,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
   const goal=drive<0?(h.backing?-spec.reverse:0):h.sprinting?top:drive*top
   const force=drive<0&&h.speed>0?spec.braking*traction:goal===0?spec.coast:
    h.speed>goal?(h.pushTicks&&drive>=.95&&!grass?spec.coast:spec.braking):
-   spec.acceleration*traction*(h.pushTicks&&h.sprinting?1.75:1)*(h.breed===2&&h.sprinting?1.15:1)-incline*3
+   spec.acceleration*traction*startForce*(h.pushTicks&&h.sprinting?1.75:1)*(h.breed===2&&h.sprinting?1.15:1)-incline*3
   h.speed=move(h.speed,goal,dt*Math.max(.8,force))
  }
  const speed=Math.abs(h.speed)

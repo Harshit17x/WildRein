@@ -1,7 +1,7 @@
 export const actions:Record<string,string>={
  KeyW:'Ride',KeyS:'Brake / back',KeyA:'Left',KeyD:'Right',ShiftLeft:'Sprint',Space:'Jump',
  KeyE:'Duck / sketch',KeyQ:'Duck / ford',KeyC:'View',KeyX:'Center',KeyM:'Mute',KeyT:'Recover',
- KeyR:'Restart',KeyG:'Sprint race',KeyN:'Third bell',KeyB:'Stable',KeyV:'Valley map',KeyP:'Pause'
+ KeyR:'Restart',KeyG:'Sprint race',KeyN:'Third bell',KeyB:'Stable',KeyV:'Valley map',KeyP:'Pause',KeyH:'Neigh'
 }
 export type Bindings=Record<string,string>
 export const defaults=():Bindings=>Object.fromEntries(Object.keys(actions).map(k=>[k,k]))
@@ -21,9 +21,16 @@ export function resolve(keys:Bindings,code:string){
 export const short=(code:string)=>code.replace(/^(Key|Digit)/,'').replace('ShiftLeft','Shift')
 export type Access={keys:Bindings,mirror:boolean,touch:string,captions:boolean,size:number,ambience:number,hooves:number,bells:number}
 export function preferences(raw?:Partial<Access>):Access{
- const keys=defaults(),values=Object.keys(keys).map(k=>raw?.keys?.[k])
+ const keys=defaults()
+ // Preserve old riders' remaps even if H was already in use.
+ const saved={...raw?.keys}
+ if(!saved.KeyH){
+  const assigned=Object.values(saved)
+  saved.KeyH=['KeyH','KeyY','KeyU','KeyI','KeyO',...Object.keys(keys)].find(k=>!assigned.includes(k))??'KeyH'
+ }
+ const values=Object.keys(keys).map(k=>saved[k])
  if(new Set(values).size===values.length&&values.every(v=>typeof v==='string'&&allowed(v))){
-  for(const k in keys)keys[k]=raw!.keys![k]
+  for(const k in keys)keys[k]=saved[k]
  }
  const volume=(v=100)=>[0,25,50,75,100].includes(v)?v:100
  return {keys,mirror:raw?.mirror===true,captions:raw?.captions!==false,

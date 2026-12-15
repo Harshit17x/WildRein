@@ -1,3 +1,4 @@
+import whinny from './Wiehern.ogg?inline'
 import type { RideEvent,RideState } from '../ride/horse.ts'
 import { B,clamp,type Surface } from '../world/surface.ts'
 import { randomSource } from '../view/geometry.ts'
@@ -5,6 +6,41 @@ import { randomSource } from '../view/geometry.ts'
 // Short procedurally synthesized impacts, prepared once at unlock.
 export class RideSound {
  private context?:AudioContext
+ private callBuffer?:Promise<AudioBuffer|undefined>
+ private voice?:AudioBufferSourceNode
+ private voiceId=0
+ prepareCall(){
+  const ac=this.context
+  if(!ac||this.callBuffer)return
+  const bytes=Uint8Array.from(atob(whinny.split(',')[1]),c=>c.charCodeAt(0))
+  this.callBuffer=ac.decodeAudioData(bytes.buffer).catch(()=>undefined)
+ }
+ stopCall(){
+  this.voiceId++
+  this.voice?.stop()
+  this.voice=undefined
+ }
+ async neigh(breed:number){
+  this.stopCall()
+  const ac=this.context,id=this.voiceId
+  if(!ac||this.paused||this.muted||this.portalMuted)return
+  this.play('creak',.25,0)
+  this.prepareCall()
+  const buffer=await this.callBuffer
+  if(!buffer||this.voiceId!==id)return
+  const source=ac.createBufferSource(),level=ac.createGain(),t=ac.currentTime
+  source.buffer=buffer
+  source.playbackRate.value=[1,1.04,.945,.975][breed]??1
+  level.gain.setValueAtTime(0,t)
+  level.gain.linearRampToValueAtTime(1.62,t+.055)
+  level.gain.setValueAtTime(1.62,t+1.48)
+  level.gain.linearRampToValueAtTime(0,t+1.79)
+  source.connect(level).connect(this.layers.hooves)
+  this.voice=source
+  source.onended=()=>{if(this.voice===source)this.voice=undefined}
+  source.start(t);source.stop(t+1.8)
+  this.played++
+ }
  private master!:GainNode
  private layers={} as Record<'ambience'|'hooves'|'bells',GainNode>
  private volumes={ambience:100,hooves:100,bells:100}
@@ -102,6 +138,7 @@ export class RideSound {
    }
  }
  setMute(mute:boolean,paused=this.paused){
+  if(paused||mute||this.portalMuted)this.stopCall()
   this.muted=mute;this.paused=paused
   if(this.context)this.master.gain.setTargetAtTime(paused||mute||this.portalMuted?0:.68,this.context.currentTime,.012)
  }

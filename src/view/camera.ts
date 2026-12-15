@@ -40,6 +40,15 @@ export class RiderCamera {
   cam.position.set(h.x+reach*Math.sin(h.yaw),this.height+2.35-this.low*.23+this.bob-landing-tuck*(.47-.16*this.low),h.z-reach*Math.cos(h.yaw))
   const arch=!this.comfort&&h.river?clamp((-h.z-81)/19,0,1)*Math.max(0,Math.cos(h.yaw+this.yaw))*.41:0
   cam.rotation.set(-.128+arch+this.pitch+motion*.0055*Math.sin(phase-.9),-h.yaw-this.yaw,0,'YXZ')
+  if(h.rear){
+   // One stationary trackside view keeps the entire silhouette and planted feet in frame.
+   const s=Math.sin(h.yaw),c=Math.cos(h.yaw)
+   cam.position.set(h.x+3.72*c+2.38*s,h.y+1.00,h.z+3.72*s-2.38*c)
+   cam.lookAt(h.x,h.y+1.30,h.z)
+   const fov=Math.min(84,48/Math.min(1,cam.aspect))
+   if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+   return
+  }
   const fov=this.fov+(this.zoom&&!this.comfort?3*Math.max(0,this.speed-8)/10:0)
   if(Math.abs(cam.fov-fov)>.01){cam.fov=fov;cam.updateProjectionMatrix()}
  }

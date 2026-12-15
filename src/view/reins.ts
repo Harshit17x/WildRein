@@ -32,7 +32,7 @@ export function reins(root:T.Group,b:Record<string,T.Bone>){
   const ribbon=new T.Mesh(g,leather)
   ribbon.castShadow=true;ribbon.frustumCulled=false
   root.add(grip,ribbon)
-  return {grip,g,side,bit:b['Bit'+name],socket:b['Hand'+name],attribute:g.getAttribute('position') as T.BufferAttribute}
+  return {grip,ribbon,g,side,bit:b['Bit'+name],socket:b['Hand'+name],attribute:g.getAttribute('position') as T.BufferAttribute}
  })
  function pose(h:RideState,time:number,motion:number,low:number){
   inv.copy(root.matrixWorld).invert()

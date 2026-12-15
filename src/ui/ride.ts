@@ -43,7 +43,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <button id="defaultKeys">Restore default keys</button></div>
  <div id="soundPage" hidden>
  <label>Mute all sound<input id="silent" type="checkbox"></label>
- <label>Hooves and tack<select id="hooves"></select></label>
+ <label>Horse and tack<select id="hooves"></select></label>
  <label>Wind, river and breath<select id="ambience"></select></label>
  <label>Bells and signals<select id="bells"></select></label>
  <label>Sound captions<input id="captions" type="checkbox"></label>

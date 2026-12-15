@@ -57,3 +57,12 @@
  .finishLine h1{font-size:28px}#score,#best{font-size:13px}
  #podium footer button{padding:7px 3px}
 }
+#neigh:not([hidden]){position:fixed;right:var(--edge);top:calc(var(--edge) + 58px);display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:24px;border:1px solid #ffe5afbd;background:linear-gradient(115deg,#214236f5,#0d261ff2);color:#ffe1a2;pointer-events:auto;box-shadow:0 4px 13px #27150244;min-height:46px}
+#neigh:hover,#neigh:active{background:#754522;color:#fff7cf}
+.touch #neigh kbd{display:none}
+.rearing #release{left:auto;right:var(--edge);top:calc(var(--edge) + 58px);transform:none;min-width:56px;text-align:center}
+.rearing #coach{display:none}
+.rearing #soundText{top:calc(var(--edge) + 132px);left:var(--edge);transform:none;bottom:auto}
+.rearing #gait{visibility:hidden}
+.touch .rearing #soundText{top:calc(var(--edge) + 119px);left:auto;right:var(--edge);max-width:23vw;text-align:center;overflow-wrap:anywhere}
+@media(max-height:530px){.rearing #soundText{font-size:12px}}
