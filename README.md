@@ -1,10 +1,16 @@
 # Wildrein  /  Beyond the Saddle
 
-**Phase 7.2 · Orchard Bend · 15 December 2026**
+**Phase 8 · Device and comfort review · 15 December 2026**
 
 First-person horseback racing and discovery for CrazyGames. *Your horse hears a trail you can’t see.*
 
-[Ride offline](output/Wildrein-Phase-7.2.html) · [See the opening route](review/P07.2/index.html) · [First ride report](docs/reports/P07.2.md)
+[Ride offline](output/Wildrein-Phase-8.html) · [Device review](review/P08/index.html) · [Performance report](docs/reports/P08.md)
+
+![Riding in Red Sail Sprint](review/P08/field.png)
+
+Open **Pause** to adjust the ride. **Controls** moves the stick to either hand and lets you change a key by selecting it and pressing another. Occupied keys swap. Escape always pauses the ride. Arrow keys and right Shift remain available. **Sound & HUD** adjusts hoofbeats, wind and water, bells, sound captions and instrument size. Turn off **Speed zoom** for a fixed field of view. **Comfort mode** also removes head bob and automatic tilt. Keep **Adaptive** for steady pacing or use **Safe** to lock the lower drawing resolution.
+
+[Phase 7.2 ride](output/Wildrein-Phase-7.2.html) · [See the opening route](review/P07.2/index.html) · [First ride report](docs/reports/P07.2.md)
 
 ![Red Sail Mill and the orchard approach](review/P07.2/mill.png)
 
@@ -54,7 +60,7 @@ Progress saves in this browser. For repeat visits use the same local server addr
 
 ## Follow the third bell
 
-Open `output/Wildrein-Phase-7.2.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
+Open `output/Wildrein-Phase-8.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
 
 Press **N** or select **The third bell**. Ride toward Oak Bridge with **W** and brake with **S**. Within 12 m, slow to a walk and use **E** to sketch the first mark. Use **E** again to ride to Bellwater. Take the other three signs in any order. Follow the brass markers, the direction beside the destination and the horse’s ears. In Bellwater you can use **A / D** to turn while standing still.
 
@@ -78,7 +84,7 @@ With **Follow trail and race bends** on, keep riding forward and release steerin
 
 Watch for the **gold prompt**. Jump the rain pool and the striped rail, duck beneath the oak and the hanging canvas. Each direction offers four clean passes. Going wide is allowed. Miss the rail and you can back up or press **T** to reset the approach.
 
-| Control | Action |
+| Default control | Action |
 |---|---|
 | W / ↑ and A D / ← → | Build speed and steer. Ease off to coast. Slow down for tighter turns. |
 | S / ↓ | Brake. Release and press again when stopped to reverse. |
@@ -105,9 +111,17 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 |---|---|
 | `npm run dev` | Serve sources locally. |
 | `npm run typecheck` and `npm test` | Check types and deterministic logic. |
-| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-7.2.html`. Earlier checkpoints stay intact. |
+| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-8.html`. Earlier checkpoints stay intact. |
 | `npm run bake:valley` | Regenerate landscape data and textures from the valley sources using local Chrome. Run before building if the sources change. |
 | `npm run budget` | Verify package contents and byte limits after the build. |
+| `node tools/perf/route.mjs chrome` | Measure four presets sequentially in a 20-minute session. Repeat with `msedge`. Leave the GPU free of other rendering tests. |
+| `node tools/perf/cycles.mjs` | Measure listeners and estimated resources on ten returns from the stable. |
+| `node tools/perf/tabs.mjs` | Verify browser tab visibility, input release, pause and resume. |
+| `node tools/perf/sound.mjs` | Measure the game audio buses and master output during play, layer mute and pause. |
+| `node tools/perf/embed.mjs` | Check the main interactive screens in an iframe after the recovery suite writes sizes.json. |
+| `node tools/perf/timing.mjs` | Measure simulation, presentation and submission during the opening sprint. |
+| `node tools/perf/screens.mjs` | Capture a fixed bridge view at three quality settings and two riding scenes. |
+| `node tools/perf/report.mjs` | Compile and check the local gallery after collecting the browser runs, captures and budget. |
 | `node tools/opening/ride.mjs` | Ride the opening with offline Chrome. Add `msedge` to drive with emulated touch controls in Edge. |
 | `node tools/opening/manual.mjs` | Drive the route with simulated steering and bend assistance disabled. |
 | `node tools/region/run.mjs` | Use the Phase 7.1 build to ride all three events, improve a record, earn all seals and check the reload and outfits offline. |
@@ -142,9 +156,9 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 | `node tools/trace.mjs --video` and `node tools/check-video.mjs` | Record and check the WebGL canvas and game sound. |
 | `node tools/art/contacts.mjs --valley` | Audit audio scheduling against hoof landings in the Phase 3 recording. |
 | `node tools/world/gallery.mjs` | Check the offline comparison controls, images, recording and links. |
-| `node tools/load.mjs` | Run two sets of five cold boots under network emulation. |
+| `node tools/load.mjs` | Run two sets of five cold boots under network emulation. Repeat with `msedge`. |
 
-Opening evidence is in `review/P07.2/`. The riding update uses `review/P07.1/`. Phase 7 evidence is in `review/P07/`. Stable evidence is in `review/P06/`. River evidence is in `review/P05/`. Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The horse authoring scripts write to the original Phase 2 evidence directory. The race, trace and load tools use a local `?review` query to read diagnostics. Keep this review package separate from any future portal release.
+Phase 8 evidence is in `review/P08/`. Opening evidence is in `review/P07.2/`. The riding update uses `review/P07.1/`. Phase 7 evidence is in `review/P07/`. Stable evidence is in `review/P06/`. River evidence is in `review/P05/`. Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The horse authoring scripts write to the original Phase 2 evidence directory. The race, trace and load tools use a local `?review` query to read diagnostics. Keep this review package separate from any future portal release.
 
 ## Where to start
 
@@ -157,4 +171,4 @@ Opening evidence is in `review/P07.2/`. The riding update uses `review/P07.1/`. 
 | How will I know a phase works? | [Phase gates](docs/superpowers/plans/2026-12-13-wildrein.md) and [report template](docs/reports/template.md) |
 | Where is the map data? | [Survey coordinates](docs/design/valley-anchors.csv) and [trail sequences](docs/design/trails.csv) |
 
-Phase 7 is ready for review and [first-time player sessions](docs/reports/P07-playtest.md). Phase 8 remains on hold. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4`, `phase-5`, `phase-6`, `phase-7`, `phase-7.1` and `phase-7.2` identify the playable checkpoints.
+Phase 8 is ready for review on desktop. [Independent sessions](docs/reports/P08-playtest.md) and real mobile testing remain open. Phase 9 remains on hold. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4`, `phase-5`, `phase-6`, `phase-7`, `phase-7.1`, `phase-7.2` and `phase-8` identify the playable checkpoints.

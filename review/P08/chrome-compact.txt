@@ -1,0 +1,15 @@
+> wildrein@0.1.0 test:e2e
+> playwright test review.spec.ts bellwater.spec.ts stamina.spec.ts --timeout=90000 --reporter=list --output=test-results
+
+
+Running 7 tests using 1 worker
+
+  ok 1 tests\bellwater.spec.ts:17:1 › Classic stays independent, then a rider can follow the first clue (12.8s)
+  ok 2 tests\bellwater.spec.ts:40:1 › muted touch, dwell, late turn, pause and safe reload on the far bank (18.4s)
+  ok 3 tests\review.spec.ts:3:1 › body camera and settings fit the 821 by 462 player (4.5s)
+  ok 4 tests\review.spec.ts:20:1 › WebGL loss requires deliberate resume and leaves one functional canvas (4.3s)
+  ok 5 tests\review.spec.ts:47:1 › pointer unlock pauses the horse, clears controls, and allows resuming (4.5s)
+  ok 6 tests\stamina.spec.ts:3:1 › the stamina meter follows sprint, fatigue, recovery, pause and restart (13.2s)
+  ok 7 tests\stamina.spec.ts:33:1 › compact touch meter stays clear of the stick and matches the current ride (6.3s)
+
+  7 passed (1.1m)

@@ -1,0 +1,26 @@
+{
+  "rows": [
+    {
+      "tier": "safe",
+      "w": 960,
+      "h": 540,
+      "draws": 65,
+      "triangles": 245048
+    },
+    {
+      "tier": "balanced",
+      "w": 1280,
+      "h": 720,
+      "draws": 83,
+      "triangles": 335348
+    },
+    {
+      "tier": "high",
+      "w": 1920,
+      "h": 1080,
+      "draws": 84,
+      "triangles": 337800
+    }
+  ],
+  "issues": []
+}

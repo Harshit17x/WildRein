@@ -1,0 +1,250 @@
+✔ 1,800 ticks at all presentation rates (13.301ms)
+✔ long gap is bounded, reset removes accumulated debt (0.6475ms)
+✔ pause reasons compose and resume needs focus (2.3545ms)
+✔ jump, back, sprint edges occur once, reset removes held axes (1.5065ms)
+✔ measured line and both passing edges are connected (127.7344ms)
+✔ finite directed start, ordered gates, recovery and legal return (1.9829ms)
+✔ fractional finish and a true tie break by ID (1.4639ms)
+✔ remapping swaps conflicts and preserves an escape route (2.9865ms)
+✔ touch release does not cancel a held keyboard action and clear removes both (0.849ms)
+✔ legacy profiles retain progression, corrupt preferences fall back independently (11.2603ms)
+✔ the marked trails are open between sites, including the approach past the stable (54.5925ms)
+✔ four seals or three distinct events must include the bank clue (2.0242ms)
+✔ late scenery, missing eligibility, Classic and Q spam never open an invalid ford (0.8787ms)
+✔ nearest safe bank on interruption, departure, return and a single island claim (2.2579ms)
+✔ walk, trot, canter and gallop, then brake without reversing (228.3621ms)
+✔ turning inertia, cap and speed dependent radius (21.5226ms)
+✔ sprint crosses deck without river hits, then exhaustion latches (83.8211ms)
+✔ flat takeoff, flight and landing with no phantom contacts (5.3279ms)
+✔ a jump in the last 100 ms before landing is buffered once (31.318ms)
+✔ split rail blocks a miss, permits a jump or a wide bypass (16.0863ms)
+✔ fore contact bonus cannot stack within a stride (1.2455ms)
+✔ 30 second input trace is frame independent across five rates (236.0243ms)
+✔ mount tradeoffs affect recovery and acceleration while Tidewalker stays neutral (2.3639ms)
+✔ accelerating around the mill seats either leading forefoot within two frames of the gallop beat (630.3188ms)
+✔ clear or splash once through the pool, direction 1 (92.2313ms)
+✔ oak can be ducked or avoided, jumping counts as a brush, direction 1 (15.7833ms)
+✔ canvas can be ducked or avoided, jumping counts as a brush, direction 1 (10.2606ms)
+✔ clear or splash once through the pool, direction -1 (46.3339ms)
+✔ oak can be ducked or avoided, jumping counts as a brush, direction -1 (5.4118ms)
+✔ canvas can be ducked or avoided, jumping counts as a brush, direction -1 (6.3011ms)
+✔ tap ducks once, hold extends, comfort camera stays level, release restores (8.1994ms)
+✔ clearances cannot be farmed or credited from a reversed crossing (2.1036ms)
+✔ ground rows keep the same stride across tiles and the entire loop has a clear line (180.0383ms)
+✔ only a forward home crossing between posts ends the last leg, even at sprint speed (31.7554ms)
+✔ manual steering takes priority, and the descent cue agrees with the next chevrons (2.9011ms)
+✔ assisted return crosses every gate with all eight clean passes, sprint false (392.4158ms)
+✔ assisted return crosses every gate with all eight clean passes, sprint true (292.6027ms)
+✔ all ten unique discoveries are reachable with either unlock order (7.9481ms)
+✔ Phase 6 primary and backup load with post defaults and preserve records (5.3163ms)
+✔ check forward gates, seam continuity, approaches, landings and bypasses on Red Sail Sprint (19.7563ms)
+✔ check forward gates, seam continuity, approaches, landings and bypasses on Millwheel (104.6918ms)
+✔ check forward gates, seam continuity, approaches, landings and bypasses on Two Banks (96.3711ms)
+{
+  id: 0,
+  aligned: {
+    seconds: 101.096561674966,
+    clears: 7,
+    efforts: 7,
+    misses: 0,
+    resets: 0,
+    sprintTicks: 280,
+    stamina: 80.42000000000185,
+    peak: 16.384668884318543
+  },
+  late: {
+    seconds: 102.70529437382037,
+    clears: 7,
+    efforts: 7,
+    misses: 0,
+    resets: 0,
+    sprintTicks: 280,
+    stamina: 43.999999999999204,
+    peak: 14.785343651168198
+  }
+}
+{
+  id: 1,
+  aligned: {
+    seconds: 184.21660538167768,
+    clears: 12,
+    efforts: 12,
+    misses: 0,
+    resets: 0,
+    sprintTicks: 480,
+    stamina: 66.31000000000314,
+    peak: 16.281192994699794
+  },
+  late: {
+    seconds: 186.9415904182345,
+    clears: 12,
+    efforts: 12,
+    misses: 0,
+    resets: 0,
+    sprintTicks: 480,
+    stamina: 5.599999999999109,
+    peak: 14.680103069459257
+  }
+}
+{
+  id: 2,
+  aligned: {
+    seconds: 116.01257032094865,
+    clears: 9,
+    efforts: 9,
+    misses: 0,
+    resets: 0,
+    sprintTicks: 360,
+    stamina: 78.00000000000244,
+    peak: 16.331742660190866
+  },
+  late: {
+    seconds: 118.16698530510477,
+    clears: 9,
+    efforts: 9,
+    misses: 0,
+    resets: 0,
+    sprintTicks: 360,
+    stamina: 30.599999999999,
+    peak: 14.7454674078078
+  }
+}
+✔ short rein check while riding changes turn response and costs speed (40.274ms)
+✔ unrelated jumps, tucks and sprint taps cannot build exit speed (61.2708ms)
+✔ all four valley obstacles offer a responsive exit in either direction (46.1275ms)
+✔ stale, repeated, exhausted and interrupted transitions confer no extra speed (39.2111ms)
+✔ touch check and release are frame independent, sustained braking and recovery clear handling (51.4608ms)
+✔ well ridden exits beat late changes on course 0 (1514.6868ms)
+✔ well ridden exits beat late changes on course 1 (831.9602ms)
+✔ well ridden exits beat late changes on course 2 (373.4281ms)
+0 5 0
+Fastest and slowest fields {
+  seed: 13,
+  times: [ 102.665, 98.224, 101.893, 102.027, 100.874 ],
+  fast: 98.224,
+  last: 102.665,
+  leader: 2,
+  swaps: 1,
+  peak: 18.06,
+  closest: 2.4201285072268,
+  closeTicks: 0,
+  resets: 0,
+  misses: 0
+} {
+  seed: 19,
+  times: [ 102.223, 100.136, 101.454, 105.956, 101.168 ],
+  fast: 100.136,
+  last: 105.956,
+  leader: 2,
+  swaps: 1,
+  peak: 18.06,
+  closest: 2.4000006531375178,
+  closeTicks: 0,
+  resets: 0,
+  misses: 0
+}
+1 5 0
+Fastest and slowest fields {
+  seed: 31,
+  times: [ 188.051, 181.978, 186.978, 185.501, 189.719 ],
+  fast: 181.978,
+  last: 189.719,
+  leader: 2,
+  swaps: 1,
+  peak: 18.06,
+  closest: 2.400009505679565,
+  closeTicks: 0,
+  resets: 0,
+  misses: 0
+} {
+  seed: 17,
+  times: [ 187.306, 187.668, 187.747, 183.861, 193.935 ],
+  fast: 183.861,
+  last: 193.935,
+  leader: 4,
+  swaps: 3,
+  peak: 18.06,
+  closest: 2.400002572841662,
+  closeTicks: 0,
+  resets: 0,
+  misses: 0
+}
+2 5 0
+Fastest and slowest fields {
+  seed: 9,
+  times: [ 117.349, 113.809, 118.404, 117.555, 117.747 ],
+  fast: 113.809,
+  last: 118.404,
+  leader: 2,
+  swaps: 2,
+  peak: 18.06,
+  closest: 2.4000461372653485,
+  closeTicks: 0,
+  resets: 0,
+  misses: 1
+} {
+  seed: 49,
+  times: [ 117.81, 115.401, 116.901, 121.655, 116.656 ],
+  fast: 115.401,
+  last: 121.655,
+  leader: 2,
+  swaps: 3,
+  peak: 18.06,
+  closest: 2.400001541342668,
+  closeTicks: 0,
+  resets: 0,
+  misses: 0
+}
+1 99.53585227464943 7 [ 2, 2 ]
+6 108.13368045040777 0 [ 1, 1 ]
+✔ 50 fields complete every gate on course 0 (6266.1046ms)
+✔ 50 fields complete every gate on course 1 (7864.3169ms)
+✔ 50 fields complete every gate on course 2 (6964.1485ms)
+✔ clean strategic riding can win, missed actions can lose, results settle once (216.8387ms)
+✔ side fences are part of the simulation even without rendering (2.4662ms)
+✔ a refusal is a standstill, including before releasing throttle (43.7844ms)
+✔ off-road surface rolls into the distant hills (0.6009ms)
+✔ can brake, step back and retry after riding into the rail (79.7953ms)
+✔ comfort fixes horizon and lens while camera look remains bounded (4.4976ms)
+✔ touch braking can be followed by deliberate reverse (42.3612ms)
+✔ a near-stationary jump cannot slip through the rail when descending (34.9762ms)
+✔ empty, v1 migration and exact bounded current / backup records (8.5735ms)
+✔ corrupt, partial, unknown and unreadable valid data are protected (33.4188ms)
+✔ invalid primary can use a valid backup without overwriting the slot (4.6952ms)
+✔ quota and competing writers preserve last good save and in-memory reward (15.3613ms)
+✔ unique claims, crossing, cosmetic purchases, name and bond (3.9991ms)
+✔ a replayed settlement cannot pay after history eviction, event gates need distinct wins or finishes (3.7381ms)
+✔ account change ignores stale asynchronous reads and keeps slots isolated (2.0787ms)
+✔ border samples and support agree to a centimetre across the opening (96.0829ms)
+✔ resident plants, rocks and quantized meadow footprints leave the track and bypass open (116.3646ms)
+✔ survey sightlines from ride height keep the sail and bridge lookout clear (1.7241ms)
+✔ twenty sprints and reversals with out-of-order and rejected requests (580.4815ms)
+✔ the bridge clue is directional, never takes the reins and does not retrigger on the return (1.389ms)
+✔ corrupt detail cannot install a partial scene (0.8565ms)
+✔ walk 1.94 m/s · closure, both leads, grounded drift under 5 cm (12.1679ms)
+✔ walk 1.94 m/s · every audible contact starts a stance (1.1526ms)
+✔ trot 4.17 m/s · closure, both leads, grounded drift under 5 cm (9.4548ms)
+✔ trot 4.17 m/s · every audible contact starts a stance (0.3121ms)
+✔ canter 7.78 m/s · closure, both leads, grounded drift under 5 cm (11.8165ms)
+✔ canter 7.78 m/s · every audible contact starts a stance (0.3054ms)
+✔ gallop 12.5 m/s · closure, both leads, grounded drift under 5 cm (9.472ms)
+✔ gallop 12.5 m/s · every audible contact starts a stance (0.2937ms)
+✔ gallop 18.06 m/s · closure, both leads, grounded drift under 5 cm (5.0146ms)
+✔ gallop 18.06 m/s · every audible contact starts a stance (0.5112ms)
+✔ start, transition, jump, brake and halt emit no airborne or duplicated beats (112.7971ms)
+✔ a running landing restarts at the leading forefoot, with both hind feet clear (0.7535ms)
+✔ running lead changes begin before the first hind strike of the next stride (0.8458ms)
+✔ survey transform preserves the surveyed distances (7.9774ms)
+✔ deck is continuous and above the river (5.0059ms)
+✔ 20 fast sweeps against the sides and across the hurdle (14.6788ms)
+✔ head-on refusal comes to rest and S backs up immediately (53.519ms)
+✔ cue is based on predicted plane crossing, suppressed on bypass, departure and flight (1.1909ms)
+✔ recovery is upstream of the upcoming obstacle in both directions (1.9669ms)
+ℹ tests 93
+ℹ suites 0
+ℹ pass 93
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22889.7219

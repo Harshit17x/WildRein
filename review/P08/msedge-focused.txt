@@ -1,0 +1,20 @@
+> wildrein@0.1.0 test:e2e
+> playwright test recovery.spec.ts review.spec.ts opening.spec.ts offline.spec.ts --timeout=90000 --reporter=list --output=test-results-edge
+
+
+Running 12 tests using 1 worker
+
+  ok  1 tests\offline.spec.ts:3:1 › standalone review copy runs from file with the network disabled (8.5s)
+  ok  2 tests\opening.spec.ts:3:1 › home crossing freezes the ride, blocks dismissal and offers four deliberate exits (8.0s)
+  ok  3 tests\opening.spec.ts:44:1 › mill post and recovery both face the next gate, assistance is optional (4.8s)
+  ok  4 tests\recovery.spec.ts:10:1 › remapped prompts, camera comfort and sound layers survive every scene and reload (9.1s)
+  ok  5 tests\recovery.spec.ts:72:1 › pause across WebGL loss, focus loss and resize releases movement and resumes suspended audio once (4.7s)
+  ok  6 tests\recovery.spec.ts:114:1 › simulated visibility change needs deliberate resume without input catch-up (4.5s)
+  ok  7 tests\recovery.spec.ts:142:1 › all four WebP failures keep the opening, race and bridge controllable (2.9s)
+  ok  8 tests\recovery.spec.ts:164:1 › mirrored touch works at 800×450, releases two fingers on cancel and survives reload (12.8s)
+  ok  9 tests\recovery.spec.ts:200:1 › compact and desktop layouts keep menus, controls and destinations accessible at DPR 1 (10.1s)
+  ok 10 tests\review.spec.ts:3:1 › body camera and settings fit the 821 by 462 player (4.2s)
+  ok 11 tests\review.spec.ts:20:1 › WebGL loss requires deliberate resume and leaves one functional canvas (3.8s)
+  ok 12 tests\review.spec.ts:47:1 › pointer unlock pauses the horse, clears controls, and allows resuming (4.7s)
+
+  12 passed (1.4m)

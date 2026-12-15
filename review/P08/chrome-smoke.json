@@ -1,0 +1,230 @@
+{
+  "channel": "chrome",
+  "version": "158.0.8127.109",
+  "sha256": "a8d3b1c2153524ab323a9ead3151517feee40a18ddb9f40a5a65c8d8ac557926",
+  "quick": true,
+  "rows": [
+    {
+      "preset": "safe",
+      "rep": 0,
+      "seconds": 4.016299999999999,
+      "frames": 139,
+      "fps": 34.76,
+      "p50": 20.1,
+      "p95": 25.7,
+      "p99": 351.9,
+      "over50": 3,
+      "over100": 2,
+      "longest": 776.2,
+      "longTasks": [
+        [
+          10681.900000000373,
+          364
+        ]
+      ],
+      "dropped": 3.35,
+      "calls": 71,
+      "triangles": 249076,
+      "estimatedMiB": 91.33,
+      "sizes": [
+        [
+          0,
+          "960×540",
+          false
+        ]
+      ],
+      "parts": {
+        "race": {
+          "calls": 39,
+          "triangles": 178222,
+          "frames": 96
+        },
+        "bridge": {
+          "calls": 71,
+          "triangles": 249076,
+          "frames": 42
+        },
+        "ford": {
+          "calls": 21,
+          "triangles": 168544,
+          "frames": 2
+        }
+      },
+      "raceMetres": -8,
+      "turns": 0,
+      "riverTurns": 0,
+      "fordMetres": 0,
+      "resources": {
+        "geometries": 116,
+        "textures": 12
+      },
+      "audio": 21
+    },
+    {
+      "preset": "safe",
+      "rep": 1,
+      "seconds": 12.0012,
+      "frames": 567,
+      "fps": 47.32,
+      "p50": 20.3,
+      "p95": 25.4,
+      "p99": 26.3,
+      "over50": 0,
+      "over100": 0,
+      "longest": 47.1,
+      "longTasks": [],
+      "dropped": 0,
+      "calls": 72,
+      "triangles": 249448,
+      "estimatedMiB": 91.97,
+      "sizes": [
+        [
+          0,
+          "960×540",
+          false
+        ]
+      ],
+      "parts": {
+        "race": {
+          "calls": 40,
+          "triangles": 210902,
+          "frames": 285
+        },
+        "bridge": {
+          "calls": 72,
+          "triangles": 249448,
+          "frames": 125
+        },
+        "ford": {
+          "calls": 21,
+          "triangles": 168544,
+          "frames": 158
+        }
+      },
+      "raceMetres": 7,
+      "turns": 0,
+      "riverTurns": 0,
+      "fordMetres": 3,
+      "resources": {
+        "geometries": 120,
+        "textures": 12
+      },
+      "audio": 190
+    },
+    {
+      "preset": "balanced",
+      "rep": 0,
+      "seconds": 4.01,
+      "frames": 164,
+      "fps": 42.09,
+      "p50": 22,
+      "p95": 45.4,
+      "p99": 49.7,
+      "over50": 0,
+      "over100": 0,
+      "longest": 50,
+      "longTasks": [
+        [
+          23924.800000000745,
+          98
+        ]
+      ],
+      "dropped": 0.016666666666666607,
+      "calls": 97,
+      "triangles": 384437,
+      "estimatedMiB": 115.88,
+      "sizes": [
+        [
+          0,
+          "1280×720",
+          true
+        ]
+      ],
+      "parts": {
+        "race": {
+          "calls": 62,
+          "triangles": 384437,
+          "frames": 86
+        },
+        "bridge": {
+          "calls": 97,
+          "triangles": 336340,
+          "frames": 29
+        },
+        "ford": {
+          "calls": 33,
+          "triangles": 249930,
+          "frames": 50
+        }
+      },
+      "raceMetres": -8,
+      "turns": 0,
+      "riverTurns": 0,
+      "fordMetres": 0,
+      "resources": {
+        "geometries": 130,
+        "textures": 19
+      },
+      "audio": 216
+    },
+    {
+      "preset": "balanced",
+      "rep": 1,
+      "seconds": 12.0245,
+      "frames": 514,
+      "fps": 42.82,
+      "p50": 21.8,
+      "p95": 40.8,
+      "p99": 48.6,
+      "over50": 1,
+      "over100": 0,
+      "longest": 51.1,
+      "longTasks": [],
+      "dropped": 0,
+      "calls": 97,
+      "triangles": 384437,
+      "estimatedMiB": 115.88,
+      "sizes": [
+        [
+          0,
+          "1280×720",
+          true
+        ]
+      ],
+      "parts": {
+        "race": {
+          "calls": 62,
+          "triangles": 384437,
+          "frames": 259
+        },
+        "bridge": {
+          "calls": 97,
+          "triangles": 336340,
+          "frames": 94
+        },
+        "ford": {
+          "calls": 33,
+          "triangles": 249930,
+          "frames": 162
+        }
+      },
+      "raceMetres": 7,
+      "turns": 0,
+      "riverTurns": 0,
+      "fordMetres": 3,
+      "resources": {
+        "geometries": 130,
+        "textures": 19
+      },
+      "audio": 385
+    }
+  ],
+  "errors": [],
+  "device": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "samples": 4,
+    "ready": 3834.5,
+    "dpr": 1
+  },
+  "elapsed": 40.398
+}
