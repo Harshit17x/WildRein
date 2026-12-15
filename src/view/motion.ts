@@ -82,10 +82,15 @@ export function animator(model:T.Object3D){
   }
   state.lock=stance
   state.f=f;state.y=y;state.fold=fold
-  if(terrain&&h.grounded){
+  if(terrain&&(h.grounded||flight>.72||flight<.21)){
    const px=h.x+cs*side+sn*(home+f),pz=h.z+sn*side-cs*(home+f)
    const sample=h.river?{height:ground(px,pz),valid:true}:(h.racing?circuit:world).sampleSupport(px,pz)
-   if(sample.valid)y+=clamp(sample.height-h.y,-.195,.195)
+   // Release from the actual slope on departure, and match it again before landing.
+   const groundWeight=h.grounded?1:1-smooth(flight/.21)+smooth((flight-.72)/.28)
+   if(sample.valid){
+    const airborne=h.grounded?0:Math.max(0,(4.5**2-h.vy**2)/22)
+    y+=groundWeight*clamp(sample.height-h.y+airborne,-.195,.195)
+   }
   }
   const bob=spine.position.y-base.y,load=target.load*weight*(h.grounded?1:0)
   const delta=Math.abs(f)
@@ -193,13 +198,20 @@ export function animator(model:T.Object3D){
    b.Jaw.rotation.x-=voice*(.26+pulse)
   }
   const blink=Math.max(0,Math.cos(1.28+time*1.498+Math.sin(.832*time)*.53))**204
+  const idle=(1-effort)*(1-lift)*(1-tuck)
+  const survey=idle*Math.sin(time*.89)*Math.max(0,Math.sin(time*.54))**3
+  b.Neck.rotation.y+=.049*survey
+  b.Skull.rotation.y+=.082*survey
+  b.Skull.rotation.x+=idle*.019*Math.sin(time*2.1-.45)
   for(const k of ['L','R']){
    const s=k==='R'?1:-1
    const listen=Math.max(k==='L'?h.listen:-h.listen,Math.max(0,Math.sin(time*1.52+2*s+Math.sin(time*.78)*.68))**11)
    b['Ear'+k].rotation.set(.36*listen+.66*tuck-.13*effort+.039*Math.sin(time*3.1+s),
       s*(.11+.97*listen+.23*Math.max(0,s*h.turn)),-s*(.049+.22*listen))
    b['Eye'+k].scale.y=1-.966*blink
-   b['Nostril'+k].scale.y=1+.14*breath+.24*effort
+   const flick=idle*Math.max(0,Math.sin(time*1.83+s*.87+Math.sin(time*.56)))**28
+   b['Ear'+k].rotation.y+=s*flick*.32
+   b['Nostril'+k].scale.set(1+effort*.12+.04*breath,1+.14*breath+.24*effort,1)
   }
   if(t)for(const k of ['L','R']){
    b['Nostril'+k].scale.y+=.36*lift
@@ -209,9 +221,11 @@ export function animator(model:T.Object3D){
    const stream=phase-i*.49+time*.92
    b[name].rotation.set(-.046*effort+.026*Math.cos(stream)*stride,.024*Math.sin(stream)*motion,.025*Math.sin(time*3-i)+.075*effort*Math.sin(stream))
   }
-  const swish=Math.max(0,Math.sin(time*.925))**6
+  const swish=Math.max(0,Math.sin(time*.925))**6*(1-.62*effort)
   b.Tail.rotation.set(-.06-.62*effort+.11*Math.sin(phase)*stride-.16*arc,0,.085*Math.sin(time*2.1)+.53*swish*Math.sin(time*5))
   b.Switch.rotation.set(.067+.22*effort+.14*stride*Math.cos(phase-.67),.14*Math.sin(time*2),.16*Math.cos(time*2.12)+.53*swish*Math.sin(time*5-.89))
+  b.Tail.rotation.y=-.073*h.turn
+  b.Switch.rotation.y+=.12*stride*Math.sin(phase-.96)-.15*h.turn
   if(t){
    b.Tail.rotation.x-=.92*lift
    b.Switch.rotation.x+=.31*lift

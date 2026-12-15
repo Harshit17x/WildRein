@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {shadowFollow} from './sun.ts'
 import {landmarks} from './valley/landmarks.ts'
 import {ground,river} from './ground.ts'
 import {horizon} from './sky.ts'
@@ -21,15 +22,14 @@ export function valley(scene:T.Scene,maps:Maps){
  sun.shadow.normalBias=.029;sun.shadow.bias=-.00025
  const hemi=new T.HemisphereLight(0xfff7f5,0xc4afa0,1.67)
  scene.add(sun,sun.target,hemi)
- const offset=new T.Vector3(-46,40,-40)
+ const follow=shadowFollow(sun,new T.Vector3(-46,40,-40))
  const draw=(p:T.Vector3,time:number,quality:string,shadows:boolean)=>{
   clock.value=time
   atmosphere(-p.z,!shadows)
   plants.update(-p.z,!shadows,quality==='high')
   sky.position.copy(p)
   mill.rotation.z=.69+time*.29
-  sun.target.position.set(Math.round(p.x*4)*.25,Math.round(p.y),Math.round(p.z*4)*.25-5)
-  sun.position.copy(sun.target.position).add(offset)
+  follow(p.x,p.y,p.z-5)
  }
  return {draw,plants,scene}
 }

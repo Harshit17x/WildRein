@@ -1,18 +1,24 @@
 import * as T from 'three'
+import {shadowFollow} from './sun.ts'
 import {point,lap as finish,route,local,station,gates,obstacles,anchors} from '../race/course.ts'
 import {Batch,randomSource,meshData} from './geometry.ts'
 import {horizon} from './sky.ts'
 import {mill} from './valley/landmarks.ts'
 import {wind,type Maps} from './valley/assets.ts'
-import {regionArt} from './regionArt.ts'
+import {voussoirs} from './joinery.ts'
+import {regionArt,streamEdge,streamBank} from './regionArt.ts'
 import {ease} from '../world/surface.ts'
 
 const ivory=0xffedbf,gold=0xf4ae35,timber=0x643b24,slate=0x46414a
-function surface(s:number,d=0){
+export function surface(s:number,d=0){
  const p=point(s,d),u=Math.abs(d)
- const chalk=ease((s-470)/70)*ease((735-s)/50)
- p.y+=ease((u-8)/21)*(3.6+3*Math.sin(.039*s+d*.136)+2.8*Math.sin(.073*d+.018*s)+chalk*6)+
-  ease((u-24)/62)*(13+9*Math.sin(s*.026)+9*Math.cos(s*.01+.032*d))
+ // Blend the off-track relief through the finish seam on both closed circuits.
+ const a=local(s),join=route?ease((a-finish+76)/76):0
+ const hill=(v:number)=>ease((u-8)/21)*(3.6+3*Math.sin(.039*v+d*.136)+2.8*Math.sin(.073*d+.018*v)+
+  6*ease((v-470)/70)*ease((735-v)/50))+ease((u-24)/62)*(13+9*Math.sin(v*.026)+9*Math.cos(v*.01+.032*d))
+ // A level bed across the ford, with smooth transitions back to the hillside.
+ const bed=route===2&&d<0?ease((s-354)/38)*ease((734-s)/38)*(1-ease((u-14)/9)):0
+ p.y+=(hill(a)*(1-join)+(join?hill(a-finish)*join:0))*(1-bed)
  return p
 }
 function landscape(scene:T.Scene,maps:Maps){
@@ -44,7 +50,7 @@ function landscape(scene:T.Scene,maps:Maps){
  const steps=[-122,-87,-61,-43,-32,-24,-18,-14,-10,-8,-6,-3,0,3,6,8,10,14,18,24,32,43,61,87,122],n=steps.length
  const count=Math.ceil(finish/1.5)
  for(let row=route?0:-64;row<=count+(route?0:68);row++){
-  const s=row*finish/count
+  const s=row===count?finish:row*finish/count
   const line=station(s)
   for(let j=0;j<n;j++){
    let d=steps[j]
@@ -58,14 +64,27 @@ function landscape(scene:T.Scene,maps:Maps){
    const edge=Math.max(ease((Math.abs(steps[j])-82)/38),route?0:ease((-s-68)/28),route?0:ease((s-finish-80)/21))
    p.y+=( -3-p.y)*edge
    pos.push(p.x,p.y,p.z);uv.push(d,s,line.w-10*rise)
-   const wheat=route===1?s<480:!route&&s<292&&d>8
+   const wheat=route===1?s<480||s>finish-60:!route&&s<292&&d>8
    const hue=new T.Color(wheat?0xbc9141:route===2?0x235946:0x56863f).lerp(new T.Color(wheat?0xffdc67:route===2?0x77ac75:0xc8c553),.4+.26*Math.cos(.25*d+.13*s)+.19*Math.sin(p.z*.07))
+   if(route&&s>finish-55){
+    const seam=new T.Color(route===1?0xbc9141:0x235946).lerp(new T.Color(route===1?0xffdc67:0x77ac75),.4+.26*Math.cos(.25*d)+.19*Math.sin(p.z*.07))
+    hue.lerp(seam,ease((s-finish+55)/55))
+   }
    hue.lerp(new T.Color(0x537567),ease((Math.abs(d)-35)/57)*.71)
    c.push(hue.r,hue.g,hue.b)
    if(i>=n&&j)idx.push(i-n-1,i-1,i,i-n-1,i,i-n)
   }
  }
  const road=meshData(pos,c,idx,mat)
+ road.name='Race terrain'
+ if(route){
+  const normal=road.geometry.attributes.normal
+  for(let j=0;j<n;j++){
+   const k=count*n+j
+   const v=new T.Vector3().fromBufferAttribute(normal,j).add(new T.Vector3().fromBufferAttribute(normal,k)).normalize()
+   normal.setXYZ(j,v.x,v.y,v.z);normal.setXYZ(k,v.x,v.y,v.z)
+  }
+ }
  road.geometry.setAttribute('stripe',new T.Float32BufferAttribute(uv,3))
  road.receiveShadow=true;scene.add(road)
  const floor=new T.Mesh(new T.PlaneGeometry(1300,1300),new T.MeshLambertMaterial({color:0x779351}))
@@ -99,6 +118,7 @@ function flora(scene:T.Scene,maps:Maps,clock:{value:number}){
    const offset=detail?rand()**2*10:rand()**1.29*59
    const d=sign*(station(s).w+(detail?.18:5)+offset)
    if(route&&s>finish||!route&&d< -19&&Math.abs(s-1095)<87)continue
+   if(route===2&&s>=394&&s<=694&&d<streamEdge(s)&&d>streamBank(s))continue
    const p=surface(s,d)
    if(!detail&&s<67&&d<0&&Math.abs(d)<24)continue
    const h=detail?.23+rand()*.54:3.3+rand()*7
@@ -146,12 +166,14 @@ function furnishings(scene:T.Scene,clock:{value:number}){
    const start=surface(g.s,d)
    for(let j=0;j<4;j++){
     const strip=new T.BufferGeometry()
-    const pts=[]
+    const pts=[],weights=[]
     for(const [a,b] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]){
      const edge=(j+b)*.25,u=a*(1.93-.58*Math.sin(Math.PI*edge))
+     weights.push(a)
      pts.push(-k*u,-edge*.922,.13*Math.sin(u*1.9))
     }
     strip.setAttribute('position',new T.Float32BufferAttribute(pts,3));strip.computeVertexNormals()
+    strip.setAttribute('flutter',new T.Float32BufferAttribute(weights,1))
     flags.add(strip,j===1?gold:scarlet,start.x,start.y+h-.103,start.z,0,-start.yaw)
    }
    if(g.major){
@@ -161,7 +183,13 @@ function furnishings(scene:T.Scene,clock:{value:number}){
   }
   if(end){
    bar(g.s,0,5.18,2*g.w+4,.18,.24,timber)
-   for(let j=0;j<52;j++)for(let r=0;r<2;r++)bar(g.s,(j-25.5)*.337,4.92-r*.34,.34,.344,.087,(j+r)%2?ivory:scarlet)
+   const pitch=(2*g.w+3.64)/52
+   for(let j=0;j<52;j++)for(let r=0;r<2;r++)bar(g.s,(j-25.5)*pitch,4.92-r*.34,pitch,.34,.087,(j+r)%2?ivory:scarlet)
+   bar(g.s,0,4.39,2*g.w+3.7,.06,.098,gold)
+   for(const k of [-1,1]){
+    const a=surface(g.s,k*(g.w+1.96)),b=surface(g.s,k*(g.w+.59))
+    wood.beam([a.x,a.y+3.1,a.z],[b.x,b.y+4.38,b.z],.107,timber)
+   }
   }
  }
  for(const o of obstacles){
@@ -173,26 +201,51 @@ function furnishings(scene:T.Scene,clock:{value:number}){
   }
   if(o.duck){
    bar(o.s,0,3.26,2*w+.26,.11,.14,timber)
+   const p=surface(o.s)
    for(let i=-8;i<=8;i++){
-    const c=[0xf4d59a,0xe5a76b,0xba432a,0xfff2d5][(i+8)%4]
-    const d=w*i/8.6
-    bar(o.s,d,2.692,w/8.46,1.136,.043,c,flags)
-    bar(o.s,d,2.26,w/8.45,.079,.047,scarlet,flags)
+    const cloth=new T.BufferGeometry(),pos=[],colors=[],pin=[]
+    const rows=[0,.08,.17,.42,.68,.91,1.01,1.136]
+    for(let j=1;j<rows.length;j++){
+     const col=new T.Color(j===2?gold:j===6?scarlet:[0xf4d59a,0xe5a76b,0xba432a,0xfff2d5][(i+8)%4])
+     for(const [u,r] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+      const v=rows[j-1+r]
+      pos.push((u-.5)*(2*w/17-.016),-v,.031*Math.sin(i*4+u*2)*v)
+      colors.push(col.r,col.g,col.b);pin.push(v*.83)
+     }
+    }
+    cloth.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    cloth.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    cloth.setAttribute('flutter',new T.Float32BufferAttribute(pin,1))
+    cloth.computeVertexNormals()
+    const q=surface(o.s,i*2*w/17)
+    flags.add(cloth,0xffffff,q.x,p.y+3.26,q.z,0,-q.yaw)
    }
   }else{
    const span=wet?w+3.4:2*w
-   for(let j=0;j<15;j++)bar(o.s,w-(j+.5)*span/15,.51,span/15+.012,.22,.21,j%2?ivory:scarlet)
+   for(let j=0;j<15;j++)bar(o.s,w-(j+.5)*span/15,.51,span/15,.22,.21,j%2?ivory:scarlet)
    bar(o.s,w-span*.5,.208,span,.137,.16,timber)
+   for(const k of [w-span,w]){
+    bar(o.s,k,.135,.41,.28,.44,slate)
+    bar(o.s,k,.48,.29,.32,.32,timber)
+    bar(o.s,k,.755,.21,.074,.24,gold)
+    bar(o.s,k,1.19,.63,.045,.17,ivory)
+   }
    if(o.s===493)for(let j=-12;j<=12;j++)bar(o.s+.17,j*w/13,.23,.46,.42,.37,0x65783a)
   }
  }
- for(let s=route?0:-18;s<finish+(route?-4:40);s+=4.6){
-  for(const k of [-1,1]){
-   if((s>60&&s<1120&&Math.cos(s*.054+k)<-.29))continue
+ // Cap both ends of every rail run. Close loops with the exact first post.
+ const from=route?0:-18,until=route?finish:finish+40
+ const sections=Math.ceil((until-from)/4.6)
+ for(const k of [-1,1]){
+  let prev:ReturnType<typeof point>|undefined
+  for(let i=0;i<=sections;i++){
+   const s=from+(until-from)*i/sections
+   if(route===2&&k<0&&s>390&&s<700){prev=undefined;continue}
+   if(s>60&&s<1120&&Math.cos(s*.054+k)<-.29){prev=undefined;continue}
    const d=(station(s).w+2.65)*k
-   const p=post(s,d,1.25,.126)
-   const q=surface(s+4.6,(station(s+4.6).w+2.65)*k)
-   for(const h of [.54,1.04])wood.beam([p.x,p.y+h,p.z],[q.x,q.y+h,q.z],.053,timber)
+   const p=route&&i===sections?surface(0,d):post(s,d,1.25,.126)
+   if(prev)for(const h of [.54,1.04])wood.beam([prev.x,prev.y+h,prev.z],[p.x,p.y+h,p.z],.053,timber)
+   prev=p
   }
  }
  if(route!==2)for(let i=0;i<76;i++){
@@ -209,14 +262,17 @@ function furnishings(scene:T.Scene,clock:{value:number}){
  // Old abbey nave, a pair of ruined lancets and a square bell tower.
  if(!route){
  const abbey=anchors[4].s
- for(let j=0;j<7;j++){
-  const s=abbey-27+j*6,d=-12
-  bar(s,d,4,1.91,10.5,1.6,0xaa936c,stone)
-  bar(s,d,8.47,2.35,.7,2.08,0xe2c891,stone)
-  for(let k=0;k<7;k++){
-   const a=(k+.5)*Math.PI/7
-   bar(s+3+2.42*Math.cos(a),d,7.7+2.41*Math.sin(a),1.93,1.42,1.37,k%2?0xc6ac82:0xe3cdad,stone)
-  }
+ const nave=surface(abbey-9,-12)
+ const axis=Math.PI/2-nave.yaw
+ // One rigid frame for every pier and spring point. The plinths reach into the hill.
+ const bay=(u:number)=>[nave.x+u*Math.cos(axis),nave.z-u*Math.sin(axis)]
+ for(let j=0;j<=6;j++){
+  const [x,z]=bay(j*6-18)
+  stone.box(x,nave.y+1.94,z,1.84,11.94,2.12,0xaa936c,0,axis)
+  for(const h of [.4,1.06,7.63,7.99])stone.box(x,nave.y+h,z,2.12,.32,2.38,0xe2c891,0,axis)
+  if(j===6)continue
+  const [cx,cz]=bay(j*6-15)
+  voussoirs(stone,cx,nave.y+8.1,cz,3,1.46,1.94,13,[0xc6ac82,0xe3cdad,0xd1b991],axis)
  }
  for(const k of [-1,1]){
   const s=abbey+24*k
@@ -233,7 +289,13 @@ function furnishings(scene:T.Scene,clock:{value:number}){
  const waving=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  waving.onBeforeCompile=s=>{
   s.uniforms.time=clock
-  s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x+=.075*sin(position.x*2.+position.z*1.4-time*4.);transformed.y+=.03*sin(position.z*3.+time*4.);')
+  s.vertexShader='uniform float time;attribute float flutter;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    float phase=position.x*1.4+position.z*1.9-time*4.;
+    transformed.x+=flutter*.085*sin(phase);
+    transformed.z+=flutter*.098*cos(phase*.86);
+    transformed.y+=flutter*.029*sin(phase*1.32);
+   `)
  }
  wood.finish(scene,false)
  const limestone=new T.MeshLambertMaterial({vertexColors:true})
@@ -246,7 +308,7 @@ function furnishings(scene:T.Scene,clock:{value:number}){
   `)
  }
  if(route!==2)stone.finish(scene,false,limestone)
- flags.finish(scene,false,waving)
+ flags.finish(scene,false,waving).name='Race cloth'
 }
 export function track(maps:Maps){
  const scene=new T.Scene(),clock={value:0}
@@ -265,12 +327,12 @@ export function track(maps:Maps){
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.027;sun.shadow.bias=-.00026
  scene.add(sun,sun.target,new T.HemisphereLight(route===2?0xbfe8ff:0xfff7f5,0xc4afa0,1.72))
+ const follow=shadowFollow(sun,new T.Vector3(-39,51,32))
  function update(p:T.Vector3,s:number,time:number,safe:boolean){
   clock.value=time;wheel.rotation.z=.69+.29*time
   sky.position.copy(p);plants(s,safe)
   const a=point(s+7)
-  sun.target.position.set(Math.round(a.x*4)*.25,Math.round(a.y),Math.round(a.z*4)*.25)
-  sun.position.copy(sun.target.position);sun.position.x-=39;sun.position.y+=51;sun.position.z+=32
+  follow(a.x,a.y,a.z)
  }
  return {scene,update}
 }

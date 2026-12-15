@@ -6,7 +6,7 @@ import {hoofDust} from './hoofDust.ts'
 import {silks} from './silks.ts'
 import type {Sprint} from '../race/race.ts'
 import type {RideState} from '../ride/horse.ts'
-import {station} from '../race/course.ts'
+import {station,circuit} from '../race/course.ts'
 import {clamp,ease} from '../world/surface.ts'
 
 // Fade the closest trailing rivals as they cross the sightline. A screen-space
@@ -94,7 +94,7 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
   cutaway(material);cutaway(rider.mesh.material)
   const contact=new T.Mesh(plane,dust)
   contact.scale.set(.78,1,1.67);scene.add(contact)
-  return {m,mesh,rider,versions,contact,material,state:{...{} as RideState}}
+  return {m,mesh,rider,versions,contact,material,low:false,state:{...{} as RideState}}
  })
  let count=0
  const draw=(race:Sprint,alpha:number,safe:boolean,eye?:T.Vector3)=>{
@@ -115,15 +115,15 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    row.material.opacity=rider.mesh.material.opacity=opacity
    contact.visible=m.root.visible=r<190&&!e.delay&&opacity>.01
    if(!m.root.visible)continue
-   const far=r>(safe?3.5:19)
+   const far=row.low=r>(safe?3.5:19)-(row.low?(safe?.4:2):0)
    mesh.geometry=versions[far?1:0]
    mesh.castShadow=!safe&&r<16;mesh.receiveShadow=!safe
    Object.assign(state,b)
    for(const key of ['x','y','z','yaw','speed','turn','cycle','landing','duck','vy'] as const)state[key]=a[key]+(b[key]-a[key])*alpha
    const {x,y,z,yaw}=state
-   contact.position.set(x,state.grounded?y+.035:y-Math.max(0,(4.5**2-state.vy**2)/22)+.04,z)
+   contact.position.set(x,circuit.sampleSupport(x,z).height+.035,z)
    contact.rotation.set(Math.atan(station(e.s).slope),-yaw,0,'YXZ')
-   if(r>48&&(count+i)%(r>85?4:2)){
+   if(r>(safe?53:72)&&(count+i)%(r>110?3:2)){
     m.root.position.set(x,y,z);m.root.rotation.y=-yaw;continue
    }
    m.draw(state,time+i*.361,1,0,true)

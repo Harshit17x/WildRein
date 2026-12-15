@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Batch,randomSource} from './geometry.ts'
+import {pitchedRoof,voussoirs} from './joinery.ts'
 import {buildings,ground} from '../discovery/ford.ts'
 import {pathDistance} from '../discovery/sites.ts'
 
@@ -8,7 +9,10 @@ export function hamlet(scene:T.Scene,time:{value:number}){
  const b=new Batch(),shine=new Batch(),rand=randomSource(173)
  const spots:number[]=[]
  function lamp(x:number,y:number,z:number,k=1){
-  for(const d of [-1,1])b.box(x,y+d*.225*k,z,.36*k,.075*k,.36*k,wood)
+  for(const d of [-1,1]){
+   b.box(x,y+d*.225*k,z,.36*k,.075*k,.36*k,wood)
+   for(const side of [-1,1])b.box(x+side*.14*k,y,z+d*.14*k,.034*k,.43*k,.034*k,brass)
+  }
   shine.box(x,y,z,.266*k,.421*k,.266*k,0xffd38b)
   spots.push(x,y,z)
  }
@@ -17,7 +21,7 @@ export function hamlet(scene:T.Scene,time:{value:number}){
   parent.add(root);root.position.set(x,y,z);root.scale.setScalar(k)
   const p=new Batch()
   const section=[[.06,0],[.35,-.15],[.65,-.35],[.69,-.64],[.74,-1.07],[.85,-1.37],[1.04,-1.61],[1.07,-1.7],[.91,-1.72],[.6,-1.22],[.01,-.47]]
-  p.add(new T.LatheGeometry(section.map(([u,v])=>new T.Vector2(u,v)),36),0x9d6840,0,0,0)
+  p.add(new T.LatheGeometry(section.reverse().map(([u,v])=>new T.Vector2(u,v)),36),0x9d6840,0,0,0)
   for(const [r,h] of [[.64,.36],[.71,.69],[.82,1.28],[1.055,1.67]])
    p.add(new T.TorusGeometry(r,.046,6,32),brass,0,-h,0,1.57)
   p.beam([0,0,0],[0,-1.96,0],.067,wood)
@@ -44,13 +48,15 @@ export function hamlet(scene:T.Scene,time:{value:number}){
  const z=-110,palette=[0xa48172,0xaa9186,0xb6a090,0x877576,0xc8a680]
  for(const side of [-1,1]){
   const x=side*4.43
-  for(let i=0;i<11;i++)b.box(x,.27+i*.54,z,1.66,.521,2.19,palette[i%5])
+  b.box(x,2.9,z,1.55,5.9,2.11,wood)
+  for(let i=0;i<11;i++)b.box(x,.27+i*.54,z,1.66,.528,2.19,palette[i%5])
   for(const y of [.23,.74,5.4,5.86])b.box(x,y,z,2.14,.32,2.66,0xe0b68f)
   b.beam([x,0,z+1.2],[x,5.52,z+1.2],.36,0x97766b)
   b.box(x,4.3,z+1.64,1.14,3.11,.07,blue)
   b.box(x,4.2,z+1.71,.53,.53,.08,brass,0,0,.785)
   b.box(x,4.2,z+1.79,.36,.36,.07,blue,0,0,.785)
   for(const d of [-1,1])b.box(x+d*.49,4.3,z+1.7,.044,3.1,.09,brass)
+  b.box(x,1.44,z+1.59,1.04,.18,1.35,wood)
   lamp(x,2.06,z+1.73,2.3)
   for(let i=0;i<3;i++){
    const zz=-100.5-3.13*i
@@ -59,9 +65,10 @@ export function hamlet(scene:T.Scene,time:{value:number}){
    lamp(side*2.99,1.53,zz,1.7)
   }
  }
+ voussoirs(b,0,5.8,z,4.41,1.68,2.16,25,palette)
  for(let i=0;i<25;i++){
   const a=(i+.5)*Math.PI/25
-  for(const [r,depth,h] of [[4.41,2.16,1.68],[5.34,2.33,.21],[3.58,2.37,.21]]){
+  for(const [r,depth,h] of [[5.34,2.33,.21],[3.58,2.37,.21]]){
    b.box(r*Math.cos(a),5.8+r*Math.sin(a),z,h,.128*r,depth,h<1?0xf0cc9a:palette[i%5],0,0,a)
   }
   shine.add(new T.IcosahedronGeometry(.081),0xffda84,4.42*Math.cos(a),5.8+4.42*Math.sin(a),z+1.1)
@@ -99,9 +106,10 @@ export function hamlet(scene:T.Scene,time:{value:number}){
  }
  for(const [x,z,w,d] of buildings){
   const y=ground(x,z),h=4.33
-  b.box(x,y+1.62,z,w*1.96,h+1,d*1.94,cream)
+  b.box(x,y+1.62,z,w*2,h+1,d*2,cream)
+  pitchedRoof(b,x,y+4.28,z,w,d,.58,0,0xe1ab78,0x863f3c,0x502c2c)
+  b.box(x,y-.65,z,w*2.03,1.93,d*2.03,0x776051)
   for(const side of [-1,1]){
-   b.box(x+side*w*.54,y+h+1,z,w*1.35,.44,d*2.27,0x733c41,0,0,-side*.52)
    for(let i=-1;i<=1;i++){
     b.box(x+side*w,y+2.25,z+i*d*.6,.13,1.83,1.34,wood)
     for(const j of [-1,1])shine.box(x+side*(w+.08),y+2.25,z+i*d*.6+j*.289,.12,1.39,.47,0xffc374)
@@ -109,16 +117,24 @@ export function hamlet(scene:T.Scene,time:{value:number}){
    for(const k of [-1,1])b.box(x+k*w*.96,y+2,z+side*d*.96,.23,4.55,.23,wood)
    b.box(x,y+4,z+side*d*.99,w*2,.31,.24,wood)
    b.box(x,y+1.44,z+side*d,2,3,.18,blue)
+   b.box(x-1.55,y+2.91,z+side*d,.094,.096,.62,wood)
    lamp(x-1.55,y+2.68,z+side*(d+.24))
-   const shape=new T.Shape()
-   shape.moveTo(-w,0);shape.lineTo(0,w*.58);shape.lineTo(w,0);shape.closePath()
-   b.add(new T.ShapeGeometry(shape),0xe1ab78,x,y+4,z+side*d,0,side<0?Math.PI:0)
+   for(const k of [-1,1]){
+    const mx=x+k*w*.64,mz=z+side*d
+    b.box(mx,y+2.12,mz,1.26,1.72,.18,wood)
+    for(const u of [-1,1])for(const v of [-1,1])
+     shine.box(mx+u*.261,y+2.12+v*.36,mz+side*.08,.437,.634,.085,0xffc374)
+    b.box(mx,y+1.21,mz,1.52,.14,.49,wood)
+   }
+   b.box(x,y+.12,z+side*(d+.35),2.68,.31,.76,0xb49877)
    b.box(x,y+2.83,z+side*(d+.12),2.28,.21,.46,wood)
-   for(let i=0;i<6;i++)b.box(x+side*(w*1.15-i*.178*w),y+4.13+i*w*.102,z,.11,.18,d*2.19,0x512f37,0,0,.41)
-   for(let i=0;i<5;i++)b.box(x+side*w*.999,y+.32+i*.64,z,.18,.055,d*1.92,0x987258)
+   b.box(x+side*.83,y+1.29,z+side*(d+.14),.12,.26,.12,brass)
+   for(const height of [.48,3.46])b.box(x+side*w,y+height,z,.14,.108,d*1.96,0x987258)
+   for(let i=-1;i<=1;i++)b.box(x+side*w,y+1.34,z+i*d*.6,.33,.105,1.53,wood)
    for(const k of [-1,1])b.beam([x+k*1.13,y+.15,z+side*(d+.07)],[x-k*1.13,y+2.74,z+side*(d+.07)],.065,brass)
   }
   b.box(x+2,y+5.5,z-1,.84,3.1,.89,0x945347)
+  b.box(x+2,y+7.05,z-1,1.04,.21,1.08,wood)
  }
  // Wind-blown linen, orchard fruit and the smaller answering bell.
  const cloth=new Batch()

@@ -14,12 +14,14 @@ function rainwater(scene:T.Scene,objects:Batch){
   for(let j=0;j<rings.length;j++){
    const r=irregular*rings[j]
    const px=x+Math.cos(a)*width*r,pz=-s+Math.sin(a)*depth*r
-   p.push(px,terrain(px,pz)+(j>4?.022:.034),pz)
    const c=new T.Color(palette[j]).multiplyScalar(.91+.17*rand())
+   if(!j&&i)continue
+   p.push(px,terrain(px,pz)+(j>4?.022:.034),pz)
    colors.push(c.r,c.g,c.b)
    if(j){
-    const k=i*rings.length+j,n=(k+rings.length)%(64*rings.length)
-    indices.push(k-1,n,k,n,n-1,k-1)
+    const k=i*(rings.length-1)+j,n=(i+1)%64*(rings.length-1)+j
+    if(j===1)indices.push(0,n,k)
+    else indices.push(k-1,n,k,n,n-1,k-1)
    }
   }
  }
@@ -63,8 +65,12 @@ function bough(scene:T.Scene,objects:Batch){
  const leaves=fringe.finish(scene)
  leaves.position.set(x,y,z)
  return (time:number,lift:number)=>{
-  leaves.position.x=x+.062*Math.sin(time*2)
-  leaves.position.y=y+lift
+  // Keep the branch attached. Only bend its hanging tips.
+  const scale=1-lift*.28
+  leaves.scale.y=scale
+  leaves.position.y=y+3.85*(1-scale)
+  leaves.rotation.z=.017*Math.sin(time*2)
+  leaves.position.x=x+3.85*Math.sin(leaves.rotation.z)
  }
 }
 
@@ -101,14 +107,16 @@ function dryingLine(scene:T.Scene,objects:Batch){
  attr.setUsage(T.DynamicDrawUsage)
  return (time:number,lift:number)=>{
   // Only update this small cloth batch within sight of the approach.
-  fabric.position.y=y+lift
   for(let i=0;i<attr.count;i+=heights.length){
    const wave=Math.sin(time*3.7+p[i*3]*1.5)*.15+.23
    for(let k=0;k<heights.length;k++){
     const t=heights[k]
-    attr.setZ(i+k,p[(i+k)*3+2]+t*t*wave)
+    attr.setY(i+k,p[(i+k)*3+1]+t*t*lift*.86)
+    attr.setZ(i+k,p[(i+k)*3+2]+t*t*(wave+lift*.43))
    }
   }
+  attr.needsUpdate=true
+  fabric.geometry.computeVertexNormals()
  }
 }
 

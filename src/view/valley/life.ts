@@ -75,13 +75,12 @@ export function life(scene:T.Scene,clock:{value:number}){
  const chips=meshData(p,c,idx,new T.MeshBasicMaterial({vertexColors:true}))
  scene.add(chips)
  // Beams are strongest when facing the backlit canopy. Depth test cuts them at the ground.
- const shafts=new T.Group()
  const streak=new T.PlaneGeometry(1,1)
  const light=new T.ShaderMaterial({depthWrite:false,transparent:true,side:T.DoubleSide,blending:T.AdditiveBlending,
   uniforms:{time:clock},vertexShader:`varying vec2 u;varying float facing;
   void main(){
    u=uv;
-   vec4 v=modelViewMatrix*vec4(position,1.);
+   vec4 v=modelViewMatrix*instanceMatrix*vec4(position,1.);
    facing=smoothstep(.4,3.,-v.z)*(1.-smoothstep(8.,21.,-v.z));
    gl_Position=projectionMatrix*v;
   }`,fragmentShader:`varying vec2 u;varying float facing;uniform float time;
@@ -89,18 +88,22 @@ export function life(scene:T.Scene,clock:{value:number}){
    float a=pow(max(0.,1.-abs(u.x*2.-1.)),2.)*sin(u.y*3.14159);
    gl_FragColor=vec4(1.,.69,.29,.053*a*facing*(.86+.14*sin(time+u.x)));
   }`})
- for(const s of [11,45,125,221,276]){
+ const stands=[11,45,125,221,276]
+ const shafts=new T.InstancedMesh(streak,light,stands.length*9)
+ light.forceSinglePass=true
+ const shaft=new T.Object3D()
+ let index=0
+ for(const s of stands){
   for(let i=0;i<9;i++){
    const x=trailX(s)-6.8+rand()*8.6,y=terrain(x,-s)
-   const shaft=new T.Mesh(streak,light)
    shaft.position.set(x,y+3.87,-s+rand()*6);shaft.scale.set(.24+rand()*2,14,1)
-   shaft.rotation.set(-.57,0,.88,'YXZ');shaft.updateMatrix();shaft.matrixAutoUpdate=false
-   shafts.add(shaft)
+   shaft.rotation.set(-.57,0,.88,'YXZ');shaft.updateMatrix()
+   shafts.setMatrixAt(index++,shaft.matrix)
   }
  }
  scene.add(shafts)
  return (s:number,safe:boolean)=>{
   shafts.visible=glow.visible=chips.visible=!safe
-  for(const mesh of shafts.children)mesh.visible=Math.abs(s+mesh.position.z)<20
+  shafts.visible=!safe&&stands.some(at=>Math.abs(s-at)<34)
  }
 }

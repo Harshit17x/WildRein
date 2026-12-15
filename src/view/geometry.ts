@@ -14,7 +14,7 @@ export class Batch{
  add(g:T.BufferGeometry,col:T.ColorRepresentation,x:number,y:number,z:number,rx=0,ry=0,rz=0){
   const geom=g.index?g.toNonIndexed():g
   geom.deleteAttribute('uv')
-  paint(geom,col)
+  if(!geom.hasAttribute('color'))paint(geom,col)
   geom.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')))
   this.items.push(geom.translate(x,y,z))
  }
@@ -26,6 +26,10 @@ export class Batch{
   const g=new T.CylinderGeometry(end,r,u.distanceTo(v),7)
   g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.sub(u).normalize()))
   this.add(g,col,mid.x,mid.y,mid.z)
+ }
+ append(parts:Batch,turn:number){
+  for(const g of parts.items)this.items.push(g.rotateZ(turn))
+  parts.items=[]
  }
  finish(parent:T.Object3D,shadows=true,material:T.Material=new T.MeshLambertMaterial({vertexColors:true})){
   const mesh=new T.Mesh(mergeGeometries(this.items),material)

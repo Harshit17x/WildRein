@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {shadowFollow} from './sun.ts'
 import {Batch,meshData,randomSource} from './geometry.ts'
 import {horizon} from './sky.ts'
 import type {Maps} from './valley/assets.ts'
@@ -195,11 +196,10 @@ export function bellwater(maps:Maps){
  scene.add(sun,sun.target,new T.HemisphereLight(0xffecff,0xc8adce,1.63))
  function update(h:RideState,p:T.Vector3,ford:Ford,t:number,answered:boolean){
   time.value=t;sky.position.copy(p);road(ford,h.z);decor(t,answered)
-  sun.target.position.set(Math.round(p.x),0,Math.round(p.z))
-  sun.position.copy(sun.target.position).add(offset)
+  follow(p.x,0,p.z)
   if(h.z<1&&h.z> -100&&Math.abs(h.speed)>1&&t-wake.value.z>.44)
    wake.value.set(h.x+(Math.floor(t*2)%2?2.96:-2.96),h.z,t)
  }
- const offset=new T.Vector3(-34,37,-46)
+ const follow=shadowFollow(sun,new T.Vector3(-34,37,-46))
  return {scene,update}
 }

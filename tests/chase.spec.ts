@@ -1,14 +1,14 @@
 import {test,expect,type Page} from '@playwright/test'
 import {pathToFileURL} from 'node:url'
 
-const root='review/Chase/'
+const root='review/Polish/'
 const snapshot=(page:Page,id:string)=>page.screenshot({path:root+id+'.jpg',quality:91})
 async function open(page:Page){
  const errors:string[]=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
  await page.context().setOffline(true)
- await page.goto(pathToFileURL('output/Wildrein-Chase.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Polish.html').href+'?review')
  await page.waitForFunction(()=>(window as any).rideReview?.frames>3)
  return errors
 }

@@ -41,6 +41,9 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
    }
   `)
  }
+ // Continuous subfloor and backing behind the slats block sky through fine seams.
+ b.box(0,-.19,0,15,.08,12.9,tar)
+ for(const k of [-1,1])for(const side of [-1,1])b.box(side*4.75,2.53,k*4.07,6,5.4,.1,tar)
  for(let j=-27;j<=27;j++)b.box(0,-.085,j*.236,15,.16,.231,rand()<.48?0x865239:0x9e6841)
  const lamp=(x:number,y:number,z:number)=>{
   for(const k of [-1,1]){
@@ -90,7 +93,14 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
     b.add(loop,tar,x-k*.203,1.49,a+.66,0,1.57)
    }
    b.box(x-k*.22,1.11,a+.66,.042,.123,.095,bronze)
-   b.box(k*6,2,a,.13,5,2.62,0x40261d)
+   b.box(k*6,2,a,.13,5,2.576,0x40261d)
+   b.box(x-k*.186,1.19,a,.061,.237,.57,tar)
+   b.box(x-k*.222,1.19,a,.021,.179,.502,bronze)
+   for(const side of [-1,1]){
+    b.add(new T.IcosahedronGeometry(.028),iron,x-k*.24,1.19,a+side*.19)
+    b.box(x-k*.17,1.98,a+side*1.21,.065,.36,.14,bronze)
+   }
+   b.beam([x-k*.14,.23,a-1.14],[x-k*.14,1.12,a+.98],.049,wood)
   }
   for(let i=0;i<44;i++){
    const x=(rand()-.5)*38,y=.4+rand()*2.6
@@ -98,13 +108,41 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   }
   for(let i=0;i<3;i++){
    const x=k*(2.55+.31*rand()),z=-2.85+i*.69,y=.35
-   b.add(new T.CylinderGeometry(.326,.33,.73,14),oak,x,y,z)
-   for(const h of [.11,.56,.72])b.add(new T.CylinderGeometry(.343,.343,.059,14),iron,x,h,z)
+   // Coopered oak casks with inset heads, iron hoops and separate staves.
+   const shell=new T.LatheGeometry([[.302,-.363],[.342,-.16],[.35,0],[.342,.16],[.302,.363]].map(([r,v])=>new T.Vector2(r,v)),14)
+   b.add(shell,oak,x,y,z)
+   b.add(new T.CylinderGeometry(.302,.302,.04,14),wood,x,y+.321,z)
+   for(const h of [-.315,-.152,.152,.315]){
+    const r=Math.abs(h)>.2?.323:.352
+    b.add(new T.CylinderGeometry(r,r,.047,14,1,true),iron,x,y+h,z)
+   }
+   for(let j=0;j<14;j++){
+    const t=j*Math.PI/7,sn=Math.sin(t),cs=Math.cos(t)
+    for(const sign of [-1,1])b.beam([x+.35*sn,y,z+.35*cs],[x+.305*sn,y+.354*sign,z+.305*cs],.007,tar)
+   }
+   b.add(new T.CylinderGeometry(.039,.043,.024,8),bronze,x+.131,y+.348,z)
   }
  }
  b.box(0,-.26,0,90,.37,90,0x829e4d)
  b.box(0,4.34,0,15,.5,9,tar)
- for(let i=-3;i<=3;i++)b.box(0,3.71,i*1.1,12,.26,.21,wood)
+ for(let i=-3;i<=3;i++){
+  const z=i*1.1
+  b.box(0,3.71,z,12,.26,.21,wood)
+  for(const side of [-1,1]){
+   b.beam([side*3.62,2.73,z],[side*2.48,3.71,z],.102,oak)
+   b.box(side*3.64,3.65,z,.48,.36,.287,tar)
+   b.box(side*3.64,3.54,z,.51,.073,.304,bronze)
+  }
+ }
+ for(const side of [-1,1]){
+  const x=side*2.61
+  for(const y of [.34,1.8])for(const u of [-1,1]){
+   b.box(x+.37*u,y,-3.49,.37,.084,.05,iron)
+   b.add(new T.IcosahedronGeometry(.034),bronze,x+.48*u,y,-3.446)
+  }
+  b.box(side*2.03,1.18,-3.455,.164,.255,.052,iron)
+  b.add(new T.TorusGeometry(.093,.018,6,18),bronze,side*2.03,1.11,-3.392)
+ }
  // Two flat, upward-facing triangles per straw, baked straight into the room batch.
  const straw:number[][]=[[],[]]
  for(let i=0;i<1250;i++){
@@ -169,10 +207,12 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   if(spin)angle+=dt*.34
   clock.value+=dt
   const t=clock.value
-  const nod=Math.max(0,1-Math.abs(t-pet-1))*(marks>=2?.43:.26)
+  const nod=(.5+.5*Math.cos(Math.PI*Math.min(1,Math.abs(t-pet-1))))*(marks>=2?.32:.22)
   h.yaw=angle;h.listen=Math.max(0,Math.sin(t*1.31))**10;h.braking=nod
   show.draw(h,t,quiet?.2:1,0,false)
-  show.motion.b.Neck.rotation.x+=nod+(marks>=14?.09*Math.sin(t*.81):0)
+  show.motion.b.Neck.rotation.x+=nod+(marks>=14?.068*Math.sin(t*.81):0)
+  show.motion.b.Skull.rotation.x-=nod*.52
+  show.motion.b.Skull.rotation.y+=nod*.37
   show.root.updateMatrixWorld(true);shade.rotation.y=-angle
   const w=innerWidth,ht=innerHeight
   cam.aspect=w/ht

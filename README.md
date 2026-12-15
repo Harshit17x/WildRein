@@ -1,8 +1,10 @@
 # Wildrein  /  Beyond the Saddle
 
-**Development build · The starting call**
+**Development build · Horses, riders and scenery**
 
-[Ride offline](output/Wildrein-Neigh.html) · [Watch the start with sound](review/Neigh/start.mp4) · [Research and tests](docs/design/race-neigh.md)
+[Ride offline](output/Wildrein-Polish.html) · [Compare 12 views](review/Polish/index.html) · [Watch a race start](review/Polish/ride.mp4) · [Research and tests](docs/design/scene-polish.md)
+
+The game starts in first person. Press **C** or tap the camera button to switch views. Chase shows the horse and rider in motion. Use **X** to recenter.
 
 Press **G** to race, then press **H** or tap **Neigh** while the prompt is visible. Change the key in Pause → Controls. Adjust the call with Horse and tack in Sound & HUD. The starting call is available once per race on all three courses.
 
@@ -74,7 +76,7 @@ Progress saves in this browser. For repeat visits use the same local server addr
 
 ## Follow the third bell
 
-Open `output/Wildrein-Neigh.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
+Open `output/Wildrein-Polish.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
 
 Press **N** or select **The third bell**. Ride toward Oak Bridge with **W** and brake with **S**. Within 12 m, slow to a walk and use **E** to sketch the first mark. Use **E** again to ride to Bellwater. Take the other three signs in any order. Follow the brass markers, the direction beside the destination and the horse’s ears. In Bellwater you can use **A / D** to turn while standing still.
 
@@ -125,7 +127,7 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 |---|---|
 | `npm run dev` | Serve sources locally. |
 | `npm run typecheck` and `npm test` | Check types and deterministic logic. |
-| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Neigh.html`. Earlier checkpoints stay intact. |
+| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Polish.html`. Earlier checkpoints stay intact. |
 | `npm run package:basic` | Build the SDK variant and verify the reproducible upload ZIP with Python 3. |
 | `npm run test:basic` | Repackage, extract and run Chrome tests with controlled SDK responses. |
 | `node tools/portal/live.mjs` | Test the extracted release with the real SDK on localhost. Requires network access. |

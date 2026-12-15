@@ -3,7 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {riders} from '../race/opponent.ts'
 import type {RideState} from '../ride/horse.ts'
 import type {Entry} from '../race/rules.ts'
-import {clamp} from '../world/surface.ts'
+import {clamp,ease} from '../world/surface.ts'
 import {paint} from './geometry.ts'
 
 const up=new T.Vector3(0,1,0)
@@ -46,6 +46,16 @@ function uniform(id:number,low:boolean){
  shape(boot,[[.047,.157,.14],[.088,.156,.14]])
  shape(trim,[[.09,.156,.139],[.116,.157,.138]])
  shape(trim,[[.471,.152,.099],[.51,.105,.088],[.54,.093,.079]])
+ if(!low){
+  shape(gold,[[.098,.158,.141],[.105,.158,.141]])
+  shape(silk,[[.509,.1,.091],[.558,.087,.081]])
+  part(new T.BoxGeometry(.059,.038,.017),gold,0,.067,-.143)
+  for(const side of [-1,1]){
+   ball(trim,side*.137,.458,.002,.061,.018,.099,side*-.25)
+   ball(gold,side*.135,.474,-.022,.012,.008,.014)
+   part(new T.BoxGeometry(.012,.075,.027),boot,side*.104,.071,.104)
+  }
+ }
  if(id===2||id===5){
   part(new T.BoxGeometry(.137,.137,.012),trim,0,.328,.121,.785)
   part(new T.BoxGeometry(.084,.084,.014),silk,0,.328,.129,.785)
@@ -66,19 +76,28 @@ function uniform(id:number,low:boolean){
  ball(pants,0,.01,0,.162,.106,.121)
  slot=1
  ball(skin,0,-.046,.006,.062,.116,.063)
- ball(skin,0,.087,-.022,.098,.122,.105)
- ball(skin,0,.044,-.047,.088,.079,.079)
- ball(thread,0,.102,.014,.102,.115,.095)
- ball(skin,0,.062,-.119,.021,.032,.019)
- ball(skin,0,.012,-.067,.069,.048,.05)
+ // A continuous cheek and jaw profile replaces intersecting facial spheres.
+ shape(skin,[[-.035,.029,.035,-.063],[-.016,.067,.064,-.046],[.032,.084,.088,-.032],
+  [.064,.096,.103,-.026],[.102,.098,.104,-.02],[.156,.091,.088,-.017],[.195,.062,.062,-.013]])
+ ball(thread,0,.101,.031,.101,.114,.084)
+ ball(skin,0,.059,-.127,.018,.028,.018)
+ if(!low){
+  ball(0x753c30,0,.023,-.121,.026,.003,.003)
+  ball(0xb86752,0,.017,-.118,.019,.003,.004)
+  ball(boot,0,-.031,-.052,.061,.009,.022)
+ }
  for(const s of [-1,1]){
-  ball(skin,.091*s,.057,.001,.018,.033,.023)
+  ball(skin,.094*s,.053,.001,.016,.029,.021)
   if(!low){
-   ball(boot,.091*s,.039,-.043,.008,.079,.01,0,.35)
-   ball(0xe4d8c9,.039*s,.083,-.117,.014,.0058,.006)
-   ball(0x241613,.039*s,.083,-.121,.007,.006,.006)
-   ball(thread,.039*s,.098,-.112,.023,.006,.009,s*.13)
-   ball(0x793d30,0,.028,-.124,.028,.004,.004)
+   ball(boot,.089*s,.061,-.046,.008,.063,.009,0,.38)
+   ball(boot,.073*s,.001,-.062,.007,.056,.009,s*-.66)
+   ball(gold,.091*s,.032,-.058,.009,.01,.01)
+   ball(thread,.038*s,.1,-.117,.024,.005,.008,s*.13)
+   slot=20
+   ball(0xeee1c9,.038*s,.078,-.119,.016,.006,.006)
+   ball(0x332222,.038*s,.078,-.124,.008,.007,.005)
+   ball(0xfff4da,.038*s-.002,.081,-.129,.0023,.0023,.002)
+   slot=1
   }
  }
  shape(silk,[[.106,.112,.13],[.151,.119,.131],[.22,.094,.104],[.249,.054,.061],[.256,.001,.001]])
@@ -122,21 +141,24 @@ function uniform(id:number,low:boolean){
   if(!low)sleeve(gold,.084,.083,.103,.121)
   slot++;ball(boot,0,-.013,-.034,.048,.056,.125,0,.08)
   part(new T.BoxGeometry(.103,.02,.202),0x161217,0,-.045,-.039,0,.08)
-  part(new T.BoxGeometry(.132,.016,.04),gold,0,-.052,-.071)
-  for(const side of [-1,1])part(new T.BoxGeometry(.009,.135,.015),gold,side*.059,.01,-.07,-side*.1)
-  slot++;sleeve(0x52321b,.013,.014)
-  slot++;sleeve(0x34201b,.009,.008)
+  if(!low){
+   part(new T.BoxGeometry(.089,.028,.061),boot,0,-.052,.028)
+   ball(0x593524,0,-.01,-.103,.047,.038,.061)
+   part(new T.BoxGeometry(.096,.008,.185),0x774327,0,-.035,-.036,0,.08)
+  }
+  slot+=2 // skip the leathers and iron already on the mount
+  sleeve(0x34201b,.009,.008)
   slot=s<0?18:19;sleeve(0x34201b,.008,.008)
  }
  return mergeGeometries(geo)
 }
 export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
- const palette=Array.from({length:20},()=>new T.Matrix4())
+ const palette=Array.from({length:21},()=>new T.Matrix4())
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  mat.onBeforeCompile=shader=>{
   shader.uniforms.rig={value:palette}
-  shader.vertexShader='attribute float joint;uniform mat4 rig[20];\n'+shader.vertexShader
-   .replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(mat3(rig[int(joint)])*normal);')
+  shader.vertexShader='attribute float joint;uniform mat4 rig[21];\n'+shader.vertexShader
+   .replace('#include <beginnormal_vertex>','mat3 limb=mat3(rig[int(joint)]);vec3 objectNormal=normalize(limb*(normal/vec3(1.,max(0.00001,dot(limb[1],limb[1])),1.)));')
    .replace('#include <begin_vertex>','vec3 transformed=(rig[int(joint)]*vec4(position,1.)).xyz;')
  }
  const near=uniform(id,false),far=uniform(id,true)
@@ -145,7 +167,7 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
  depth.onBeforeCompile=shader=>{
   shader.uniforms.rig={value:palette}
-  shader.vertexShader='attribute float joint;uniform mat4 rig[20];\n'+shader.vertexShader
+  shader.vertexShader='attribute float joint;uniform mat4 rig[21];\n'+shader.vertexShader
     .replace('#include <begin_vertex>','vec3 transformed=(rig[int(joint)]*vec4(position,1.)).xyz;')
  }
  mesh.customDepthMaterial=depth
@@ -159,20 +181,30 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   tmp.position.copy(a);tmp.scale.set(1,stretch?v.length():1,1)
   tmp.quaternion.setFromUnitVectors(up,v.normalize());tmp.updateMatrix();palette[i].copy(tmp.matrix)
  }
- let glance=0
+ let glance=0,last=-1
+ const elbowAxis=new T.Vector3(),pole=new T.Vector3()
+ const eyelids=new T.Matrix4()
  function draw(h:RideState,t:number,all:Entry[]|undefined,e:Entry|undefined,low:boolean){
   mesh.geometry=low?far:near
   mesh.castShadow=!low
   inv.copy(root.matrixWorld).invert()
   const phase=h.cycle*Math.PI*2,speed=clamp(h.speed/12,0,1)
-  const fold=!h.grounded?.97:h.duck
-  const body=clamp(speed*(.57+id*.038)+(h.sprinting?.2:0)+fold*.7,0,1)
+  const dt=last<0||t<last?1:Math.min(.12,t-last)
+  last=t
+  const air=h.grounded?0:clamp((4.5-h.vy)/9,0,1)
+  const release=ease(air/.31)*(1-ease((air-.58)/.42))
+  const fold=ease(h.duck)
+  const spring=ease(h.gather/5)
+  const body=clamp(speed*(.57+id*.033)+(h.sprinting?.17:0)+fold*.72+.29*release,0,1)
   const rise=Math.max(0,b.Spine.rotation.x)*(h.rear?1:0)
-  const lean=-.07*rise-body*(.92+.29*fold)-.07+.041*speed*Math.sin(phase+.36)+h.braking*.18
+  const cadence=h.gait==='trot'||h.gait==='walk'?phase*2:phase
+  const rhythm=speed*(1-release)
+  const lean=-.07*rise-body*(.90+.39*fold)-.066+.042*rhythm*Math.sin(cadence+.36)+h.braking*.18+.051*spring-.083*release
   const bank=clamp(-h.turn*.26,-.19,.19)
   const seat=pts[0].setFromMatrixPosition(b.Saddle.matrixWorld).applyMatrix4(inv)
-  const bob=.036*Math.sin(phase-1.1)*speed
-  seat.y+=.134+body*.085-bob*.62-.092*fold-h.landing*.09
+  const bob=.035*Math.sin(cadence-1.1)*rhythm
+  seat.y+=.132+body*.068-bob*.58-.061*fold+.056*release-.014*spring-h.landing*.062
+  seat.z-=.078*release
   seat.z-=.048*rise
   seat.z+=.03+.05*body+.026*Math.sin(phase)*speed
   seat.x+=.012*h.lead*Math.cos(phase)*speed
@@ -180,8 +212,11 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   const neck=vec(1,0,.575,-.019).applyMatrix4(palette[0])
   const close=id&&e&&all?.find(r=>r!==e&&r.s>e.s-4&&r.s<e.s+.6&&Math.abs(e.d-r.d)<4.7)
   const look=e&&close&&Math.sin(t*2+id)>.02?-Math.sign(close.d-e.d)*1.01:0
-  glance+=(look-glance)*.105
+  glance+=(look-glance)*(1-Math.exp(-7*dt))
   palette[1].makeRotationFromEuler(tmp.rotation.set(lean*.19+.022*Math.sin(t*2.1),glance-h.turn*.56,bank*.48,'YXZ')).setPosition(neck)
+  const blink=Math.max(0,Math.cos(t*1.72+id*1.38+Math.sin(.89*t)*.33))**168
+  eyelids.makeScale(1,1-.96*blink,1).setPosition(0,.078*.96*blink,0)
+  palette[20].multiplyMatrices(palette[1],eyelids)
   const tie=vec(2,0,.058,.088).applyMatrix4(palette[1])
   line(2,tie,vec(3,.04*Math.sin(t*5),-.26+.17*body+.034*Math.sin(phase-.6),.25*body+.13).add(tie),false)
   const scarf=vec(4,.065,.485,.071).applyMatrix4(palette[0])
@@ -190,25 +225,28 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
    const n=side<0?4:11,suffix=side<0?'L':'R'
    const shoulder=vec(6,side*.181,.434,-.01).applyMatrix4(palette[0])
    const bit=pts[7].setFromMatrixPosition(b['Bit'+suffix].matrixWorld).applyMatrix4(inv)
-   const hand=vec(8,side*.179,1.805+.042*Math.sin(phase-.38)-fold*.025,-.495-.08*body+.046*Math.sin(phase+.3)+side*h.turn*.078)
-   if(h.rear){
-    hand.z+=seat.z-.03+.04*rise
-    hand.y=seat.y+.12+.39*rise
-   }
-   const elbow=pts[9].copy(shoulder).lerp(hand,.54)
-   elbow.y-=.107+.045*body;elbow.z+=.053+.116*body;elbow.x+=side*.055
+   // Keep elbows behind the wrists while the shoulder moves above the saddle.
+   const hand=vec(8,side*.196,1.81+.028*rhythm*Math.sin(phase-.38)-fold*.062+.068*release,
+    -.48-.128*body-.136*release+.04*rhythm*Math.sin(phase+.3)+side*h.turn*.072)
+   hand.z+=rise*.42;hand.y+=rise*.52
+   elbowAxis.subVectors(hand,shoulder)
+   const length=clamp(elbowAxis.length(),.16,.624)
+   elbowAxis.normalize()
+   hand.copy(shoulder).addScaledVector(elbowAxis,length)
+   pole.set(side*.31,-1,.85)
+   pole.addScaledVector(elbowAxis,-pole.dot(elbowAxis)).normalize()
+   const along=(length*length+.31**2-.328**2)/(2*length)
+   const elbow=pts[9].copy(shoulder).addScaledVector(elbowAxis,along)
+    .addScaledVector(pole,Math.sqrt(Math.max(.0001,.31**2-along**2)))
    const hip=pts[10].copy(seat);hip.x+=side*.119
-   const knee=vec(11,side*.357,1.326+.03*body+bob*.48,-.303-.073*body)
-   if(h.rear){
-    knee.z=seat.z-.34
-    knee.y=seat.y-.35+.10*rise
-   }
    const heel=pts[12].setFromMatrixPosition(b['Stirrup'+suffix].matrixWorld).applyMatrix4(inv)
-   heel.x=side*.397;heel.y+=.059;heel.z+=.072
+   heel.x+=side*.029;heel.y-=.004;heel.z+=.054
+   const knee=vec(11,side*.368+.5*seat.x,seat.y-.336+.038*body+bob*.38+.081*rise,
+    seat.z-.303-.074*body-.036*rise+.048*release)
    line(n,shoulder,elbow);line(n+1,elbow,hand);line(n+2,hip,knee);line(n+3,knee,heel)
    palette[n+4].makeTranslation(heel.x,heel.y,heel.z)
-   line(n+5,vec(13,side*.337,seat.y-.18,h.rear?seat.z-.115:-.085),heel);const rein=pts[14].copy(hand).lerp(bit,.54)
-   rein.x=side*.274;rein.y-=.038+.023*Math.sin(phase+.71*side)
+   const rein=pts[14].copy(hand).lerp(bit,.51)
+   rein.x=side*(.245-.034*speed);rein.y-=.057-.036*speed+.014*Math.sin(phase+.71*side)
    line(n+6,hand,rein);line(side<0?18:19,rein,bit)
   }
  }
@@ -235,5 +273,5 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   })
   color.needsUpdate=true
  }
- return Object.assign(draw,{mesh,dress})
+ return Object.assign(draw,{mesh,dress,palette})
 }

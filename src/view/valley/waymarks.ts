@@ -53,6 +53,11 @@ export function waymarks(scene:T.Scene,b:Batch){
    for(let i=0;i<5;i++)b.box(...p(u,2.1+i*.4),.34,.4,.34,i%2?green:cream,0,-a)
   }
   b.box(...p(0,top),width*2+.9,1.04,.32,wood,0,-a)
+  for(const k of [-1,1]){
+   b.box(...p(k*width,.33),.58,.91,.61,0x90795c,0,-a)
+   b.box(...p(k*width,.81),.61,.13,.66,0xc8aa7c,0,-a)
+   for(const h of [3.56,4.4,5.99])glyphs.add(new T.IcosahedronGeometry(.059),0x513623,...p(k*width,h,.224))
+  }
   b.box(...p(0,top+.57),width*2+1.3,.15,.52,0x8f462b,0,-a)
   if(row===0)for(const k of [-1,1])for(let i=0;i<3;i++)for(let j=0;j<2;j++)
    glyphs.box(...p(k*(width-.24+i*.33),top-.24+.48*j,.183),.33,.48,.04,(i+j)%2?cream:green,0,-a)
@@ -67,6 +72,7 @@ export function waymarks(scene:T.Scene,b:Batch){
    uv.push(u,1-(row+.995-v*.99)/3)
   }
   indices.push(j,j+1,j+2,j,j+2,j+3)
+  b.box(...p(0,5.016),width*1.9,.062,.085,0x593725,0,-a)
   for(let i=0;i<15;i++){
    const u=(i-7)*width/8
    glyphs.box(...p(u,4.84),width/15,.36,.065,i%2?gold:green,0,-a,Math.PI/4)

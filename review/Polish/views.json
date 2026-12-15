@@ -1,0 +1,134 @@
+[
+  {
+    "name": "cottage",
+    "draws": 48,
+    "triangles": 293722,
+    "geometries": 74
+  },
+  {
+    "name": "mill",
+    "draws": 56,
+    "triangles": 295498,
+    "geometries": 81
+  },
+  {
+    "name": "bridge",
+    "draws": 76,
+    "triangles": 356934,
+    "geometries": 82
+  },
+  {
+    "name": "gate",
+    "draws": 51,
+    "triangles": 312666,
+    "geometries": 83
+  },
+  {
+    "name": "arch",
+    "draws": 61,
+    "triangles": 330698,
+    "geometries": 83
+  },
+  {
+    "name": "canvas",
+    "draws": 63,
+    "triangles": 326500,
+    "geometries": 83
+  },
+  {
+    "name": "stand",
+    "draws": 52,
+    "triangles": 313582,
+    "geometries": 82
+  },
+  {
+    "name": "stride",
+    "draws": 53,
+    "triangles": 313654,
+    "geometries": 83
+  },
+  {
+    "name": "rise",
+    "draws": 53,
+    "triangles": 313654,
+    "geometries": 83
+  },
+  {
+    "name": "air",
+    "draws": 53,
+    "triangles": 313654,
+    "geometries": 83
+  },
+  {
+    "name": "touchdown",
+    "draws": 53,
+    "triangles": 313654,
+    "geometries": 83
+  },
+  {
+    "name": "face",
+    "draws": 52,
+    "triangles": 313582,
+    "geometries": 83
+  },
+  {
+    "name": "stable",
+    "draws": 20,
+    "triangles": 95970,
+    "geometries": 90
+  },
+  {
+    "name": "abbey",
+    "draws": 21,
+    "triangles": 150932,
+    "geometries": 122
+  },
+  {
+    "name": "rail",
+    "draws": 21,
+    "triangles": 142546,
+    "geometries": 130
+  },
+  {
+    "name": "linen",
+    "draws": 18,
+    "triangles": 148808,
+    "geometries": 134
+  },
+  {
+    "name": "festival",
+    "draws": 31,
+    "triangles": 219776,
+    "geometries": 152
+  },
+  {
+    "name": "loop",
+    "draws": 37,
+    "triangles": 168988,
+    "geometries": 161
+  },
+  {
+    "name": "willow",
+    "draws": 17,
+    "triangles": 140640,
+    "geometries": 180
+  },
+  {
+    "name": "village",
+    "draws": 19,
+    "triangles": 147440,
+    "geometries": 186
+  },
+  {
+    "name": "hamlet",
+    "draws": 18,
+    "triangles": 237302,
+    "geometries": 197
+  },
+  {
+    "name": "bell",
+    "draws": 12,
+    "triangles": 208426,
+    "geometries": 197
+  }
+]

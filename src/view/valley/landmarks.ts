@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {B,F,M,halfDeck,deckW,railW,trailX,terrain,millX,millZ,fenceRuns,stoneFence} from '../../world/surface.ts'
+import {pitchedRoof,voussoirs} from '../joinery.ts'
 import {waymarks} from './waymarks.ts'
 import {survey} from '../../world/land.ts'
 import {rocks} from '../../world/planting.ts'
@@ -27,9 +28,11 @@ function grain(maps:Maps,rough=false){
 }
 
 function bell(b:Batch,x:number,y:number,z:number,h:number){
- b.add(new T.CylinderGeometry(.27*h,.44*h,h*.8,12),brass,x,y,z)
- b.add(new T.CylinderGeometry(.46*h,.52*h,h*.12,12),0x985021,x,y-.39*h,z)
- b.add(new T.SphereGeometry(.122*h,8,5),dark,x,y-.54*h,z)
+ const profile=[[.16,.44],[.25,.36],[.31,.04],[.37,-.21],[.51,-.39],[.51,-.45],[.446,-.45],[.32,-.22],[.20,.23],[.016,.27]]
+ b.add(new T.LatheGeometry(profile.reverse().map(([r,v])=>new T.Vector2(r*h,v*h)),16),brass,x,y,z)
+ b.beam([x,y+.3*h,z],[x,y-.54*h,z],.042*h,dark)
+ b.add(new T.SphereGeometry(.119*h,8,5),dark,x,y-.53*h,z)
+ for(const [r,v] of [[.265,.31],[.496,-.395]])b.add(new T.TorusGeometry(r*h,.026*h,4,18),0x985021,x,y+v*h,z,Math.PI/2)
  b.box(x,y+h*.6,z,.08*h,.58*h,.08*h,iron)
 }
 function arch(scene:T.Scene,maps:Maps){
@@ -37,14 +40,12 @@ function arch(scene:T.Scene,maps:Maps){
  const b=new Batch(),r=span/2+.69
  for(const side of [-1,1]){
   for(let j=0;j<17;j++){
-   b.box(x+r*side,y-3.4+j,z,1.66+.32*Math.cos(j*.45),.98,2.84,choose(j+5),.012,j*.012,.01)
+   b.box(x+r*side,y-3.4+j,z,1.66+.19*Math.cos(j*.45),.991,2.84,choose(j+5),0,j*.005)
+   if(!j)b.box(x+r*side,y+4.48,z,1.47,16.68,2.65,dark)
   }
   for(const top of [0,2,11.48,12.8])b.box(x+r*side,y+top,z,2.21,.49,3.04,cream)
  }
- for(let i=0;i<17;i++){
-  const angle=(i+.5)*Math.PI/17
-  b.box(x+Math.cos(angle)*r,y+height-3.84+r*Math.sin(angle),z,i===8?2.17:1.58,.744,3.1,choose(i+3),0,0,angle)
- }
+ voussoirs(b,x,y+height-3.84,z,r,1.58,3.1,17,stone)
  b.box(x,y+12.8,z,span+.14,.49,.43,wood)
  bell(b,x,y+10.68,z,2.53)
  const m=b.finish(scene,false,grain(maps,true));m.name='Bell arch'
@@ -85,31 +86,52 @@ export function mill(scene:T.Scene,maps:Maps,x=millX,z=millZ,y=terrain(x,z)){
  const wheel=new T.Group()
  wheel.position.set(x,y+hub,z+4.88);scene.add(wheel)
  const hubMesh=new Batch()
+ // A handrail on the maintenance deck, anchored by the diagonal struts.
+ for(let j=0;j<24;j++){
+  const a=j*tau/24,next=a+tau/24
+  const p=(t:number,h:number)=>[x+4.24*Math.sin(t),y+h,z+4.24*Math.cos(t)]
+  hubMesh.beam(p(a,4.22),p(a,5.29),.064,oak)
+  hubMesh.beam(p(a,5.27),p(next,5.27),.065,wood)
+ }
+ hubMesh.finish(scene,false,grain(maps))
+
  hubMesh.beam([0,0,-2.6],[0,0,.54],.64,wood)
  hubMesh.beam([0,0,.51],[0,0,.81],.41,brass)
- hubMesh.finish(wheel)
+ const canvas=new Batch()
  for(let i=0;i<4;i++){
-  const s=new Batch()
   const reach=survey.mill.reach
-  s.box(0,reach*.5,0,.29,reach,.29,dark)
+  const blade=new Batch()
+  blade.box(0,reach*.5,0,.29,reach,.29,dark)
   for(let j=0;j<18;j++){
-   const v=3.01+j*.57
-   s.box(.98,v,.05,2.59,.09,.11,wood)
-   if(i===0||j<15)s.box(1.06,v,.014,2.02,.59,.035,i===0?red:0xffe6b3,0,.045*Math.cos(j),.012)
+   const v=3.01+j*.563
+   blade.box(.98,v,.072,2.59,.09,.11,wood)
   }
-  for(let j=1;j<=4;j++)s.box(j*.523,7.86,.09,.066,9.81,.09,oak)
-  const sail=s.finish(wheel)
-  sail.rotation.z=Math.PI*.5*i
+  for(let j=1;j<=4;j++)blade.box(j*.523,7.8,.13,.066,9.81,.09,oak)
+  // A single billowed surface behind the lattice, with no overlapping panels.
+  const sail=new T.PlaneGeometry(2.02,i===0?9.74:8.3,6,18),p=sail.attributes.position
+  for(let k=0;k<p.count;k++){
+   const u=sail.attributes.uv.getX(k),v=sail.attributes.uv.getY(k)
+   p.setZ(k,-.027-.186*Math.sin(u*Math.PI)*Math.sin(v*Math.PI))
+  }
+  sail.computeVertexNormals()
+  const cloth=new Batch()
+  cloth.add(sail,i===0?red:0xffe6b3,1.077,i===0?7.83:7.11,0)
+  hubMesh.append(blade,Math.PI*.5*i)
+  canvas.append(cloth,Math.PI*.5*i)
  }
+ hubMesh.finish(wheel)
+ canvas.finish(wheel,true,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
  return wheel
 }
 function cottages(scene:T.Scene,maps:Maps){
  for(const [x,s,r,a] of survey.houses){
   const b=new Batch()
   b.box(0,1.37,0,8,5.44,5.7,0xf2d3a3)
+  pitchedRoof(b,0,4.09,0,2.85,4,.78,Math.PI/2,0xdcb987,0x954429,oak)
+  b.box(0,-.67,0,8.17,1.95,5.84,0x83705b)
   for(const side of [-1,1]){
-   b.box(0,5.18,side*1.62,9.26,.33,4.37,0x864129,-side*.656)
-   for(let k=0;k<9;k++)b.box(0,6.58-k*.322,side*(.075+k*.412),9.32,.118,.23,0xa05133,-side*.65)
+   for(const k of [-1,1])b.box(k*3.91,2.08,2.79*side,.25,4.12,.26,oak)
+   for(let j=-6;j<=6;j++)if(Math.abs(j)>1)b.box(j*.61,.26,2.91*side,.596,.46,.15,stone[Math.abs(j)%5])
    for(let j=-1;j<=1;j++){
     b.box(2.55*j,1.64,2.9*side,1.09,j?1.42:3.38,.15,0x3c3326)
     b.box(2.55*j,1.64,2.9*side,.082,j?1.44:3.4,.24,wood)
@@ -126,9 +148,15 @@ function cottages(scene:T.Scene,maps:Maps){
      b.box(0,.08,3.33*side,1.8,.28,.82,0xac9677)
     }
    }
-   b.add(new T.CylinderGeometry(3.22,3.22,.23,3,1,false,Math.PI/2),0xcfb080,side*3.89,3.76,0,0,0,Math.PI/2)
+   for(const k of [-1,1]){
+    b.box(4*side,1.94,k*1.34,.12,1.54,1.23,dark)
+    b.box(4.08*side,1.94,k*1.34,.08,1.31,1,0x66828a)
+    b.box(4.14*side,1.94,k*1.34,.07,1.4,.082,cream)
+    b.box(4.14*side,1.94,k*1.34,.07,.085,1.13,cream)
+    b.box(4.12*side,1.16,k*1.34,.41,.133,1.42,oak)
+   }
   }
-  for(let j=0;j<13;j++)b.box(j*.61-3.66,.26,2.86,.596,.46,.15,stone[j%5])
+  b.box(-2.3,7.48,-.98,.72,.045,.81,dark)
   b.box(-2.3,5.59,-.98,.9,3.72,1,0xcba57b)
   b.box(-2.3,7.32,-.98,1.07,.29,1.2,0x764334)
   const m=b.finish(scene,false,grain(maps,true))
@@ -187,14 +215,18 @@ export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
   for(let j=0;j<=10;j++){
    const z=-a-j*halfDeck/5
    b.box(x,.46,z,.25,1.77,.24,wood)
-   b.box(x,1.23,z,.27,.12,.27,iron)
+   b.box(x,1.23,z,.272,.12,.272,iron)
    b.box(x,1.36,z,.256,.13,.265,0xbb8247)
+   b.box(x,1.45,z,.31,.071,.318,oak)
+   b.box(x,.31,z,.268,.092,.263,iron)
+   b.add(new T.CylinderGeometry(.17,.21,.128,4),0xbe8251,x,1.536,z,0,.785)
    if(j<10)b.beam([x,.18,z],[x,1.05,z-halfDeck/5],.067,oak)
    for(const v of [.24,1.03])b.box(x-.138*side,v,z,.04,.094,.094,dark)
    if(j%5===0){
     for(let k=0;k<6;k++)for(let l=0;l<3;l++)masonry.box(x,-.46-k*.46,z+(l-1)*.865+k%2*.19,1.26,.45,.83,choose(k+l))
    }
   }
+  b.box(x,1.185,-B,.219,.083,halfDeck*2+.19,oak)
   for(const y of [.21,1.07])b.box(x,y,-B,.155,.17,halfDeck*2,wood)
   b.box(x,-.27,-B,.32,.38,halfDeck*2+.42,dark)
   post(x,0,-a,3.97,true);streamers.banner(x,3.87,-a,side>0)

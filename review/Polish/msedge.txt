@@ -1,0 +1,17 @@
+
+> wildrein@0.1.0 test:e2e
+> playwright test tests/chase.spec.ts tests/mustang.spec.ts
+
+
+Running 6 tests using 1 worker
+
+(node:16028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\chase.spec.ts:22:1 › chase is opt-in, supports orbit, recenter and reload, reuses one rider (9.5s)
+  ok 2 tests\chase.spec.ts:57:1 › chase handles a whinny, high speed, rails, overhead flags and recovery (5.7s)
+  ok 3 tests\chase.spec.ts:119:1 › touch camera works in all three grids and on tour with safe graphics (6.2s)
+  ok 4 tests\mustang.spec.ts:7:1 › study controls drive the live skin, both leads, pause and quarter speed (1.1s)
+  ok 5 tests\mustang.spec.ts:47:2 › offline Polish embeds the Mustang and needs no network (1.8s)
+  ok 6 tests\mustang.spec.ts:47:2 › offline Mustang-Study embeds the Mustang and needs no network (759ms)
+
+  6 passed (27.5s)
