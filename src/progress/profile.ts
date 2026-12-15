@@ -32,5 +32,5 @@ export function valid(p:Profile){
   Array.isArray(p.medals)&&p.medals.length===3&&p.medals.every(i=>n(i,6))&&Array.isArray(p.best)&&p.best.length===3&&p.best.every(i=>Number.isFinite(i)&&i>=0)&&
   (p.posts===undefined||n(p.posts,7)&&!!(p.posts&1))&&[p.sketch,p.challenge].every(v=>v===undefined||typeof v==='boolean')&&
   ['rise','bridge','village','bank','island','mill'].includes(p.ground)&&!!s&&['auto','safe','balanced','high'].includes(s.quality)&&
-  n(s.camera,1)&&n(s.fov,80)&&s.fov>=50&&[s.mute,s.comfort,s.zoom,s.assist,s.dwell].every(v=>typeof v==='boolean')
+  n(s.camera,2)&&n(s.fov,80)&&s.fov>=50&&[s.mute,s.comfort,s.zoom,s.assist,s.dwell].every(v=>typeof v==='boolean')
 }

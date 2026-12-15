@@ -1,3 +1,4 @@
+import {Chase} from './chase.ts'
 import * as T from 'three'
 import {clamp} from '../world/surface.ts'
 import type {RideState} from '../ride/horse.ts'
@@ -11,6 +12,7 @@ export class RiderCamera {
  pitch=0
  low=0
  bob=0
+ private chase=new Chase()
  private height=NaN
  private speed=0
  private lookX=0
@@ -21,16 +23,21 @@ export class RiderCamera {
  }
  center(){this.lookX=this.lookY=0}
  reset(){
-  this.center();this.yaw=this.pitch=this.speed=0;this.height=NaN
+  this.chase.reset();this.center();this.yaw=this.pitch=this.speed=0;this.height=NaN
  }
- update(h:RideState,elapsed:number){
+ update(h:RideState,elapsed:number,racing=h.racing){
   const a=1-Math.exp(-14*elapsed),cam=this.camera
   this.yaw+=(this.lookX-this.yaw)*a
   this.pitch+=(this.lookY-this.pitch)*a
-  this.low+=(this.mode-this.low)*(1-Math.exp(-8*elapsed))
+  this.low+=((this.mode===1?1:0)-this.low)*(1-Math.exp(-8*elapsed))
   if(!isFinite(this.height))this.height=h.y
   this.height+=(h.y-this.height)*(1-Math.exp(-(h.grounded?19:36)*elapsed))
   this.speed+=(Math.abs(h.speed)-this.speed)*(1-Math.exp(-4*elapsed))
+  if(this.mode===2&&!h.rear){
+   this.bob=this.chase.follow(cam,h,elapsed,this.yaw,this.pitch,this.fov,this.speed,this.comfort,this.zoom,racing)
+   return
+  }
+  this.chase.reset()
   const phase=h.cycle*Math.PI*2
   const motion=this.comfort?0:Math.min(1,this.speed/7)
   this.bob=motion===0?0:motion*(.017*Math.sin(phase-.63)+.006*Math.sin(phase*2+.2))

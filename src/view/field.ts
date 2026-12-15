@@ -7,7 +7,28 @@ import {silks} from './silks.ts'
 import type {Sprint} from '../race/race.ts'
 import type {RideState} from '../ride/horse.ts'
 import {station} from '../race/course.ts'
-import {clamp} from '../world/surface.ts'
+import {clamp,ease} from '../world/surface.ts'
+
+// Fade the closest trailing rivals as they cross the sightline. A screen-space
+// pattern keeps depth testing intact and doesn't need sorted transparent geometry.
+function cutaway(material:T.Material){
+ const compile=material.onBeforeCompile.bind(material)
+ material.onBeforeCompile=(shader,renderer)=>{
+  compile(shader,renderer)
+  shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
+   if(opacity<1. && fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>opacity)discard;
+  `)
+ }
+}
+
+export function coverage(eye:T.Vector3,player:RideState,rival:RideState){
+ const x=eye.x-player.x,z=eye.z-player.z,d=Math.hypot(x,z)
+ if(d<1)return 1
+ const rx=rival.x-player.x,rz=rival.z-player.z
+ const along=(rx*x+rz*z)/d,side=Math.abs(rx*z-rz*x)/d
+ const separation=Math.hypot(rx-x,rz-z)
+ return ease(Math.min((separation-1.95)/1.2,Math.max((side-.74)/.65,(1.85-along)/.85)))
+}
 
 // Only the two reduced index sets travel with the course. The five mounts share Sienna's vertices.
 export async function fieldIndices(){
@@ -27,7 +48,6 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
  asset.scene.traverse(o=>{if(o instanceof T.SkinnedMesh)sources.push(o)})
  const all=mergeGeometries(sources.map(o=>o.geometry)),p=all.attributes.position
  const original=all.attributes.color
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.74,side:T.DoubleSide})
  const dust=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:
   'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.115,.053,.014,.59*(1.-smoothstep(.03,1.,dot(v,v))));}'})
@@ -68,14 +88,16 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    g.setAttribute('color',color);g.setIndex(index)
    return g
   })
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.74,side:T.DoubleSide})
   mesh.geometry=versions[0];mesh.material=material
   const rider=silks(m.root,m.motion.b,id)
+  cutaway(material);cutaway(rider.mesh.material)
   const contact=new T.Mesh(plane,dust)
   contact.scale.set(.78,1,1.67);scene.add(contact)
-  return {m,mesh,rider,versions,contact,state:{...{} as RideState}}
+  return {m,mesh,rider,versions,contact,material,state:{...{} as RideState}}
  })
  let count=0
- const draw=(race:Sprint,alpha:number,safe:boolean)=>{
+ const draw=(race:Sprint,alpha:number,safe:boolean,eye?:T.Vector3)=>{
   const player=race.player.h,time=(race.tick+181+alpha)/60
   support.visible=!!player.rear
   if(support.visible){
@@ -89,7 +111,9 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    const e=race.pack[i+1],a=e.prev,b=e.h
    const {m,rider,versions,contact,mesh,state}=row
    const r=Math.hypot(b.x-player.x,b.z-player.z)
-   contact.visible=m.root.visible=r<190&&!e.delay
+   const opacity=eye&&r<16?coverage(eye,player,b):1
+   row.material.opacity=rider.mesh.material.opacity=opacity
+   contact.visible=m.root.visible=r<190&&!e.delay&&opacity>.01
    if(!m.root.visible)continue
    const far=r>(safe?3.5:19)
    mesh.geometry=versions[far?1:0]

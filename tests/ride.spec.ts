@@ -11,6 +11,8 @@ test('mounted controls and settings',async({page})=>{
  await expect(page.locator('#gait')).toHaveText(/jump/i)
  await page.keyboard.up('w')
  await page.keyboard.press('c')
+ await expect(page.locator('#toast')).toContainText('Chase')
+ await page.keyboard.press('c')
  await expect(page.locator('#toast')).toContainText('Body')
  await page.keyboard.press('p')
  await page.getByLabel('Comfort mode').check()

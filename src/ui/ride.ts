@@ -29,6 +29,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <div id="pages"><button data-page="ridePage">Ride</button><button data-page="controlsPage">Controls</button><button data-page="soundPage">Sound & HUD</button></div>
  <div id="settingsBody"><div id="ridePage">
  <p>Jump the rain pool and split rail. Duck under the oak and hanging canvas. Follow the gold arrows around the orchard. Cross the checked line at Stable Rise to finish.</p>
+ <label>Camera<select id="cameraMode"><option value="0">Head · First person</option><option value="2">Chase · Third person</option><option value="1">Body · First person</option></select></label>
  <label>Comfort mode <input type="checkbox" id="comfort"></label>
  <label>Speed zoom <input type="checkbox" id="zoom" checked></label>
  <label>Field of view <output id="degrees">62°</output><input type="range" min="50" max="80" id="fov" value="62"></label>

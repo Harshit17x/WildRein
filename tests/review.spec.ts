@@ -5,6 +5,7 @@ test('body camera and settings fit the 821 by 462 player',async({page})=>{
  await page.goto('./?review')
  await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.press('c')
+ await page.keyboard.press('c')
  await page.waitForFunction(()=>(window as any).rideReview.view.low>.99)
  await expect(page.locator('#toast')).toContainText('Body camera')
  await page.screenshot({path:'.cache/qa/body.png'})

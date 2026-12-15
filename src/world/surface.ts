@@ -128,10 +128,10 @@ export class Course {
   return {height,normal:{x:dx*l,y:l,z:dz*l},material,valid:material!=='water',layer:material==='wood'?'deck':'land'}
  }
  // Segment against expanded boxes. Return the first entering face, including diagonal passes.
- sweep(from:Point,to:Point,r:number,clearsRail=false){
+ sweep(from:Point,to:Point,r:number,clearsRail=false,solids?:Obstacle[]){
   let best=2,nx=0,nz=0,kind:Obstacle['kind']|undefined
   const dx=to.x-from.x,dz=to.z-from.z
-  for(const o of (Math.min(from.z,to.z)<-250?orchardObstacles:obstacles)){
+  for(const o of solids??(Math.min(from.z,to.z)<-250?orchardObstacles:obstacles)){
    if(o.kind==='jump'&&clearsRail)continue
    const l=o.x1-r,h=o.x2+r,b=o.z1-r,t=o.z2+r
    if(Math.max(from.x,to.x)<l||Math.min(from.x,to.x)>h||Math.max(from.z,to.z)<b||Math.min(from.z,to.z)>t)continue

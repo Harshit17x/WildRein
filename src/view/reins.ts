@@ -35,6 +35,7 @@ export function reins(root:T.Group,b:Record<string,T.Bone>){
   return {grip,ribbon,g,side,bit:b['Bit'+name],socket:b['Hand'+name],attribute:g.getAttribute('position') as T.BufferAttribute}
  })
  function pose(h:RideState,time:number,motion:number,low:number){
+  if(!links[0].grip.visible)return
   inv.copy(root.matrixWorld).invert()
   for(const {side,grip,bit,socket,g,attribute} of links){
    const tug=Math.max(0,h.turn*side),speed=Math.min(1,Math.abs(h.speed)/12)

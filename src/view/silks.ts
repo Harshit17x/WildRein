@@ -160,7 +160,7 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   tmp.quaternion.setFromUnitVectors(up,v.normalize());tmp.updateMatrix();palette[i].copy(tmp.matrix)
  }
  let glance=0
- function draw(h:RideState,t:number,all:Entry[],e:Entry,low:boolean){
+ function draw(h:RideState,t:number,all:Entry[]|undefined,e:Entry|undefined,low:boolean){
   mesh.geometry=low?far:near
   mesh.castShadow=!low
   inv.copy(root.matrixWorld).invert()
@@ -178,8 +178,8 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   seat.x+=.012*h.lead*Math.cos(phase)*speed
   palette[0].makeRotationFromEuler(tmp.rotation.set(lean,0,bank,'ZXY')).setPosition(seat)
   const neck=vec(1,0,.575,-.019).applyMatrix4(palette[0])
-  const close=id&&all.find(r=>r!==e&&r.s>e.s-4&&r.s<e.s+.6&&Math.abs(e.d-r.d)<4.7)
-  const look=close&&Math.sin(t*2+id)>.02?-Math.sign(close.d-e.d)*1.01:0
+  const close=id&&e&&all?.find(r=>r!==e&&r.s>e.s-4&&r.s<e.s+.6&&Math.abs(e.d-r.d)<4.7)
+  const look=e&&close&&Math.sin(t*2+id)>.02?-Math.sign(close.d-e.d)*1.01:0
   glance+=(look-glance)*.105
   palette[1].makeRotationFromEuler(tmp.rotation.set(lean*.19+.022*Math.sin(t*2.1),glance-h.turn*.56,bank*.48,'YXZ')).setPosition(neck)
   const tie=vec(2,0,.058,.088).applyMatrix4(palette[1])
@@ -212,5 +212,28 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
    line(n+6,hand,rein);line(side<0?18:19,rein,bit)
   }
  }
- return Object.assign(draw,{mesh})
+ // Match the stable's jacket and stitching. Cache vertex indices once so
+ // changing kit doesn't rebuild the animated rider or recolour skin and tack.
+ let outfit=-1
+ const masks:number[][]=[[],[]]
+ function dress(style:number){
+  if(style===outfit||id!==0)return
+  const color=near.attributes.color
+  if(outfit===-1){
+   const c=new T.Color()
+   for(let i=0;i<color.count;i++){
+    const hex=c.fromBufferAttribute(color,i).getHex()
+    if(hex===riders[0].silk)masks[0].push(i)
+    if(hex===riders[0].trim)masks[1].push(i)
+   }
+  }
+  outfit=style
+  const colors=[[0x375753,0x9cbab2],[0xa65839,0xffbf61],[0x36468a,0xfce2a3]][style]
+  colors.forEach((hex,k)=>{
+   const c=new T.Color(hex)
+   for(const i of masks[k])color.setXYZ(i,c.r,c.g,c.b)
+  })
+  color.needsUpdate=true
+ }
+ return Object.assign(draw,{mesh,dress})
 }

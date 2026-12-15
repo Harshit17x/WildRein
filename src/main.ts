@@ -14,6 +14,7 @@ import { obstacles } from './view/efforts.ts'
 import { mount, mareAsset } from './view/horse.ts'
 import { mount as proxy } from './view/proxy.ts'
 import { study } from './view/study.ts'
+import {wake} from './view/wake.ts'
 import { RiderCamera } from './view/camera.ts'
 import { RideSound } from './audio/ride.ts'
 import {mapped,options,usesTouch,keyName} from './ui/options.ts'
@@ -96,6 +97,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const ui=hud(game,trail,duck=>audio.signal(duck))
  const panel=sprintHud(game),entry=$<HTMLButtonElement>('raceEntry')
  let race:Sprint|undefined,stage:ReturnType<typeof track>|undefined,group:ReturnType<typeof field>|undefined
+ let effects3p:ReturnType<typeof wake>|undefined
  let playerSilks:ReturnType<typeof silks>|undefined
  function trackside(visible:boolean){
   if(!mare||!playerSilks||playerSilks.mesh.visible===visible)return
@@ -252,7 +254,22 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   Object.assign(h,recover?trail.recover():horse());Object.assign(prev,h);view.reset()
   clear();ui.reset();effects.reset();if(recover)lookout.reset()
  }
- function camera(){view.mode=1-view.mode;ui.say(view.mode?'Body camera':'Head camera')}
+ const selector=$<HTMLSelectElement>('cameraMode')
+ function labelView(){
+  game.classList.toggle('chase',view.mode===2)
+  canvas.setAttribute('aria-label',view.mode===2?'Third-person horseback view':'First-person horseback view')
+ }
+ function camera(mode=(view.mode+2)%3){
+  if(mode===view.mode)return
+  view.mode=mode;selector.value=String(mode);labelView()
+  view.reset()
+  const label=['Head camera','Body camera','Chase camera'][mode]
+  if(!session.paused){
+   if(race)panel.message(label,race.tick)
+   else ui.say(label)
+  }
+ }
+ selector.onchange=()=>camera(Number(selector.value))
  function mute(){
   audio.setMute(!audio.muted)
   $('mute').classList.toggle('off',audio.muted)
@@ -272,7 +289,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  $('pause').onclick=()=>pause()
  $('resume').onclick=resume
  $('restart').onclick=()=>{if(yard.active)yard.close();reset();resume()}
- $('view').onclick=camera
+ $('view').onclick=()=>camera()
  $('mute').onclick=mute
  $<HTMLInputElement>('comfort').onchange=()=>{
   view.comfort=$<HTMLInputElement>('comfort').checked
@@ -287,7 +304,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const initial=store.p.settings
  if(!store.p.revision&&matchMedia('(prefers-reduced-motion: reduce)').matches)initial.comfort=true
  quality.value=initial.quality;view.fov=initial.fov;view.zoom=initial.zoom;view.comfort=initial.comfort
- view.mode=initial.camera;check('fov').value=String(initial.fov);$('degrees').textContent=initial.fov+'°'
+ view.mode=initial.camera;selector.value=String(view.mode);check('fov').value=String(initial.fov);$('degrees').textContent=initial.fov+'°'
  for(const id of ['comfort','zoom','assist','dwell'] as const)check(id).checked=initial[id]
  check('zoom').disabled=view.comfort
  if(initial.mute)mute()
@@ -517,10 +534,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(h.rear)frame.rear=prev.rear+(h.rear-prev.rear)*alpha
   const time=((race?race.tick+181:h.tick)+alpha)/60
   ui.instruments(h)
-  view.update(frame,elapsed)
+  view.update(frame,elapsed,!!race)
   if(race&&stage){
    stage.update(view.camera.position,race.player.s,time,!renderer.shadowMap.enabled)
-   if(!race.tour)group?.draw(race,alpha,!renderer.shadowMap.enabled)
+   if(!race.tour)group?.draw(race,alpha,!renderer.shadowMap.enabled,view.mode===2&&!frame.rear?view.camera.position:undefined)
    panel.update(race,duck=>audio.signal(duck))
   }else if(mystery.river){
    mystery.draw(view.camera.position,elapsed)
@@ -538,11 +555,16 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    applied=store.p.revision;dress?.(store.p);yard.warning()
   }
   $('visit').hidden=mystery.on||!!race
+  const chase=view.mode===2&&!frame.rear,external=chase||!!frame.rear
+  if(external&&mare)playerSilks??=silks(mare.root,mare.motion.b,0)
+  if(chase&&mare)effects3p??=wake(mare.root)
+  trackside(external)
   drawHorse(frame,time,view.comfort?.26:1,view.low)
-  if(race&&playerSilks){
-   trackside(!!frame.rear)
-   if(playerSilks.mesh.visible)playerSilks(frame,time,race.pack,race.player,false)
+  if(external&&playerSilks){
+   playerSilks.dress(store.p.outfit)
+   playerSilks(frame,time,race?.pack,race?.player,false)
   }
+  effects3p?.(frame,chase,!view.comfort&&quality.value!=='safe',view.yaw)
   audio.update(h)
   renderer.render(race&&stage?stage.scene:mystery.river?mystery.scene!:scene,view.camera)
   if(race?.result){
@@ -559,7 +581,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(first){
    first=false;portal?.loaded();changed();diagnostics.ms=performance.now()
-   canvas.setAttribute('aria-label','First-person horseback view')
+   labelView()
    performance.mark('ride-ready')
   }
   if(debug){
