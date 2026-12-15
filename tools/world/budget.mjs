@@ -12,10 +12,10 @@ for(const path of (await readdir('dist',{recursive:true,withFileTypes:true})).fi
 const pack=await readFile('public/packs/mustang/sienna.glb.gz')
 assert.ok((await readFile('dist/packs/mustang/sienna.glb.gz')).equals(pack))
 const total=files.reduce((n,f)=>n+f.bytes,0),transferEstimate=files.reduce((n,f)=>n+f.encoded,0)
-const offline=await readFile('output/Wildrein-Phase-6.html')
+const offline=await readFile('output/Wildrein-Phase-7.html')
 const stats={total,transferEstimate,horse:pack.length,offline:offline.length,sha256:createHash('sha256').update(offline).digest('hex')}
 console.log(stats)
 assert.ok(total<=8e6&&transferEstimate<=4e6&&pack.length<=2.4e6)
 assert.ok(files.filter(f=>f.name.endsWith('.bin')).length===8&&files.filter(f=>f.name.endsWith('.webp')).length===4)
 assert.ok(offline.includes(pack.toString('base64')))
-await writeFile('review/P06/budget.json',JSON.stringify({...stats,files},null,2))
+await writeFile('review/P07/budget.json',JSON.stringify({...stats,files},null,2))

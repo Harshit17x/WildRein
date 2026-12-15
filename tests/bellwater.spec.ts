@@ -67,7 +67,7 @@ test('muted touch, dwell, late turn, pause and safe reload on the far bank',asyn
   expect(await page.evaluate(()=>(window as any).rideReview.h.tick)).toEqual(tick)
   await page.locator('#resume').tap()
   await stop(page,0,-62)
-  await page.screenshot({path:'review/P06/touch-ford.png'})
+  await page.screenshot({path:'review/P07/touch-ford.png'})
   await page.reload()
   await expect(page.locator('#find')).toContainText('Ring')
   expect(await page.evaluate(()=>{const r=(window as any).rideReview;return [r.h.z,r.mystery.ford.active]})).toEqual([-101,false])
