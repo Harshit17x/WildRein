@@ -6,7 +6,7 @@ import {cellIds,survey,sight,stages,millHeight,archHeight} from '../../src/world
 import {millX,millZ} from '../../src/world/surface.ts'
 const out='public/packs/valley/'
 await mkdir(out,{recursive:true})
-await mkdir('review/P03',{recursive:true})
+await mkdir('review/P07.2',{recursive:true})
 const browser=await chromium.launch({channel:'chrome'})
 try{
  const page=await browser.newPage()
@@ -37,5 +37,5 @@ for(const id of cellIds){
  await writeFile(out+'meadow'+id+'.bin',bytes)
 }
 const table=stages.slice(0,3).map(s=>({s,mill:sight(s,millX,-millZ,millHeight),bell:sight(s,survey.arch.x,survey.arch.s,archHeight)}))
-await writeFile('review/P03/survey.json',JSON.stringify(table,null,2))
+await writeFile('review/P07.2/survey.json',JSON.stringify(table,null,2))
 if(table.some(t=>t.mill.min<=0||t.bell.min<=0))throw Error('obstructed sightline')

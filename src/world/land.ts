@@ -1,14 +1,17 @@
 import survey from '../../assets-src/valley/survey.json' with {type:'json'}
-import {B,F,M,terrain,ease,halfDeck,trailX,trailWidth,millX,millZ} from './surface.ts'
+import {B,F,M,roadDistance,terrain,ease,halfDeck,trailX,trailWidth,millX,millZ} from './surface.ts'
 export {survey}
 export const chunk=64
 export const cellIds=[-1,0,1,2,3,4,5]
+// Indexed terrain strips require identical row widths. The loop needs extra
+// samples only on the west side, up to 46 metres from the main track.
+const offsets=[-330,-240,-180,-140,-115,-99,-86,-76,-67,
+ ...Array.from({length:26},(_,i)=>-62+i*2),-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,
+ 0,1,2,3,4,5,6,7,8,9,10,12,14,16,19,22,25,29,34,39,44,49,54,60,67,76,86,99,115,140,180,240,330]
 export function columns(s:number){
- const sides=[0,1,2,3,4,5,6,7,8,9,10,12,14,16,19,22,25,29,34,39,44,49,54,60,67,76,86,99,115,140,180,240,330]
  const c=trailX(s)
- return Array.from({length:sides.length*2-1},(_,j)=>{
-  const k=j-sides.length+1
-  const x=c+Math.sign(k)*sides[Math.abs(k)]
+ return offsets.map(offset=>{
+  const x=c+offset
   return [x,terrain(x,-s),-s] as const
  })
 }
@@ -17,7 +20,7 @@ export function bypass(s:number){
  return 2.1+5.84*t
 }
 export function verge(x:number,s:number){
- const d=Math.abs(x-trailX(s))
+ const d=roadDistance(x,s)
  return Math.min(d-trailWidth(s),Math.abs(s-F)<32?Math.abs(d-bypass(s))-1.66:Infinity)
 }
 export function allowed(x:number,s:number,r:number){

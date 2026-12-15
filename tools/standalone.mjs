@@ -14,7 +14,7 @@ assert(!/<\/script/i.test(js))
 const bytes=await readFile('public/packs/mustang/sienna.glb.gz')
 const html=entry.replace('</body>',()=>'<script type="application/octet-stream" id="mare-bytes">'+bytes.toString('base64')+'</script></body>').replace(script[0],()=>'<script type="module">'+js+'</script>').replace(style[0],()=>'<style>'+css+'</style>')
 await mkdir('output',{recursive:true})
-const file='output/Wildrein-Phase-7.1.html'
+const file='output/Wildrein-Phase-7.2.html'
 const pack={}
 for(const name of (await readdir('public/packs/valley')).sort())pack[name]=(await readFile('public/packs/valley/'+name)).toString('base64')
 const standalone=html.replace('</body>',()=>'<script type="application/json" id="valley-data">'+JSON.stringify(pack)+'</script></body>')

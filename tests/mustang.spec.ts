@@ -43,7 +43,7 @@ test('study controls drive the live skin, both leads, pause and quarter speed',a
  expect(results.landed).toBe(true)
  expect(errors).toEqual([])
 })
-for(const [file,label] of [['Phase-7.1','#gait'],['Mustang-Study','#orbit']]){
+for(const [file,label] of [['Phase-7.2','#gait'],['Mustang-Study','#orbit']]){
  test('offline '+file+' embeds the Mustang and needs no network',async({page,context})=>{
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -51,7 +51,7 @@ for(const [file,label] of [['Phase-7.1','#gait'],['Mustang-Study','#orbit']]){
   await context.setOffline(true)
   await page.goto(pathToFileURL('output/Wildrein-'+file+'.html').href)
   await expect(page.locator(label)).toBeVisible()
-  if(file==='Phase-7.1'){
+  if(file==='Phase-7.2'){
    await page.keyboard.down('w')
    await expect(page.locator(label)).toHaveText(/walk|trot|canter|gallop/i)
   }else{

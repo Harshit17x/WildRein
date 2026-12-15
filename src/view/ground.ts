@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {B,F,halfDeck,trailX,trailWidth,ease,terrain} from '../world/surface.ts'
+import {B,F,roadDistance,halfDeck,trailX,trailWidth,ease,terrain} from '../world/surface.ts'
 import {cellIds,columns,bypass,chunk,survey} from '../world/land.ts'
 import {meshData,randomSource} from './geometry.ts'
 import type {Maps} from './valley/assets.ts'
@@ -52,7 +52,7 @@ export function ground(scene:T.Scene,maps:Maps){
     const v=.41+.17*Math.sin(.23*x+.041*s)+.21*Math.sin(x*.12-s*.34)+.25*rand()
     const color=moss.clone().lerp(hay,v).lerp(blue,.73*mound).multiplyScalar(1-.3*mound)
     c.push(color.r,color.g,color.b)
-    uv.push(side,trailWidth(s),bypass(s),ease((33-Math.abs(s-F))/11))
+    uv.push(roadDistance(x,s),trailWidth(s),bypass(s),ease((33-Math.abs(s-F))/11))
     if(j&&k>=n)idx.push(k-n-1,k-n,k,k-n-1,k,k-1)
    }
   }

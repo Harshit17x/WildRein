@@ -5,7 +5,7 @@ import { local } from './platform/local.ts'
 import { Actions,rideKeys } from './input/actions.ts'
 import { horse,stepHorse,type RideEvent } from './ride/horse.ts'
 import { Lookout } from './ride/lookout.ts'
-import { Trail } from './ride/trail.ts'
+import { Trail,length as trailLength } from './ride/trail.ts'
 import { world } from './world/surface.ts'
 import { landscape,type Maps } from './view/valley/assets.ts'
 import { valley } from './view/valley.ts'
@@ -30,7 +30,6 @@ import {Sprint} from './race/race.ts'
 import {field,fieldIndices} from './view/field.ts'
 import {track} from './view/sprint.ts'
 import {sprintHud} from './ui/sprint.ts'
-import {M,trailX} from './world/surface.ts'
 
 const game=$('game')
 const canvas=document.createElement('canvas')
@@ -101,7 +100,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  function pause(reason:'blur'|'hidden'|'menu'|'context'='menu'){
   if(map.book.open)map.close()
-  if(panel.podium.open&&reason!=='context')return
+  if(ui.home.open||panel.podium.open&&reason!=='context')return
   session.pause(reason);clear();audio.setMute(audio.muted,true)
   if(!menu.open)menu.showModal()
   if(document.pointerLockElement)document.exitPointerLock()
@@ -126,8 +125,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   clear();Object.assign(prev,h);view.reset();ui.reset();trail.reset();lookout.reset();effects.reset()
  })
  $('quitQuest').onclick=()=>{mystery.leave();resume()}
+ function placeAtMill(){
+  trail.reset();trail.next=3
+  Object.assign(h,trail.recover());Object.assign(prev,h);view.reset();ui.reset()
+ }
  if(store.p.ground==='mill'){
-  Object.assign(h,horse(trailX(M-5),-M+5,Math.PI));trail.next=3;Object.assign(prev,h)
+  placeAtMill()
  }
  mystery.restore()
  function visit(){
@@ -140,7 +143,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(post===0||post===1){
    reset()
    if(post===1){
-    Object.assign(h,horse(trailX(M-5),-M+5,Math.PI));trail.next=3;Object.assign(prev,h)
+    placeAtMill()
     store.change(p=>{p.ground='mill'})
    }
   }else void enter(id,tour)
@@ -169,7 +172,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   entry.blur()
  }
  async function enter(id=0,tour=false){
-  if(yard.active||mystery.on||loading||race||!mare||session.paused)return
+  if(yard.active||mystery.on||loading||race||!mare||session.paused||ui.home.open)return
   audio.unlock()
   if(stages.has(id)&&(tour||group)){
    selectCourse(id);stage=stages.get(id);launch(tour);return
@@ -180,7 +183,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    selectCourse(id)
    stage=stages.get(id)??track(maps)
    stages.set(id,stage)
-   if(!session.paused&&!mystery.on)launch(tour)
+   if(!session.paused&&!mystery.on&&!ui.home.open)launch(tour)
   }catch(error){
    console.warn(error);ui.say('Race unavailable  ·  Try again',4)
   }finally{loading=false;entry.disabled=false}
@@ -188,10 +191,6 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  function leave(){
   if(!race)return
   map.mode(false);race=undefined;scene.add(mare!.root)
-  if(-returnPoint.z>M-35){
-   Object.assign(returnPoint,horse(trailX(M-5),-M+5,Math.PI))
-   trail.next=3
-  }
   Object.assign(h,returnPoint);Object.assign(prev,h)
   panel.mode(false);clear();ui.reset();view.reset()
   audio.setMute(audio.muted,false)
@@ -222,6 +221,15 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   $('mute').setAttribute('aria-label',audio.muted?'Enable audio':'Mute audio')
   if(!audio.muted)audio.unlock()
  }
+ function depart(choice:string){
+  ui.home.close();game.classList.remove('riding')
+  reset();audio.setMute(audio.muted,false);local.active(true)
+  if(choice==='homeRace')void enter()
+  if(choice==='homeMap')showMap()
+  if(choice==='homeStable')visit()
+ }
+ for(const id of ['homeAgain','homeMap','homeRace','homeStable'])$(id).onclick=()=>depart(id)
+ $('rejoin').onclick=()=>reset(true)
  $('recover').onclick=()=>{if(yard.active)yard.close();reset(true);resume()}
  $('pause').onclick=()=>pause()
  $('resume').onclick=resume
@@ -260,6 +268,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause('context')})
  canvas.addEventListener('webglcontextrestored',()=>session.clear('context'))
  window.addEventListener('keydown',e=>{
+  if(ui.home.open){
+   if(e.ctrlKey||e.altKey||e.metaKey)return
+   if(e.code==='KeyR'&&!e.repeat)depart('homeAgain')
+   if(e.code==='Space'&&e.repeat)e.preventDefault()
+   return
+  }
   if(e.ctrlKey||e.altKey||e.metaKey||panel.podium.open)return
   if(map.book.open){if(e.code==='KeyV'&&!e.repeat)map.close();return}
   if(yard.active){if(e.code==='Escape'&&!session.paused)yard.close();return}
@@ -346,6 +360,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  const samples:unknown[]=[],record:RideEvent[]=[],keys=['x','y','z','yaw','speed','turn','braking','cycle','vy','landing','duck'] as const
  function simulate(){
+  if(ui.home.open)return
   Object.assign(prev,h)
   h.breed=store.p.mount
   const command=a.readCommand(race?race.tick+181:h.tick+1)
@@ -373,19 +388,19 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    for(const e of events)audio.event(e)
    events.length=0;mystery.tick();return
   }
-  stepHorse(h,command,world,events)
+  stepHorse(h,!mystery.on&&check('assist').checked?trail.guide(h,command):command,world,events)
   if(mystery.on)mystery.tick()
   if(!mystery.on&&lookout.update(h,view.yaw))audio.chime()
   const lastStage=trail.next
-  const milestone=trail.advance(h)
-  if(lastStage!==trail.next||milestone){
+  const milestone=mystery.on?'':trail.advance(h,prev)
+  if(lastStage!==trail.next||trail.complete){
    store.change(p=>{
     bond(p,trail.complete?5:lastStage)
     if(!mystery.on&&trail.next===3){p.ground='mill';p.posts|=2}
     if(!mystery.on&&trail.complete)p.ground='rise'
    })
   }
-  if(milestone)ui.say(milestone,4)
+  if(milestone&&!trail.complete)ui.say(milestone,1.2)
   for(const e of events){
    const before=trail.clean
    trail.credit(e,h)
@@ -399,13 +414,22 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(e.type==='refuse')ui.say(e.foot==='jump'?(matchMedia('(pointer:coarse)').matches?'Stopped   ·   Back up or reset in Pause':'Stopped   ·   Back up or press T to retry'):'Easy   ·   Back up or turn away')
   }
   events.length=0
+  if(trail.complete){
+   clear();Object.assign(prev,h);local.active(false)
+   hadLock=false
+   if(document.pointerLockElement)document.exitPointerLock()
+   $('homeScore').textContent=Math.round(trailLength)+' m route   ·   '+trail.clean+' / 8 clean passes'
+   $('destination').textContent='Stable Rise'
+   audio.setMute(audio.muted,true)
+   ui.home.showModal()
+  }
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
  const diagnostics={store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  let applied=-1
  renderer.setAnimationLoop(now=>{
-  if(session.paused||panel.podium.open||map.book.open)return
+  if(session.paused||panel.podium.open||map.book.open||ui.home.open)return
   if(yard.active){yard.frame(renderer,now);audio.stable();return}
   const elapsed=last?(now-last)*.001:0
   last=now
@@ -422,10 +446,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }else if(mystery.river){
    mystery.draw(view.camera.position,elapsed)
   }else{
-   const near=-h.z>M-47
-   entry.hidden=h.distance>18&&!near
-   $('quest').hidden=entry.hidden&&Math.abs(h.z+83)>18
-   entry.classList.toggle('ready',near)
+   const riding=(h.distance>18||trail.next>0)&&h.speed>1
+   game.classList.toggle('riding',riding&&!mystery.on)
+   entry.hidden=riding
+   $('quest').hidden=riding&&(trail.next>1||Math.abs(h.z+83)>18||h.speed>5)
    environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
    effects.update(frame,time)
    ui.update(h,now,lookout.caption(h))

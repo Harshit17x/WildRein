@@ -40,7 +40,7 @@ for(const route of [0,1,2])test('50 fields complete every gate on course '+route
   rows.push({seed,times,fast:Math.min(...times),last:Math.max(...times),leader:g.order[0].id,swaps,peak,closest,closeTicks,resets:field.reduce((a,b)=>a+b.resets,0),misses:field.reduce((a,b)=>a+b.misses,0)})
  }
  selectCourse(0)
- if(process.env.REGION_REPORT)writeFileSync('review/P07.1/field-'+route+'.json',JSON.stringify(rows,null,2))
+ if(process.env.REGION_REPORT)writeFileSync('review/P07.2/field-'+route+'.json',JSON.stringify(rows,null,2))
  console.log(route,new Set(rows.map(r=>r.leader)).size,rows.filter(r=>r.resets||r.closeTicks).length)
  if(!route)assert.equal(new Set(rows.map(r=>r.leader)).size,5)
  assert.ok(rows.every(r=>r.resets===0&&r.closeTicks===0))

@@ -95,4 +95,15 @@ body>p,main>p{padding:3em;font:24px Georgia,serif}
 #listen{pointer-events:none;position:absolute;top:calc(var(--edge) + 68px);left:var(--edge);background:#102820ce;border-left:3px solid var(--gold);padding:9px 14px;font:italic 18px Georgia,serif;color:#fff5d6;text-shadow:0 1px 4px #151f19}
 #listen::before{content:'‹  ♫';color:#ffdc93;margin-right:12px;font-style:normal}
 #listen:empty{display:none}
+#direction{position:absolute;left:var(--edge);top:calc(var(--edge) + 61px);padding:8px 13px;background:#12382ef2;border-left:3px solid var(--gold);color:#ffe19e;font-size:16px;font-weight:650;pointer-events:none;border-radius:0 5px 5px 0}
+#game:not(.riding) #direction,#direction:empty,.seeking #direction,.racing #direction,.riding #visit,.riding:not(.touring) #valleyMap{display:none}
+#rejoin{position:absolute;top:42%;left:50%;transform:translateX(-50%);padding:14px 20px;background:#ffe09b;color:#16241e;border-radius:5px;font-weight:650}
+.racing #rejoin,.seeking #rejoin,.stabled #rejoin,#rejoin[hidden]{display:none}
+#home{text-align:center;border-top:4px solid var(--gold);width:min(465px,96vw)}
+#homeScore{font-size:17px;margin:12px 0 21px}
+#home button{border:1px solid #fff4;padding:13px 4px;font-size:15px;border-radius:5px;flex:1}
+#homeRace{background:var(--gold);color:var(--ink);font-weight:700;width:100%;margin-bottom:10px}
+#home button:hover,#home button:focus-visible{background:#fff1ce;color:#15291e}
+@media(pointer:coarse),(max-width:700px){#direction{top:auto;bottom:9%;left:50%;transform:translateX(-50%);width:max-content;max-width:44vw;text-align:center;font-size:14px;padding:7px 10px}}
+@media(max-width:520px){#direction{bottom:34%;max-width:82vw}}
 @media(pointer:coarse),(max-width:700px){#listen{font-size:14px;top:27%;left:auto;right:3%;padding:7px 9px}}

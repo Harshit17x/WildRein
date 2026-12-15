@@ -1,3 +1,4 @@
+import {orchard,bend,merge} from './orchard.ts'
 import survey from '../../assets-src/valley/survey.json' with {type:'json'}
 import layout from '../../content/valley/arrival.json' with {type:'json'}
 
@@ -22,6 +23,13 @@ export function trailX(s:number){
  const k=3*rail.x/(F-B)*(M-F)
  return rail.x+k*u*(1-u)**2+(mill.x-rail.x)*ease(u)
 }
+export const loop=orchard(mill.x,trailX(merge))
+export function roadDistance(x:number,s:number){
+ const d=Math.abs(x-trailX(s))
+ if(s<0)return Math.hypot(d,Math.max(0,-s-6))
+ if(s<248)return d
+ return Math.min(s>bend?Math.hypot(d,s-bend):d,loop.distance(x,s))
+}
 // Half widths and depths in metres. The same planes drive scenery, cues and contacts.
 export const pool={...layout.pool,x:trailX(layout.pool.s),id:'pool'} as const
 export const overhead=[
@@ -31,7 +39,7 @@ export const overhead=[
 export const split={s:F,x:rail.x,width:railW+.48,id:'rail'} as const
 export const efforts=[pool,overhead[0],split,overhead[1]] as const
 export function trailWidth(s:number){
- return 3.75+1.75*ease(1-Math.abs(s-F)/24)+14*ease(1-Math.abs(s-M)/43)
+ return 3.75+1.75*ease(1-Math.abs(s-F)/24)+1.1*ease((s-252)/26)
 }
 export function terrain(x:number,z:number){
  const s=-z,d=Math.abs(x-trailX(s)),r=Math.abs(s-B)
@@ -39,7 +47,9 @@ export function terrain(x:number,z:number){
        -2.5*ease((s-F)/48)+6*ease((s-F-46)/75)
  const side=ease((d-5)/36)*(2.5+2*Math.sin(x*.12+z*.04)+2.2*Math.cos(z*.09-x*.04))
  const hills=ease((d-21)/85)*ease((r-halfDeck)/47)*(16+7*Math.sin(.036*x+.037*s)+4*Math.cos(.07*x-.023*s))
- return hills+slope+side*ease((r-halfDeck)/17)-3.2*ease((halfDeck-r)/6)
+ const ridge=ease((s-252)/34)*ease((x+24)/24)*ease((82-x)/24)
+ return slope+(hills+side*ease((r-halfDeck)/17))*(1-ridge)-3.2*ease((halfDeck-r)/6)
+  +ridge*(2.6*ease((s-286)/46)+1.35*Math.sin((x-8)*.085))
 }
 export interface Point{x:number;z:number}
 export type Surface='wood'|'grass'|'dirt'|'water'
@@ -55,9 +65,10 @@ for(const sign of [-1,1]){
 }
 add(rail.x-railW,rail.x+railW,-F-.06,-F+.06,'jump')
 add(-130,165,18,20,'edge')
-add(-130,165,-M-27,-M-26,'edge')
-add(-75,-74,-M-30,20,'edge')
-add(114,115,-M-30,20,'edge')
+add(-8.18,8.18,13.85,14.15,'wall')
+add(-130,165,-362,-361,'edge')
+add(-75,-74,-365,20,'edge')
+add(114,115,-365,20,'edge')
 export const millX=mill.x+11,millZ=-M-8
 add(millX-3.94,millX+3.94,millZ-3.94,millZ+3.94,'trunk')
 export const trees=survey.groves.map(([x,s,r])=>[x,-s,r])
@@ -66,7 +77,7 @@ export const stoneFence:number[][]=[]
 for(const [x,s,r] of survey.houses){
  for(let j=0;j<17;j++){
   const u=x+5.7*r+j*.92,v=s-3+Math.sin(j*.4)
-  if(Math.abs(u-trailX(v))<Math.max(13,trailWidth(v)+2)||u>113||s>326)continue
+  if(roadDistance(u,v)<Math.max(13,trailWidth(v)+2)||u>113||s>326)continue
   stoneFence.push([u,v,j])
   add(u-.46,u+.46,-v-.35,-v+.35,'wall')
  }
@@ -79,7 +90,24 @@ for(const o of overhead)for(const side of [-1,1]){
  const x=o.x+side*5.95,r=o.id==='oak'?.44:.10
  add(x-r,x+r,-o.s-r,-o.s+r,'trunk')
 }
-export const fenceRuns=[[6,29],[40,65],[103,131],[245,271]]
+// Keep the outside rail just beyond the road shoulder, with openings at both ends.
+export const orchardFence=loop.points.slice(0,169).flatMap((q,i)=>{
+ if(i%4)return []
+ const r=loop.points[i+1],a=Math.atan2(r.x-q.x,r.s-q.s),side=i<124?1:-1
+ const x=q.x+side*6.3*Math.cos(a),s=q.s-side*6.3*Math.sin(a)
+ return roadDistance(x,s)<5.55?[]:[{i,x,s,a,side}]
+})
+const orchardWalls:Obstacle[]=[]
+for(const [j,p] of orchardFence.entries()){
+ const q=orchardFence[j+1]
+ if(!q||q.i!==p.i+4||q.side!==p.side)continue
+ for(let i=0;i<3;i++){
+  const x=p.x+(q.x-p.x)*i/3,s=p.s+(q.s-p.s)*i/3
+  const xx=x+(q.x-p.x)/3,ss=s+(q.s-p.s)/3
+  orchardWalls.push({x1:Math.min(x,xx)-.09,x2:Math.max(x,xx)+.09,z1:-Math.max(s,ss)-.09,z2:-Math.min(s,ss)+.09,kind:'wall'})
+ }
+}
+export const fenceRuns=[[6,29],[40,65],[103,131],[240,256]]
 for(const sign of [-1,1])for(const [s1,s2] of fenceRuns)for(let i=0,n=s1>F?40:8;i<n;i++){
  const a=s1+(s2-s1)*i/n,b=s1+(s2-s1)*(i+1)/n
  const l=trailX(a)+sign*6.6,r=trailX(b)+sign*6.6
@@ -87,8 +115,9 @@ for(const sign of [-1,1])for(const [s1,s2] of fenceRuns)for(let i=0,n=s1>F?40:8;
 }
 export function materialAt(x:number,z:number):Surface{
  if(Math.abs(z+B)<=halfDeck+1e-7)return Math.abs(x)<=deckW?'wood':'water'
- return Math.abs(x-trailX(-z))<trailWidth(-z)?'dirt':'grass'
+ return roadDistance(x,-z)<trailWidth(-z)?'dirt':'grass'
 }
+const orchardObstacles=obstacles.concat(orchardWalls)
 export class Course {
  sampleSupport(x:number,z:number){
   const material=materialAt(x,z)
@@ -102,7 +131,7 @@ export class Course {
  sweep(from:Point,to:Point,r:number,clearsRail=false){
   let best=2,nx=0,nz=0,kind:Obstacle['kind']|undefined
   const dx=to.x-from.x,dz=to.z-from.z
-  for(const o of obstacles){
+  for(const o of (Math.min(from.z,to.z)<-250?orchardObstacles:obstacles)){
    if(o.kind==='jump'&&clearsRail)continue
    const l=o.x1-r,h=o.x2+r,b=o.z1-r,t=o.z2+r
    if(Math.max(from.x,to.x)<l||Math.min(from.x,to.x)>h||Math.max(from.z,to.z)<b||Math.min(from.z,to.z)>t)continue

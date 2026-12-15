@@ -19,7 +19,7 @@ export function sprintHud(game:HTMLElement){
  const dialog=$('pauseTitle').closest('dialog')!
  const help=dialog.querySelector('p')!,oldHelp=help.textContent
  const assist=document.createElement('label')
- assist.id='guideLine';assist.innerHTML='Follow course bends <input type="checkbox" id="assist" checked>'
+ assist.id='guideLine';assist.innerHTML='Follow trail and race bends <input type="checkbox" id="assist" checked>'
  help.after(assist)
  $('recover').insertAdjacentHTML('afterend','<button id="free">Leave sprint</button>')
  game.insertAdjacentHTML('beforeend',`

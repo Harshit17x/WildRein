@@ -29,7 +29,7 @@ test('a real missed rail recovers to a clear approach and can be jumped',async({
  await page.keyboard.down('w')
  await expect(page.locator('#toast')).toContainText('Stopped',{timeout:26000})
  await page.keyboard.up('w')
- await page.screenshot({path:'review/P07.1/refusal.png'})
+ await page.screenshot({path:'review/P07.2/refusal.png'})
  await page.keyboard.press('t')
  await expect(page.locator('#speed')).toHaveText('0')
  const dist=await page.evaluate(()=>181.12+(window as any).rideReview.h.z)
@@ -43,13 +43,13 @@ test('a real missed rail recovers to a clear approach and can be jumped',async({
   return {landed:h.grounded,misses:record.filter((e:any)=>e.type==='refuse').length}
  })
  expect(state).toEqual({landed:true,misses:1})
- await page.screenshot({path:'review/P07.1/recovered.png'})
+ await page.screenshot({path:'review/P07.2/recovered.png'})
  const data=await page.evaluate(()=>{
   const {samples,record,intervals}=(window as any).rideReview
   return {samples,record,intervals}
  })
  expect(data.record.filter((e:any)=>['brush','splash','clear'].includes(e.type)).map((e:any)=>e.type)).toEqual(['splash','brush','clear'])
- await writeFile('review/P07.1/recovery-trace.json',JSON.stringify(data))
+ await writeFile('review/P07.2/recovery-trace.json',JSON.stringify(data))
 })
 test('quality, camera and horizon settings are applied',async({page})=>{
  await page.goto('./?review')

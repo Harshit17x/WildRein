@@ -4,7 +4,7 @@ import {pilot} from './pilot.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const bond=process.argv.includes('--bond')
-const root=bond?'review/P06/':'review/P03/'
+const root='review/P07.2/'
 await mkdir(root,{recursive:true})
 const long=process.argv.includes('--soak'),video=process.argv.includes('--video')
 const safe=process.argv.includes('--safe'),balanced=process.argv.includes('--balanced')
@@ -143,7 +143,7 @@ try{
  }else if(repeat){
   await wait(()=>runStats.loops>=2,150000)
  }else if(safe||profile||balanced){
-  await wait(()=>runStats.loops>0,80000)
+  await wait(()=>runStats.loops>0,115000)
  }else if(video){
   await wait(()=>performance.now()-rideIntervalStart>32200,47000)
   const bytes=await page.evaluate(async()=>{
@@ -161,7 +161,7 @@ try{
   }
   await wait(()=>rideReview.h.distance>510,39000)
   await shot('back')
-  await wait(()=>runStats.loops>0,30000)
+  await wait(()=>runStats.loops>0,45000)
  }
  const output=await page.evaluate(()=>{
   runStats.active=false

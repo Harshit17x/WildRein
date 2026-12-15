@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {B,F,M,halfDeck,deckW,railW,trailX,terrain,millX,millZ,fenceRuns,stoneFence} from '../../world/surface.ts'
+import {waymarks} from './waymarks.ts'
 import {survey} from '../../world/land.ts'
 import {rocks} from '../../world/planting.ts'
 import {Batch,randomSource} from '../geometry.ts'
@@ -207,18 +208,6 @@ export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
   const f=trailX(F)+side*railW
   post(f,terrain(f,-F),-F,2.61,true)
   streamers.banner(f,terrain(f,-F)+2.55,-F,false)
-  const mx=trailX(M)+side*5,my=terrain(mx,-M)
-  post(mx,my,-M,4.5,true);streamers.banner(mx,my+4.35,-M,true)
-  // Paired posts frame the fast line. Low arrows lead around both ends of the rail.
-  for(const dir of [-1,1]){
-   const s=F+dir*11,x=trailX(s)+side*5.67,y=terrain(x,-s)
-   b.box(x,y+.65,-s,.133,1.54,.14,wood)
-   b.box(x,y+1.34,-s,1.52,.48,.15,oak,0,0,-dir*side*.09)
-   b.box(x,y+1.34,-s,.95,.071,.175,cream)
-   for(const v of [-1,1]){
-    b.box(x+side*.42,y+1.34+v*.084,-s,.39,.087,.187,cream,0,0,-v*side*.53)
-   }
-  }
   for(const [s1,s2] of fenceRuns){
    let prev=[0,0,0]
    for(let k=0;k<=8;k++){
@@ -233,6 +222,7 @@ export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
   const w=2*railW/17
   for(const y of [.14,.37])b.box(trailX(F)-railW+(j+.5)*w,terrain(trailX(F),-F)+y,-F,w,.16,.17,j%2?cream:red)
  }
+ waymarks(scene,b)
  streamers.finish()
  b.finish(scene,true,woodMat);masonry.finish(scene,false,rockMat)
  const rubble=new Batch()
