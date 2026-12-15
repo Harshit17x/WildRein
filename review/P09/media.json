@@ -1,0 +1,50 @@
+{
+  "landscape.png": {
+    "size": [
+      1920,
+      1080
+    ],
+    "bytes": 2454886,
+    "sha256": "cd2bb05c131212eb173050c1aef7b7cfecfc58062977f48e11b4c80b22857c3d"
+  },
+  "landscape.mp4": {
+    "size": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "seconds": 16.3,
+    "frames": 489,
+    "audio": false,
+    "bytes": 41325959,
+    "sha256": "4eaecbaa5184d9801785564b5beb5817f36d8e32f3493d906614452aa546f827"
+  },
+  "portrait.png": {
+    "size": [
+      800,
+      1200
+    ],
+    "bytes": 1112084,
+    "sha256": "f048d6455f3c30cd3916d663ab2051f6f6cc52e3c6e1d1acd7e68c7cad221de8"
+  },
+  "portrait.mp4": {
+    "size": [
+      1080,
+      1620
+    ],
+    "fps": 30,
+    "seconds": 16.3,
+    "frames": 489,
+    "audio": false,
+    "bytes": 28435988,
+    "sha256": "dd5aa1aaaad9eb2b419b6c51ed3fb081c22b63b69bb90f02996052bf2168d14b"
+  },
+  "square.png": {
+    "size": [
+      800,
+      800
+    ],
+    "bytes": 821794,
+    "sha256": "b9df3285a769dc7cc91995afceec5ca72ae709e35572a34e10c1c6eb36542c30"
+  }
+}
