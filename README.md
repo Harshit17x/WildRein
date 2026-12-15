@@ -1,10 +1,14 @@
 # Wildrein  /  Beyond the Saddle
 
-**Phase 6 · Stable Rise · 15 December 2026**
+**Phase 7 · Emerald Valley · 15 December 2026**
 
 First-person horseback racing and discovery for CrazyGames. *Your horse hears a trail you can’t see.*
 
-[Ride offline](output/Wildrein-Phase-6.html) · [Tour the stable](review/P06/index.html) · [Phase 6 report](docs/reports/P06.md) · [Progression and save research](docs/design/phase-6-stable.md)
+[Ride offline](output/Wildrein-Phase-7.html) · [Browse the routes](review/P07/index.html) · [Phase 7 report](docs/reports/P07.md) · [Research and plan](docs/design/phase-7-region.md)
+
+![Lanterns at the Millwheel start](review/P07/start-1.png)
+
+[Phase 6 ride](output/Wildrein-Phase-6.html) · [Tour the stable](review/P06/index.html) · [Phase 6 report](docs/reports/P06.md) · [Progression and save research](docs/design/phase-6-stable.md)
 
 ![Sienna at Stable Rise](review/P06/stable.png)
 
@@ -26,17 +30,23 @@ Open the downloaded HTML files in Chrome or Edge. GitHub’s file viewer display
 
 [Phase 1 ride](output/Wildrein-Phase-1.html) · [Phase 1 report](docs/reports/P01.md) · [Obstacle design and research](docs/design/phase-1-obstacles.md)
 
+## Choose a route
+
+Press **V** or open **Valley map** in free ride. Race five rivals on **Red Sail Sprint**, ride **Millwheel** twice under the lanterns or try to beat Mara on **Two Banks**. Her violet pennant hangs at Stable Rise if you finish ahead of her. Your time earns a medal independently of your finishing position.
+
+Choose **Explore** on Red Sail or Two Banks for an untimed ride. Watch for the brass rings, slow to a walk and press **E** or tap **Sketch**. Four finds on Red Sail and one by the glazed kiln complete the ten seals alongside the river story. At Willow, ride left through the shallows to draw the shortcut in your route book. Visit the mill and orchard to open their travel posts. Scroll the map on short screens to see all three posts.
+
 ## Visit Stable Rise
 
 Select **Stable** or press **B** during free riding. Drag to turn the horse, try **Call** and choose a name. Select an owned horse and use **Saddle up**. A locked preview never changes your active mount. The button at the foot of the ledger names the horse you will ride.
 
-Follow **The third bell** to earn every horse without racing. **Tack** offers new outfits at 80 and 160 XP. A new dye costs 60 gold once. The **Journal** shows your discoveries and sprint record. Visit landmarks and clear trail obstacles in both directions with each horse to build its bond.
+Follow **The third bell** to earn every horse without racing. **Tack** offers new outfits at 80 and 160 XP. A new dye costs 60 gold once. The **Journal** shows your discoveries and course records. Visit landmarks and clear trail obstacles in both directions with each horse to build its bond.
 
 Progress saves in this browser. For repeat visits use the same local server address and browser profile. Storage on downloaded HTML files depends on the browser. If a storage warning appears, keep the page open while you resolve it. The review build has no cloud sync.
 
 ## Follow the third bell
 
-Open `output/Wildrein-Phase-5.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
+Open `output/Wildrein-Phase-7.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
 
 Press **N** or select **The third bell**. Ride toward Oak Bridge with **W** and brake with **S**. Within 12 m, slow to a walk and use **E** to sketch the first mark. Use **E** again to ride to Bellwater. Take the other three signs in any order. Follow the brass markers, the direction beside the destination and the horse’s ears. In Bellwater you can use **A / D** to turn while standing still.
 
@@ -68,11 +78,12 @@ Ride across Oak Bridge, follow the trail to the windmill, ease off, turn left an
 | P or Esc | Pause, adjust graphics and field of view, toggle Comfort or speed zoom. |
 | N | Start the third bell journey. E interacts with clues and Q raises the ford. |
 | B | Visit the stable in free ride. Escape returns to the trail. |
+| V | Open the Valley map for races, exploration and travel. |
 | G | Enter the sprint from free ride. |
 | T / R | Recover to the last gate or trail, restart the race or ride. |
 | Touch | Left stick for direction and speed. Tap Jump or Duck, hold Sprint. Swipe to look, tap the scene to center. |
 
-The skinned Mustang uses the same joints, hoof contacts and motion solver in the study and the ride. Free riding covers the opening 312 m of Emerald Valley. The sprint uses a separate course starting at the mill. Progression uses a local guest save. Portal features belong to later phases.
+The skinned Mustang uses the same joints, hoof contacts and motion solver in the study and the ride. The opening trail, Bellwater and the three courses share a save. The map connects separate riding areas. Progression uses a local guest save. Portal features belong to later phases.
 
 ## Build and test
 
@@ -82,9 +93,11 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 |---|---|
 | `npm run dev` | Serve sources locally. |
 | `npm run typecheck` and `npm test` | Check types and deterministic logic. |
-| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-6.html`. Earlier checkpoints stay intact. |
+| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-7.html`. Earlier checkpoints stay intact. |
 | `npm run bake:valley` | Regenerate landscape data and textures from the valley sources using local Chrome. Run before building if the sources change. |
 | `npm run budget` | Verify package contents and byte limits after the build. |
+| `node tools/region/run.mjs` | Ride all three events, improve a record, earn all seals and check the reload and outfits offline. |
+| `node tools/region/review.mjs` | Check the gallery and sample frame intervals, scene resources and sound over six starts. |
 | `node tools/stable/entry.mjs` | Compare first and repeat entry timing, with and without sound. |
 | `node tools/trace.mjs --balanced --bond` | Complete the trail using keyboard input, check 14 marks and reload. |
 | `node tools/stable/movie.mjs` | Record the four horses from the saved result of the river test. |
@@ -117,7 +130,7 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 | `node tools/world/gallery.mjs` | Check the offline comparison controls, images, recording and links. |
 | `node tools/load.mjs` | Run two sets of five cold boots under network emulation. |
 
-Stable evidence is in `review/P06/`. River evidence is in `review/P05/`. Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The horse authoring scripts write to the original Phase 2 evidence directory. The race, trace and load tools use a local `?review` query to read diagnostics. Keep this review package separate from any future portal release.
+Phase 7 evidence is in `review/P07/`. Stable evidence is in `review/P06/`. River evidence is in `review/P05/`. Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The horse authoring scripts write to the original Phase 2 evidence directory. The race, trace and load tools use a local `?review` query to read diagnostics. Keep this review package separate from any future portal release.
 
 ## Where to start
 
@@ -130,4 +143,4 @@ Stable evidence is in `review/P06/`. River evidence is in `review/P05/`. Sprint 
 | How will I know a phase works? | [Phase gates](docs/superpowers/plans/2026-12-13-wildrein.md) and [report template](docs/reports/template.md) |
 | Where is the map data? | [Survey coordinates](docs/design/valley-anchors.csv) and [trail sequences](docs/design/trails.csv) |
 
-Phase 6 is ready for review. Phase 7 remains on hold. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4`, `phase-5` and `phase-6` identify the playable checkpoints.
+Phase 7 is ready for review and [first-time player sessions](docs/reports/P07-playtest.md). Phase 8 remains on hold. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4`, `phase-5`, `phase-6` and `phase-7` identify the playable checkpoints.

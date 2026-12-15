@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wildrein · The Valley routes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff3d9;background:linear-gradient(153deg,#183934,#081815 75%);min-height:100vh;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1320px;width:94%;margin:auto;padding:30px 0}
+header,footer,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1,h2{font:normal clamp(32px,4vw,52px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:6px 0}
+h2{font-size:28px}
+small{color:#fcc77b;font-weight:600;letter-spacing:.19em;text-transform:uppercase}
+button,a{border:1px solid #668077;color:#f3e9d4;background:#142b28;border-radius:5px;padding:8px 13px;text-decoration:none;cursor:pointer;font:inherit}
+button[aria-pressed=true],button:hover,a:hover{border-color:#efc880;color:#efc880}
+header a{color:#162c27;background:#ffd492;font-weight:600;padding:13px 20px}
+header a:hover{background:#fff4cc;color:#162c27}
+nav{margin:20px 0 14px}
+figure{margin:0;background:#122c26;border:1px solid #42564c;border-radius:8px;overflow:hidden}
+img{display:block;width:100%;height:min(53vw,68vh);object-fit:contain;background:#091716}
+figcaption{padding:18px 24px 22px}
+p{margin:0;color:#d1ded2}
+footer{margin-top:20px;color:#dfd1b7}
+@media(max-width:620px){nav{gap:6px}button{font-size:13px;padding:6px 9px}main{padding:14px 0}}
+</style>
+<main>
+<header><div><small>Wildrein &nbsp; / &nbsp; Phase 07</small><h1>Emerald Valley</h1></div><a href="../../output/Wildrein-Phase-7.html">Ride offline &nbsp; →</a></header>
+<nav aria-label="Browse captures"></nav>
+<figure><img src="start-1.png" alt="Lanterns at Millwheel"><figcaption aria-live="polite"><h2></h2><p></p></figcaption></figure>
+<footer><span>Use the arrow keys to browse in-game captures.</span><a href="../../docs/reports/P07.md">Report</a><a href="./region.json">Ride log</a></footer>
+</main>
+<script>
+const stops=['Oak Bridge','The wash line','Reed bank','Orchard bell','Flour chute','Linen field','Chalk echo','Abbey yard','Glazed kiln','Bell Arch']
+const views=[
+ ['Millwheel','start-1','Two turns of the wheel','Two laps through golden fields and chalk hills. Leave enough stamina to sprint through the second orchard turn.'],
+ ['Map','atlas','Three routes from home','Press V in free ride to choose a course or head out without the clock.'],
+ ['Red Sail','start-0','Red Sail Sprint','The straight from the mill is a chance to get past Nia before the linen field.'],
+ ['Two Banks','start-2','Across the river country','Steer left at Willow for shallower water and less grip. The dry line requires a jump.'],
+ ['Finish','end-2','Mara’s challenge','Finish ahead of Mara on Two Banks to hang her violet pennant in the stable.'],
+ ...stops.map((title,i)=>[String(i+1).padStart(2,'0'),'seal-'+(i+1),title,i===9?'Ring the final bell after waking the road with Tidewalker.':i<4?'Follow The third bell. Slow near the sign and press E.':'Choose Explore on '+(i===8?'Two Banks':'Red Sail')+'. Brake near the brass ring to make a sketch.']),
+ ['Homecoming','pennant','Ten bells and a pennant','A bell above the door marks each discovery. Your horse keeps its own bond marks.'],
+ ['Return','postcard','A letter from the mill','Return to the valley to see the daily course, personal records and the sketch of Willow cut.']
+]
+let i=0
+const nav=document.querySelector('nav'),img=document.querySelector('img')
+function show(j){
+ i=(j+views.length)%views.length
+ const [,file,title,caption]=views[i]
+ img.src=file+'.png';img.alt=title
+ document.querySelector('h2').textContent=title
+ document.querySelector('p').textContent=caption
+ Array.from(nav.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
+}
+views.forEach(([label],j)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(j);nav.append(b)})
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)})
+show(0)
+</script>
+</html>
