@@ -1,10 +1,11 @@
+import {clearance} from './rhythm.ts'
 import {efforts,pool,overhead,split,railHeight,terrain} from '../world/surface.ts'
 import type {RideEvent,RideState} from './horse.ts'
 
 type Effort=typeof efforts[number]
 function result(h:RideState,o:Effort,type:'clear'|'brush'|'splash',events:RideEvent[]){
  events.push({type,tick:h.tick,foot:o.id,speed:h.speed,surface:h.surface})
- if(type==='clear')return
+ if(type==='clear')return clearance(h,o.id==='oak'||o.id==='canvas')
  h.speed*=type==='splash'?.65:.72
  h.brushed=.48
 }

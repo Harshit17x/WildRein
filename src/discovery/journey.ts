@@ -204,10 +204,6 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   label('hint',ticks<until?notice:cue||hint)
   button.hidden=!verb;button.disabled=!slow||!choice
   if(verb)label('find',!slow?'Slow to a walk':!choice?verb:(choice==='wake'?'Q  ·  ':'E  ·  ')+verb)
-  if(mode==='water'){
-   label('speed',String(Math.round(Math.abs(h.speed)*3.6)));label('gait',h.gait)
-   $('fill').style.transform='scaleX('+h.stamina/100+')'
-  }
  }
  let elapsed=0
  function draw(p:T.Vector3,dt:number){

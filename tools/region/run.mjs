@@ -4,7 +4,7 @@ import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {selectCourse,obstacles,finish} from '../../src/race/course.ts'
 const browser=await chromium.launch({channel:'chrome'})
-const dir='review/P07/'
+const dir='review/P07.1/'
 try{
  const page=await browser.newPage({viewport:{width:1280,height:720},offline:true})
  const errors=[]
@@ -14,7 +14,7 @@ try{
  const click=s=>page.locator(s).click({timeout:15000})
  const shot=async name=>{await page.waitForTimeout(225);await page.screenshot({path:dir+name+'.png'})}
  const profile=()=>page.evaluate(()=>rideReview.store.p)
- await page.goto(pathToFileURL('output/Wildrein-Phase-7.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Phase-7.1.html').href+'?review')
  await page.waitForFunction(()=>window.rideReview?.frames>6)
  await shot('entry');await click('#valleyMap');await shot('atlas');await click('#fold')
  const rows=[]

@@ -95,6 +95,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  resize()
  let drag=-1,px=0,py=0,sticking=-1,moved=false
  function clear(){
+  h.reinTicks=0
   a.clear();clock.reset();last=0;drag=sticking=-1
   $('stick').firstElementChild!.removeAttribute('style')
  }
@@ -363,7 +364,6 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     audio.event(hit)
     if(hit.type==='clear')panel.message('Clean  ·  '+hit.foot,t)
     if(hit.type==='brush')panel.message('Clipped  ·  '+hit.foot,t)
-    if(hit.type==='perfect')panel.message('In stride',t)
    }
    if(race.player.delay===84){view.reset();Object.assign(prev,h)}
    return
@@ -397,7 +397,6 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(e.type==='brush')ui.say('Brushed   ·   Duck a little earlier',1.7)
    if(debug)record.push(e)
    if(e.type==='refuse')ui.say(e.foot==='jump'?(matchMedia('(pointer:coarse)').matches?'Stopped   ·   Back up or reset in Pause':'Stopped   ·   Back up or press T to retry'):'Easy   ·   Back up or turn away')
-   if(e.type==='perfect')ui.say('In stride',.68)
   }
   events.length=0
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
@@ -414,6 +413,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   Object.assign(frame,h)
   for(const k of keys)frame[k]=prev[k]+(h[k]-prev[k])*alpha
   const time=((race?race.tick+181:h.tick)+alpha)/60
+  ui.instruments(h)
   view.update(frame,elapsed)
   if(race&&stage){
    stage.update(view.camera.position,race.player.s,time,!renderer.shadowMap.enabled)

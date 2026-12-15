@@ -1,3 +1,4 @@
+import {clearance} from '../ride/rhythm.ts'
 import {stepHorse,type RideEvent} from '../ride/horse.ts'
 import type {RideCommand} from '../input/actions.ts'
 import {clamp} from '../world/surface.ts'
@@ -50,7 +51,7 @@ export class Sprint {
    e.lastEffort=obstacles.indexOf(o)
    if(Math.abs(e.d)>station(o.s).w-1.15||route===2&&o.s===577&&e.d< -3.4)return
    const clear=o.duck?h.grounded&&h.duck>.72:!h.grounded&&h.y-o.gate.y>.48
-   if(clear)e.clears++
+   if(clear){e.clears++;clearance(h,o.duck)}
    else {h.speed*=.56;h.brushed=.48;e.misses++;e.penalty=56}
    events.push({type:clear?'clear':'brush',foot:o.label,surface:'dirt',speed:h.speed,tick:h.tick})
   }
@@ -64,7 +65,7 @@ export class Sprint {
   const e=this.player
   if(this.assisted){
    const w=station(e.s).w
-   e.lane=clamp(e.lane+(command.steer??0)*.086,-w+.15,w-.15)
+   e.lane=clamp(e.lane+(command.steer??0)*(e.h.balance?.106:.086),-w+.15,w-.15)
    command={...command,steer:guide(e,e.lane)}
   }else e.lane=e.d
   if(this.tour){

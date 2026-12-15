@@ -17,7 +17,7 @@ export class Actions {
   if(this.lastTick===tick)return this.command
   this.lastTick=tick
   const c=this.command,k=this.keys,e=this.taps
-  c.drive=Number(k.has('KeyW')||k.has('ArrowUp'))-Number(k.has('KeyS')||k.has('ArrowDown'))||this.stickY
+  c.drive=k.has('KeyS')||k.has('ArrowDown')?-1:k.has('KeyW')||k.has('ArrowUp')?1:this.stickY
   c.steer=Number(k.has('KeyD')||k.has('ArrowRight'))-Number(k.has('KeyA')||k.has('ArrowLeft'))||this.stickX
   c.backTap=e.has('KeyS')||e.has('ArrowDown')||(this.stickY<0&&!this.pulling)
   this.pulling=this.stickY<0

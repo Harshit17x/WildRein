@@ -14,8 +14,11 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <nav><button aria-label="Mute audio" title="Sound · M" id="mute">${speaker}</button>
  <button aria-label="Change camera" title="Camera · C" id="view">${icon('<path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/>')}</button>
  <button aria-label="Pause ride" title="Pause · P" id="pause">${icon('<path stroke-width="3.5" d="M8 6v12m8-12v12"/>')}</button></nav>
- <aside><div id="gait" class="caps">Rest</div><span id="speed">0</span> <small>km/h</small>
- <div class="meter" aria-label="Stamina"><div id="fill"></div></div></aside>
+ <aside id="rideStats">
+ <div class="pace"><span id="speed">0</span><small>km/h</small><span id="gait" class="caps">Rest</span></div>
+ <div class="reserve"><svg aria-hidden="true" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20C9 17 2 13 2 7a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/><path d="M3 10h5l2-4 3 8 2-4h6"/></svg>
+ <span id="reserveLabel">Stamina</span><span id="tired" hidden>Tired</span><span id="percent">100%</span></div>
+ <div class="meter" id="stamina" role="meter" aria-labelledby="reserveLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="fill"></div></div></aside>
  <div id="tips"><kbd>W</kbd> Ride <kbd>A</kbd><kbd>D</kbd> Steer <kbd>S</kbd> Brake <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump <kbd>E</kbd> Duck</div>
  <div id="listen" role="status"></div><div id="toast" role="status"></div>
  <div id="touch"><div id="stick" aria-label="Steer and ride"><span></span></div>
@@ -31,6 +34,29 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <p class="mobileHelp">Drag the left stick to ride. Swipe to look and tap to center. Tap Duck or hold to stay low.</p>
  <button id="recover">Return to trail</button><footer><button id="restart">Restart</button><button id="resume" autofocus>Resume ride</button></footer>
  </dialog>`)
+ const stats=$('rideStats'),meter=$('stamina'),fill=$('fill'),percent=$('percent'),tired=$('tired')
+ const speed=$('speed'),gait=$('gait')
+ let previous=-1
+ function instruments(h:RideState){
+  const km=String(Math.round(Math.abs(h.speed)*3.6))
+  const name=!h.grounded?'Jump':h.duck>.7?'Duck':h.speed<0?'Back':h.sprinting?'Sprint':h.balance?'Steady':h.gait
+  if(speed.textContent!==km)speed.textContent=km
+  if(gait.textContent!==name)gait.textContent=name
+  const value=Math.round(h.stamina)
+  if(previous!==value){
+   previous=value
+   fill.style.transform='scaleX('+value/100+')'
+   percent.textContent=value+'%'
+   meter.setAttribute('aria-valuenow',String(value))
+  }
+  const state=h.exhausted?'spent':value<=25?'low':h.pushTicks?'bright':'normal'
+  if(stats.dataset.state!==state){
+   stats.dataset.state=state
+   tired.hidden=!h.exhausted
+   if(h.exhausted)meter.setAttribute('aria-describedby','tired')
+   else meter.removeAttribute('aria-describedby')
+  }
+ }
  let until=0,last='',lastTime=-1,announced=''
  const touch=matchMedia('(pointer:coarse), (max-width:700px)')
  const names=['Oak Bridge','Split Rail','Red Sail Mill','Split Rail','Oak Bridge','Stable Rise']
@@ -49,10 +75,6 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
   const name=complete?'Home':names[next]
   if(last!==name){$('destination').textContent=name;last=name}
   $('distance').textContent=complete?trail.clean+' / 8 clean':(Math.abs(turn)>.58&&dist>8?(turn>0?'↱  ':'↰  '):'')+Math.round(dist)+' m'
-  $('speed').textContent=String(Math.round(Math.abs(h.speed)*3.6))
-  $('gait').textContent=!h.grounded?'Jump':h.duck>.7?'Duck':h.speed<0?'Back':h.sprinting?'Sprint':h.gait
-  $('fill').style.transform='scaleX('+h.stamina/100+')'
-  $('fill').style.background=h.exhausted?'#ef8e68':''
   $('tips').classList.toggle('away',h.distance>28)
   const cue=approach(h),toast=$('toast')
   const message=cue?'':caption
@@ -78,5 +100,5 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
   $('jump').classList.toggle('ready',action==='jump')
   $('duck').classList.toggle('ready',action==='duck')
  }
- return {say,update,reset}
+ return {say,update,reset,instruments}
 }

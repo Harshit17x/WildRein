@@ -3,6 +3,7 @@ import {dt} from '../app/clock.ts'
 import type {RideCommand} from '../input/actions.ts'
 import {clamp,materialAt,railHeight,railW,F,trailX,world,type Course,type Surface} from '../world/surface.ts'
 import {sampleFoot,type Foot} from './footfall.ts'
+import {cadence} from './rhythm.ts'
 import {passEfforts} from './efforts.ts'
 import {beats,gaitFor,strideLength,type Gait} from './stride.ts'
 
@@ -16,6 +17,7 @@ export interface RideEvent {
 export function horse(x=0,z=0,yaw=0){
  return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,braking:0,vy:0,grounded:true,
   breed:0,tick:0,river:false,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
+  reinTicks:0,balance:0,balanceLock:0,launchTick:-100,foldTick:-100,exitUntil:0,exitLow:false,askTick:-100,pushTicks:0,
   backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
   landing:0,refusal:0,landTick:-100,lastBeat:-100,distance:0,surface:materialAt(x,z)}
@@ -58,7 +60,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  h.racing='race' in course
  h.river='wake' in course
  h.tick++
- if(cmd.duck&&!h.duckHeld)h.tuck=65
+ if(cmd.duck&&!h.duckHeld){h.tuck=65;h.foldTick=h.tick}
  h.duckHeld=!!cmd.duck
  const canDuck=h.grounded&&!cmd.jump&&!h.gather
  if(!canDuck)h.tuck=0
@@ -78,14 +80,16 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  const traction=grass?.81:h.racing&&ground.material==='water'?.69:1
  const forwardX=Math.sin(h.yaw),forwardZ=-Math.cos(h.yaw)
  const incline=-(forwardX*ground.normal.x+forwardZ*ground.normal.z)
+ const wasSprinting=h.sprinting
  h.sprinting=!!cmd.sprint&&drive>=0&&h.speed>=5&&!h.exhausted
+ cadence(h,cmd,drive,wasSprinting)
  if(h.sprinting){
-  h.stamina=Math.max(0,h.stamina-spec.drain*dt*(h.breed===2?1.12:1))
+  h.stamina=Math.max(0,h.stamina-spec.drain*dt*(h.breed===2?1.12:1)*(h.pushTicks?.35:1))
   h.drainDelay=1
   const contact=beats.gallop[3][0]
   const stride=Math.round(h.cycle-contact)
   const offset=Math.abs(h.cycle-contact-stride)*strideLength(h.speed,'gallop')/h.speed
-  if(cmd.sprintTap&&h.gait==='gallop'&&stride>h.bonusStride&&offset<=.08&&h.grounded){
+  if(!wasSprinting&&cmd.sprintTap&&h.gait==='gallop'&&stride>h.bonusStride&&offset<=.08&&h.grounded){
    h.bonusStride=stride
    h.stamina=Math.min(100,h.stamina+.8)
    emit(h,out,'perfect')
@@ -100,13 +104,14 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
   const top=(h.sprinting?spec.sprint:spec.gallop)*(grass?.86:1)
   const goal=drive<0?(h.backing?-spec.reverse:0):h.sprinting?top:drive*top
   const force=drive<0&&h.speed>0?spec.braking*traction:goal===0?spec.coast:
-   h.speed>goal?spec.braking:spec.acceleration*traction*(h.breed===2&&h.sprinting?1.15:1)-incline*3
+   h.speed>goal?(h.pushTicks&&drive>=.95&&!grass?spec.coast:spec.braking):
+   spec.acceleration*traction*(h.pushTicks&&h.sprinting?1.75:1)*(h.breed===2&&h.sprinting?1.15:1)-incline*3
   h.speed=move(h.speed,goal,dt*Math.max(.8,force))
  }
  const speed=Math.abs(h.speed)
- const limit=Math.min(1.484,spec.traction*traction/Math.max(1,speed))
+ const limit=Math.min(1.484,spec.traction*traction*(h.balance?1.18:1)/Math.max(1,speed))
  const turn=steering*limit*(h.breed===1?.95:1)*clamp(speed/1.35,h.river?.8:0,1)*(h.backing?-1:1)
- h.turn+=(turn-h.turn)*(h.grounded?.12:.035)
+ h.turn+=(turn-h.turn)*(h.grounded?h.balance?.19:.12:.035)
  h.yaw+=h.turn*dt
  if(cmd.jump)h.queued=8
  if(h.queued>0 && !h.gather && h.grounded && h.tick-h.landTick>=2){
@@ -115,7 +120,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  }
  h.queued=Math.max(0,h.queued-1)
  if(h.gather>0 && --h.gather===0){
-  h.grounded=false;h.vy=spec.jumpImpulse
+  h.grounded=false;h.launchTick=h.tick;h.vy=spec.jumpImpulse
   emit(h,out,'takeoff')
  }
  if(!h.grounded){

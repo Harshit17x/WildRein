@@ -69,10 +69,6 @@ export function sprintHud(game:HTMLElement){
   set('place',r.tour?'◇':ordinal[r.place])
   $('place').nextElementSibling!.textContent=r.tour?'':' / 6'
   $('progress').style.transform='scaleX('+Math.max(0,Math.min(1,e.s/finish))+')'
-  set('speed',String(Math.round(Math.abs(h.speed)*3.6)))
-  set('gait',!h.grounded?'Jump':h.duck>.7?'Duck':h.sprinting?'Sprint':h.gait)
-  $('fill').style.transform='scaleX('+h.stamina/100+')'
-  $('fill').style.background=h.exhausted?'#ef8e68':''
   const margin=Math.abs(other.s-e.s)
   const otherName=riders[other.id].name
   $('pursuit').style.borderColor=t<until||t<1?'':colours[other.id]
@@ -83,7 +79,7 @@ export function sprintHud(game:HTMLElement){
   set('pursuit',r.tour?contracts.events[route]+'  ·  Trail ride':t<1?contracts.events[route]+'   ·   '+(finish/1000).toFixed(2)+' km':t<until?alert:otherName+'   '+(margin<.85?'alongside':(Math.round(margin*10)/10)+' m '+(inFront?'ahead':'behind')))
   set('release',r.tour?'':e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':'')
   const hint=coarse.matches?'Push the stick forward  ·  Steer to pass':'W  Ride     A / D  '+(r.assisted?'Choose line':'Steer')+'     Shift  Sprint'
-  set('coach',r.tour?'':t<85||h.distance<2?hint:h.exhausted?'Ease off to restore stamina':final&&h.stamina>15&&!h.sprinting?'Sprint for the line':'')
+  set('coach',r.tour?'':t<85||h.distance<2?hint:h.exhausted?'Ease off to restore stamina':'')
   const o=nextEffort(e),ford=route===2&&o?.s===577,ready=o&&!(ford&&e.d< -3.4)&&Math.abs(e.d)<station(o.s).w-1.15&&h.grounded&&!h.gather&&h.speed>3
   const eta=o?(o.s-e.s)/Math.max(3,h.speed):99
   let cue='',action=''

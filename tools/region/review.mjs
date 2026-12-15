@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test'
 import {pathToFileURL} from 'node:url'
 import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const root='review/P07/'
+const root='review/P07.1/'
 const browser=await chromium.launch({channel:'chrome'})
 try{
  const errors=[],stats=[],views=[]
@@ -12,20 +12,20 @@ try{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
   await page.goto(pathToFileURL(root+'index.html').href)
   const buttons=await page.locator('nav button').all()
-  assert.equal(buttons.length,17)
+  assert.equal(buttons.length,6)
   for(const b of buttons){
    await b.click()
    await page.locator('img').evaluate(img=>img.decode())
   }
   await page.keyboard.press('ArrowRight')
-  assert.equal(await page.locator('img').getAttribute('src'),'start-1.png')
+  assert.equal(await page.locator('img').getAttribute('src'),'sprint.png')
   assert.equal(await page.evaluate(()=>document.body.scrollWidth),width)
   views.push({width,images:buttons.length})
   await page.locator('header a').click()
   await page.locator('#valleyMap').click()
   await page.locator('#atlas').waitFor()
   if(width===390){await page.close();continue}
-  await page.goto(pathToFileURL('output/Wildrein-Phase-7.html').href+'?review')
+  await page.goto(pathToFileURL('output/Wildrein-Phase-7.1.html').href+'?review')
   await page.locator('#pause').click()
   await page.locator('#quality').selectOption('balanced')
   await page.locator('#resume').click()

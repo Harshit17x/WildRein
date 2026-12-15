@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test'
 import {preview} from 'vite'
 import {writeFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const host='127.0.0.1',root='review/P07/'
+const host='127.0.0.1',root='review/P07.1/'
 await mkdir(root,{recursive:true})
 const server=await preview({base:'/wildrein/',preview:{host,port:0}})
 const browser=await chromium.launch({channel:'chrome'})

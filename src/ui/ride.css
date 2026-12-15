@@ -22,10 +22,21 @@ button:hover{background:#102420cb}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #mute .silent,#mute.off .wave{display:none}
 #mute.off .silent{display:block}
-aside{bottom:var(--edge);display:block}
-#speed{font:44px/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
-.meter{width:115px;height:4px;background:#15110ca6;margin-top:9px;box-shadow:0 1px 3px #18150f45}
-#fill{height:100%;background:var(--gold);transform-origin:left}
+aside{bottom:var(--edge);display:block;width:202px;padding:6px 14px 13px 12px;background:linear-gradient(102deg,#0e251fed,#112720bb);border-left:2px solid var(--gold);border-radius:0 8px 8px 0;--energy:#ffda86;font-variant-numeric:tabular-nums}
+.pace,.reserve{display:flex;align-items:baseline;gap:5px}
+#gait,#percent{margin-left:auto}
+#gait{letter-spacing:.13em}
+#speed{font:40px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.reserve{align-items:center;margin:5px 0;font-weight:600;font-size:13px}
+.reserve svg{width:18px;color:var(--energy)}
+#tired,#percent{color:var(--energy)}
+.meter{position:relative;background:#081611;height:10px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #ffe6ab55}
+#fill{height:100%;background:linear-gradient(#fff5,transparent 58%),var(--energy);transform-origin:left}
+.meter:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(20% - 2px),#182a22b5 calc(20% - 2px) 20%)}
+aside[data-state=bright]{--energy:#fff4c1}
+aside[data-state=bright] .meter{box-shadow:0 0 9px #ffd66f99}
+aside[data-state=low],aside[data-state=spent]{--energy:#ffad86}
+aside[data-state=spent] .meter{background:repeating-linear-gradient(125deg,#482f24 0 4px,#241914 4px 8px)}
 #tips,#toast{left:50%;transform:translateX(-50%);padding:10px 17px;white-space:nowrap;border-radius:5px;background:#16241eca;font-size:14px;gap:7px}
 #tips{bottom:var(--edge);transition:opacity .65s}
 #toast{bottom:19%;font-size:16px}
@@ -49,7 +60,12 @@ output{color:var(--gold);margin-right:auto}
 footer button{padding:12px 17px;border:1px solid #fff5;background:transparent;border-radius:5px}
 #resume{background:var(--gold);color:var(--ink);font-weight:600;flex:1}
 body>p,main>p{padding:3em;font:24px Georgia,serif}
-@media(max-width:900px){#tips{gap:5px;font-size:12px;padding:9px}#speed{font-size:34px}.meter{width:90px}}
+@media(max-width:1050px){#tips{gap:5px;font-size:12px;padding:9px;max-width:calc(100vw - 418px);flex-wrap:wrap;justify-content:center}}
+@media(max-width:950px),(pointer:coarse){
+ aside{width:157px;padding:4px 9px 9px 8px}
+ #speed{font-size:27px}.pace small{font-size:11px}#gait{font-size:10px;letter-spacing:.09em}
+ .reserve{font-size:12px;margin:3px 0;gap:4px}.reserve svg{width:15px}.meter{height:8px}
+}
 @media(pointer:coarse), (max-width:700px){
  #touch{display:flex;inset:auto 0 16px;height:118px;pointer-events:none}
  #stick,#touch button{position:absolute;pointer-events:auto;touch-action:none}
@@ -67,6 +83,14 @@ body>p,main>p{padding:3em;font:24px Georgia,serif}
 }
 @media(max-height:530px){dialog{padding:15px 24px}h1{font-size:26px;margin:5px 0}label{padding:5px 0}dialog p{margin:8px 0;font-size:13px}}
 #touch button:active{background:#314636}
+@media(max-height:370px) and (pointer:coarse), (max-height:370px) and (max-width:700px){
+ #game.racing aside{top:132px}
+ #game.racing #sprintHud{top:9px}
+ #game.racing #stick{width:91px;height:91px}
+ #game #valleyMap:not([hidden]){top:181px}
+ #game.touring #valleyMap{top:71px}
+ #game #touch #sprint{bottom:74px}
+}
 @media(max-width:480px){#touch #duck{right:89px}#touch button{width:63px;height:63px}#touch #sprint{bottom:71px}#stick{left:13px;width:94px;height:94px}#distance{display:block;padding:0}nav button{width:37px;height:37px}#toast{max-width:96vw;white-space:normal}}
 #listen{pointer-events:none;position:absolute;top:calc(var(--edge) + 68px);left:var(--edge);background:#102820ce;border-left:3px solid var(--gold);padding:9px 14px;font:italic 18px Georgia,serif;color:#fff5d6;text-shadow:0 1px 4px #151f19}
 #listen::before{content:'‹  ♫';color:#ffdc93;margin-right:12px;font-style:normal}
