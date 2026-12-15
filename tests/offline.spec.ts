@@ -4,7 +4,7 @@ test('standalone review copy runs from file with the network disabled',async({pa
  const errors:string[]=[]
  page.on('pageerror',e=>errors.push(e.message))
  await context.setOffline(true)
- await page.goto(pathToFileURL('output/Wildrein-Phase-7.2.html').href)
+ await page.goto(pathToFileURL('output/Wildrein-Phase-8.html').href)
  await page.locator('canvas[aria-label]').waitFor()
  await expect(page.locator('canvas')).toBeVisible()
  await page.keyboard.down('w')

@@ -50,7 +50,7 @@
  #bay{margin:52px 0 92px}#plate{margin-bottom:12px}#books button[data-horse],#books button[data-suit]{font-size:16px;padding:8px}#rename{margin:8px 0}
  #plate small{font-size:12px}#books p,#sNotice{font-size:12px}#books #rideNow{padding:8px}
 }
-@media(pointer:coarse),(max-width:700px){#visit{top:auto;right:auto;bottom:17px;left:50%;transform:translateX(-50%)}#visit kbd{display:none}.seeking #visit{display:none}}
+:where(html.touch){#visit{top:auto;right:auto;bottom:17px;left:50%;transform:translateX(-50%)}#visit kbd{display:none}.seeking #visit{display:none}}
 @media(max-aspect-ratio:1/1){
  #barn{grid-template-columns:1fr;grid-template-rows:46% 54%}
  #books{grid-area:2/1}#books h1,.kicker{display:none}

@@ -1,4 +1,5 @@
 import './atlas.css'
+import {keyName,usesTouch} from './options.ts'
 import mill from '../../content/valley/millwheel.json' with {type:'json'}
 import banks from '../../content/valley/two-banks.json' with {type:'json'}
 import sprint from '../../content/valley/sprint.json' with {type:'json'}
@@ -85,9 +86,9 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
   const target=near??list.find(f=>f.s>s)
   focused=near?.id??0;mark.hidden=!near
   mark.disabled=!h.grounded||Math.abs(h.speed)>5
-  const caption=mark.disabled?'Slow to sketch':'E · Sketch'
+  const caption=mark.disabled?'Slow to sketch':usesTouch()?'Sketch':keyName('KeyE')+' · Sketch'
   if(mark.textContent!==caption)mark.textContent=caption
-  const text=target&&target.s-s<48?(Math.abs(h.speed)>5?'Brake · ':'')+target.name+' · '+Math.ceil(Math.abs(target.s-s))+' m':performance.now()<until?news:target?target.name+' · '+Math.ceil(Math.abs(target.s-s))+' m':list.length?'Missed a ring · Restart with R':'Trail complete · '+save.p.seals.length+' seals'
+  const text=target&&target.s-s<48?(Math.abs(h.speed)>5?'Brake · ':'')+target.name+' · '+Math.ceil(Math.abs(target.s-s))+' m':performance.now()<until?news:target?target.name+' · '+Math.ceil(Math.abs(target.s-s))+' m':list.length?'Missed a ring · Restart in Pause':'Trail complete · '+save.p.seals.length+' seals'
   if(note.firstElementChild!.textContent!==text)note.firstElementChild!.textContent=text
  }
  function mode(tour:boolean){focused=until=0;note.hidden=!tour;mark.hidden=true;game.classList.toggle('touring',tour)}

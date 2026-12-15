@@ -9,7 +9,7 @@ test('the stamina meter follows sprint, fatigue, recovery, pause and restart',as
  await page.keyboard.down('Shift')
  await page.waitForFunction(()=>(window as any).rideReview.h.stamina<79)
  await expect(page.locator('#gait')).toHaveText('Sprint')
- await page.screenshot({path:'review/P07.2/sprint.png'})
+ await page.screenshot({path:'review/P08/sprint.png'})
  await page.keyboard.press('p')
  const value=await meter.getAttribute('aria-valuenow')
  await page.waitForTimeout(180)
@@ -22,7 +22,7 @@ test('the stamina meter follows sprint, fatigue, recovery, pause and restart',as
  await expect(page.locator('#tired')).toBeVisible()
  await expect(meter).toHaveAttribute('aria-valuenow','0')
  await page.keyboard.up('Shift')
- await page.screenshot({path:'review/P07.2/tired.png'})
+ await page.screenshot({path:'review/P08/tired.png'})
  await page.keyboard.down('s')
  await expect(page.locator('#tired')).toBeHidden()
  await page.keyboard.up('s')
@@ -48,7 +48,7 @@ test('compact touch meter stays clear of the stick and matches the current ride'
    await page.setViewportSize({width,height})
    const b=(await stats.boundingBox())!,stick=(await page.locator('#stick').boundingBox())!
    expect(b.y+b.height).toBeLessThan(stick.y)
-   await page.screenshot({path:'review/P07.2/touch-'+width+'.png'})
+   await page.screenshot({path:'review/P08/touch-'+width+'.png'})
   }
  }finally{await page.close()}
 })

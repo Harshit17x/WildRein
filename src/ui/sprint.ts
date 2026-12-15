@@ -1,4 +1,5 @@
 import './sprint.css'
+import {keyName,prefix,usesTouch} from './options.ts'
 import {$} from './ride.ts'
 import {route,contracts,lap,laps,anchors,finish,obstacles,station} from '../race/course.ts'
 import {nextEffort,riders} from '../race/opponent.ts'
@@ -41,7 +42,7 @@ export function sprintHud(game:HTMLElement){
  <div id="best"></div>
  <footer><button id="roam">Free ride</button><button id="again" autofocus>Rematch &nbsp; ↻</button></footer></dialog>`)
  const podium=$<HTMLDialogElement>('podium')
- const coarse=matchMedia('(pointer:coarse), (max-width:700px)')
+
  let last=-500,alert='',until=-500,lastCue='',total=0,pb=Infinity,split=0
  const set=(id:string,value:string)=>{const element=$(id);if(element.textContent!==value)element.textContent=value}
  function mode(active:boolean){
@@ -78,7 +79,7 @@ export function sprintHud(game:HTMLElement){
   }
   set('pursuit',r.tour?contracts.events[route]+'  ·  Trail ride':t<1?contracts.events[route]+'   ·   '+(finish/1000).toFixed(2)+' km':t<until?alert:otherName+'   '+(margin<.85?'alongside':(Math.round(margin*10)/10)+' m '+(inFront?'ahead':'behind')))
   set('release',r.tour?'':e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':'')
-  const hint=coarse.matches?'Push the stick forward  ·  Steer to pass':'W  Ride     A / D  '+(r.assisted?'Choose line':'Steer')+'     Shift  Sprint'
+  const hint=usesTouch()?'Push the stick forward  ·  Steer to pass':keyName('KeyW')+'  Ride     '+keyName('KeyA')+' / '+keyName('KeyD')+'  '+(r.assisted?'Choose line':'Steer')+'     '+keyName('ShiftLeft')+'  Sprint'
   set('coach',r.tour?'':t<85||h.distance<2?hint:h.exhausted?'Ease off to restore stamina':'')
   const o=nextEffort(e),ford=route===2&&o?.s===577,ready=o&&!(ford&&e.d< -3.4)&&Math.abs(e.d)<station(o.s).w-1.15&&h.grounded&&!h.gather&&h.speed>3
   const eta=o?(o.s-e.s)/Math.max(3,h.speed):99
@@ -86,7 +87,7 @@ export function sprintHud(game:HTMLElement){
   if(o&&eta<2.05&&ready&&!e.delay){
    const now=eta<.68&&eta>.08
    if(lastCue!==o.label){lastCue=o.label;signal(o.duck)}
-   const key=coarse.matches?'':o.duck?'E  ':'Space  '
+   const key=prefix(o.duck?'KeyE':'Space')
    cue=o.label+'  ·  '+(o.duck&&h.duck>.6?'Stay low':key+(o.duck?'↓ Duck':'↑ Jump')+(now?' now':' ahead'))
    if(now)action=o.duck?'duck':'jump'
   }else if(route===2&&e.s>462&&e.s<577)cue=e.d< -3.4?'Willow cut · Low grip':'Left through water · Right over rail'

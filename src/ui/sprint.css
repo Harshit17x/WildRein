@@ -37,7 +37,7 @@
 #best{font-size:14px;color:#d2dccb;margin-bottom:20px;white-space:pre}
 #podium footer button{width:48%;padding:11px 4px}
 #again{background:var(--gold);color:var(--ink);font-weight:650}
-@media(pointer:coarse),(max-width:700px){
+:where(html.touch){
  #raceEntry{top:74px;left:auto;right:var(--edge);font-size:15px;padding:6px 12px;min-height:48px}
  #raceEntry kbd{display:none}
  .racing aside{top:147px}

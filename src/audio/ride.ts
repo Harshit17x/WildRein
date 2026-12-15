@@ -6,6 +6,13 @@ import { randomSource } from '../view/geometry.ts'
 export class RideSound {
  private context?:AudioContext
  private master!:GainNode
+ private layers={} as Record<'ambience'|'hooves'|'bells',GainNode>
+ private volumes={ambience:100,hooves:100,bells:100}
+ mix({ambience,hooves,bells}:typeof this.volumes){
+  this.volumes={ambience,hooves,bells}
+  if(this.context)for(const name of ['ambience','hooves','bells'] as const)
+   this.layers[name].gain.setTargetAtTime(this.volumes[name]/100,this.context.currentTime,.012)
+ }
  private wind!:GainNode
  private river!:GainNode
  private breath!:GainNode
@@ -17,19 +24,24 @@ export class RideSound {
  private pending?:Generator<void>
  unlock(inStable=false){
   if(this.muted||this.paused||!window.AudioContext)return
-  if(this.context){if(this.context.state==='suspended')void this.context.resume().catch(()=>{});return}
+  if(this.context){if(this.context.state!=='running'&&this.context.state!=='closed')void this.context.resume().catch(()=>{});return}
   try{
    const ac=this.context=new AudioContext()
    this.master=ac.createGain()
    this.master.gain.value=.68
    this.master.connect(ac.destination)
+   for(const name of ['ambience','hooves','bells'] as const){
+    const bus=this.layers[name]=ac.createGain()
+    bus.gain.value=this.volumes[name]/100
+    bus.connect(this.master)
+   }
    const loop=(freq:number,high:number)=>{
     const buffer=ac.createBuffer(1,3*ac.sampleRate,ac.sampleRate),a=buffer.getChannelData(0)
     for(let i=0;i<a.length;i++)a[i]=this.random()*2-1
     const src=ac.createBufferSource(),low=ac.createBiquadFilter(),cut=ac.createBiquadFilter(),amp=ac.createGain()
     src.buffer=buffer;src.loop=true
     low.frequency.value=freq;cut.type='highpass';cut.frequency.value=high
-    src.connect(low).connect(cut).connect(amp).connect(this.master)
+    src.connect(low).connect(cut).connect(amp).connect(this.layers.ambience)
     amp.gain.value=0;src.start()
     return amp
    }
@@ -101,7 +113,7 @@ export class RideSound {
   src.buffer=bank[Math.floor(this.random()*4)]
   src.playbackRate.value=.96+.09*this.random()
   amp.gain.value=level;stereo.pan.value=pan
-  src.connect(stereo).connect(amp).connect(this.master)
+  src.connect(stereo).connect(amp).connect(this.layers.hooves)
   src.start(ac.currentTime+delay)
   this.played++
  }
@@ -109,7 +121,7 @@ export class RideSound {
   const ac=this.context
   if(!ac||this.muted||this.paused||ac.state!=='running')return
   const stereo=ac.createStereoPanner()
-  stereo.pan.value=pan;stereo.connect(this.master)
+  stereo.pan.value=pan;stereo.connect(this.layers.bells)
   for(const [pitch,delay] of (answer?[[493.88,0],[659.26,.59],[329.63,1.36]]:[[493.88,0],[659.26,.59]])){
    const t=ac.currentTime+delay
    for(const [ratio,weight] of [[.5,.037],[1,.113],[1.503,.04],[2.01,.031],[2.73,.024],[4.21,.009]]){
@@ -132,7 +144,7 @@ export class RideSound {
    tone.frequency.value=hz
    level.gain.setValueAtTime(0,t);level.gain.linearRampToValueAtTime(.062,t+.009)
    level.gain.exponentialRampToValueAtTime(.0001,t+.27)
-   tone.connect(level).connect(this.master)
+   tone.connect(level).connect(this.layers.bells)
    tone.start(t);tone.stop(t+.28)
   }
  }
@@ -165,7 +177,7 @@ export class RideSound {
    o.frequency.value=f
    v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.055,t+.024)
    v.gain.exponentialRampToValueAtTime(.0001,t+(go?.86:.29))
-   o.connect(v).connect(this.master);o.start(t);o.stop(t+1)
+   o.connect(v).connect(this.layers.bells);o.start(t);o.stop(t+1)
   }
  }
  rival(h:RideState,b:RideState,e:RideEvent){

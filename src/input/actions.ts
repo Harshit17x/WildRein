@@ -5,14 +5,18 @@ export const rideKeys=['Space','KeyE','KeyQ','ShiftRight','ShiftLeft','KeyW','Ke
 export class Actions {
  private keys=new Set<string>()
  private taps=new Set<string>()
+ private touch=new Set<string>()
  private command:RideCommand={}
  private lastTick=-1
  private pulling=false
  stickX=0
  stickY=0
- press(key:string){if(!this.keys.has(key)){this.taps.add(key);this.keys.add(key)}}
- release(key:string){this.keys.delete(key)}
- clear(){this.taps.clear();this.keys.clear();this.stickX=this.stickY=0;this.pulling=false;this.lastTick=-1}
+ press(key:string,source='keyboard'){
+  const set=source==='touch'?this.touch:this.keys
+  if(!set.has(key)){this.taps.add(key);set.add(key)}
+ }
+ release(key:string,source='keyboard'){(source==='touch'?this.touch:this.keys).delete(key)}
+ clear(){this.touch.clear();this.taps.clear();this.keys.clear();this.stickX=this.stickY=0;this.pulling=false;this.lastTick=-1}
  readCommand(tick:number){
   if(this.lastTick===tick)return this.command
   this.lastTick=tick
@@ -22,8 +26,8 @@ export class Actions {
   c.backTap=e.has('KeyS')||e.has('ArrowDown')||(this.stickY<0&&!this.pulling)
   this.pulling=this.stickY<0
   c.jump=e.has('Space')
-  c.duck=k.has('KeyE')||k.has('KeyQ')||e.has('KeyE')||e.has('KeyQ')
-  c.sprint=k.has('ShiftLeft')||k.has('ShiftRight')||k.has('KeyF')
+  c.duck=this.touch.has('KeyE')||k.has('KeyE')||k.has('KeyQ')||e.has('KeyE')||e.has('KeyQ')
+  c.sprint=this.touch.has('KeyF')||k.has('ShiftLeft')||k.has('ShiftRight')||k.has('KeyF')
   c.sprintTap=e.has('ShiftLeft')||e.has('ShiftRight')||e.has('KeyF')
   e.clear()
   return c

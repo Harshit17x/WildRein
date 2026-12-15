@@ -18,5 +18,5 @@
 #card{display:flex;gap:14px;align-items:center}
 #trailNote{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0a221fe8;border-radius:6px;color:#ffe7b5;font-size:14px}
 @media(max-width:950px),(pointer:coarse){#valleyMap{top:130px;font-size:15px}#valleyMap kbd{display:none}#trailNote{font-size:12px;bottom:3%;max-width:48%;padding:5px}#trailNote button{padding:7px}#races strong{font-size:18px}#races article{padding:9px}#races svg{height:50px}}
-@media(pointer:coarse),(max-width:700px){#valleyMap{top:184px;right:var(--edge);min-height:42px}.touring #valleyMap{top:74px}}
+:where(html.touch){#valleyMap{top:184px;right:var(--edge);min-height:42px}.touring #valleyMap{top:74px}}
 @media(max-width:610px){#races,#posts{grid-template-columns:1fr}#races article{display:grid;grid-template-columns:1fr 1fr}#races svg{display:none}#valleyMap{top:190px}#trailNote{bottom:30%;max-width:94%;width:max-content}}

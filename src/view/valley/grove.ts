@@ -67,9 +67,7 @@ export function grove(scene:T.Scene,maps:Maps,time:{value:number}){
   if(items.length)cluster(items,0,true)
  }
  const lower=margin()
- for(const id of cellIds){
-  cluster(lower.filter(r=>Math.floor(r[1]/chunk)===id),136,true)
- }
+ const verges=cellIds.map(id=>cluster(lower.filter(r=>Math.floor(r[1]/chunk)===id),136,true))
  const detail=cellIds.map(id=>cluster(herbs(id,false),84,true))
  const budget=new Regions(loadCell,(id,rows)=>{
   const mesh=cluster(rows,54,false)
@@ -160,7 +158,11 @@ export function grove(scene:T.Scene,maps:Maps,time:{value:number}){
     diffuseColor.rgb*=max(.18,1.57*b+splits-.79);`)
  }
  return {budget,update(s:number,safe:boolean,high:boolean){
-  for(let i=0;i<detail.length;i++)detail[i].visible=Math.abs((cellIds[i]+.5)*chunk-s)<(safe?92:122)
+  for(let i=0;i<detail.length;i++){
+   const d=Math.abs((cellIds[i]+.5)*chunk-s)
+   detail[i].visible=d<(safe?84:122)
+   verges[i].visible=d<136+chunk/2
+  }
   budget.seek(s,safe?0:high?88:62)
  }}
 }

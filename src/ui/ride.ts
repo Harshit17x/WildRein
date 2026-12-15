@@ -1,4 +1,5 @@
 import './ride.css'
+import {prefix} from './options.ts'
 import type {RideState} from '../ride/horse.ts'
 import {approach} from '../ride/efforts.ts'
 import type {Trail} from '../ride/trail.ts'
@@ -20,19 +21,35 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <span id="reserveLabel">Stamina</span><span id="tired" hidden>Tired</span><span id="percent">100%</span></div>
  <div class="meter" id="stamina" role="meter" aria-labelledby="reserveLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="fill"></div></div></aside>
  <div id="tips"><kbd>W</kbd> Ride <kbd>A</kbd><kbd>D</kbd> Steer <kbd>S</kbd> Brake <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump <kbd>E</kbd> Duck</div>
- <div id="listen" role="status"></div><div id="toast" role="status"></div>
+ <div id="soundText" role="status"></div><div id="listen" role="status"></div><div id="toast" role="status"></div>
  <div id="touch"><div id="stick" aria-label="Steer and ride"><span></span></div>
  <button id="sprint">Sprint</button><button id="duck">Duck</button><button id="jump">Jump</button></div>
- <dialog aria-labelledby="pauseTitle">
+ <dialog id="settings" aria-labelledby="pauseTitle">
  <div class="caps">Wildrein &nbsp; / &nbsp; Emerald Valley</div><h1 id="pauseTitle">Ride paused</h1>
+ <div id="pages"><button data-page="ridePage">Ride</button><button data-page="controlsPage">Controls</button><button data-page="soundPage">Sound & HUD</button></div>
+ <div id="settingsBody"><div id="ridePage">
  <p>Jump the rain pool and split rail. Duck under the oak and hanging canvas. Follow the gold arrows around the orchard. Cross the checked line at Stable Rise to finish.</p>
  <label>Comfort mode <input type="checkbox" id="comfort"></label>
  <label>Speed zoom <input type="checkbox" id="zoom" checked></label>
  <label>Field of view <output id="degrees">62°</output><input type="range" min="50" max="80" id="fov" value="62"></label>
- <label>Graphics <select id="quality"><option value="auto">Adaptive</option><option value="safe">Safe</option><option value="balanced">Balanced</option><option value="high">High</option></select></label>
- <p class="help">W ride · A / D steer · S brake, press again to back up · Shift or F sprint · Space jump · E or Q duck · C camera · M audio · T return to trail · R restart · B stable · P pause<br>Drag to look, click for mouse lock, X to center.</p>
- <p class="mobileHelp">Drag the left stick to ride. Swipe to look and tap to center. Tap Duck or hold to stay low.</p>
- <button id="recover">Return to trail</button><footer><button id="restart">Restart</button><button id="resume" autofocus>Resume ride</button></footer>
+ <label>Graphics <select id="quality"><option value="auto">Adaptive</option><option value="safe">Safe</option><option value="balanced">Balanced</option><option value="high">High</option></select></label><div id="resolution"></div>
+ <p class="help"></p>
+ <p class="mobileHelp">Drag the stick to ride. Swipe to look and tap to center. Tap Duck or hold to stay low.</p>
+ <button id="recover">Return to trail</button></div>
+ <div id="controlsPage" hidden>
+ <label>Touch controls<select id="touchMode"><option value="auto">Automatic</option><option value="on">Show</option><option value="off">Hide</option></select></label>
+ <label>Stick on the right<input type="checkbox" id="mirror"></label>
+ <p id="keyStatus" role="status"></p><div id="keyList"></div>
+ <button id="defaultKeys">Restore default keys</button></div>
+ <div id="soundPage" hidden>
+ <label>Mute all sound<input id="silent" type="checkbox"></label>
+ <label>Hooves and tack<select id="hooves"></select></label>
+ <label>Wind, river and breath<select id="ambience"></select></label>
+ <label>Bells and signals<select id="bells"></select></label>
+ <label>Sound captions<input id="captions" type="checkbox"></label>
+ <label>Riding HUD<select id="hudSize"><option value="100">Standard</option><option value="115">Large · 115%</option></select></label>
+ <p>Route directions and obstacle prompts stay visible even with sound and captions off.</p></div></div>
+ <footer><button id="restart">Restart</button><button id="resume" autofocus>Resume ride</button></footer>
  </dialog>
  <dialog id="home" aria-labelledby="homeTitle">
  <div class="caps">Stable Rise &nbsp; / &nbsp; Trail complete</div>
@@ -45,6 +62,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  const speed=$('speed'),gait=$('gait')
  let previous=-1
  function instruments(h:RideState){
+  if(captionUntil&&performance.now()>=captionUntil){$('soundText').textContent='';captionUntil=0}
   const km=String(Math.round(Math.abs(h.speed)*3.6))
   const name=!h.grounded?'Jump':h.duck>.7?'Duck':h.speed<0?'Back':h.sprinting?'Sprint':h.balance?'Steady':h.gait
   if(speed.textContent!==km)speed.textContent=km
@@ -64,14 +82,19 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
    else meter.removeAttribute('aria-describedby')
   }
  }
+ let captionUntil=0
+ function sound(text:string){
+  $('soundText').textContent=text
+  captionUntil=performance.now()+1200
+ }
  let until=0,last='',lastTime=-1,announced=''
- const touch=matchMedia('(pointer:coarse), (max-width:700px)')
+
  const home=$<HTMLDialogElement>('home')
  home.oncancel=e=>e.preventDefault()
  function say(s:string,seconds=2){
   $('toast').textContent=s;until=performance.now()+seconds*1000
  }
- function reset(){lastTime=-1;last='';announced='';say('')}
+ function reset(){$('soundText').textContent='';lastTime=-1;last='';announced='';say('')}
  function update(h:RideState,now:number,caption=''){
   if(now-lastTime<55)return
   lastTime=now
@@ -87,7 +110,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
   let action=''
   if(cue){
    const {duck,label,now:ready,id}=cue
-   const key=touch.matches?'':duck?'E  ':'Space  '
+   const key=prefix(duck?'KeyE':'Space')
    const doing=duck&&h.duck>.65
    const slow=!duck&&h.speed<(id==='pool'?5.75:4.5)
    const text=doing?'Stay low':slow?'Build speed or go wide':key+(duck?'↓ Duck':'↑ Jump')+(ready?' now':' ahead')
@@ -105,5 +128,5 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
   $('jump').classList.toggle('ready',action==='jump')
   $('duck').classList.toggle('ready',action==='duck')
  }
- return {say,update,reset,instruments,home}
+ return {say,sound,update,reset,instruments,home}
 }

@@ -2,10 +2,11 @@ import {chromium} from '@playwright/test'
 import {preview} from 'vite'
 import {writeFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const host='127.0.0.1',root='review/P07.1/'
+const host='127.0.0.1',root='review/P08/'
 await mkdir(root,{recursive:true})
 const server=await preview({base:'/wildrein/',preview:{host,port:0}})
-const browser=await chromium.launch({channel:'chrome'})
+const channel=process.argv[2]||'chrome'
+const browser=await chromium.launch({channel})
 const rows=[],errors=[]
 try{
  for(const down of [10,5])for(let i=1;i<=5;i++){
@@ -47,7 +48,7 @@ try{
   return {rate,medianResponse:runs[2].response,slowestResponse:runs[4].response}
  })
  console.log(medians)
- await writeFile(root+'boot.json',JSON.stringify({method:'Chromium CDP, independent contexts, cache disabled, 80 ms latency, units ms and bytes',browser:browser.version(),medians,rows,errors},null,2))
+ await writeFile(root+channel+'-boot.json',JSON.stringify({method:'Chromium CDP, independent contexts, cache disabled, 80 ms latency, units ms and bytes',browser:browser.version(),medians,rows,errors},null,2))
  assert.deepEqual(errors,[])
  assert.ok(medians[0].medianResponse<10000&&medians[0].slowestResponse<12000)
  assert.ok(rows.every(r=>r.bytes>100000&&r.bytes<=4e6))

@@ -1,0 +1,8 @@
+# Phase 8 · Hardware and comfort
+
+Baseline [phase-7.2](../../review/P07.2/budget.json) and [compact ride](../../review/P07.2/touch-turn.png). Keep the route, AI, stamina and content fixed. Release scope remains local desktop evaluation.
+
+1. Respect [CrazyGames gameplay](https://docs.crazygames.com/requirements/gameplay/) and [mouse controls](https://docs.crazygames.com/resources/mouse-control/). Keep first input immediate, Escape available and the cursor recoverable. Use an explicit touch override on hybrids. Apply [remapping guidance](https://gameaccessibilityguidelines.com/allow-controls-to-be-remapped-reconfigured/) to physical keys, swaps, reset and contextual prompts. Keep captions independent of audio. Verify compact use at 800 × 450.
+2. Preserve guest progress and expose comfort, speed zoom, field of view, HUD size and per-layer sound. Recover from [WebGL loss](https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/isContextLost), focus loss, audio interruption and failed WebP decoding. Keep the fixed simulation independent of render quality.
+3. Use [the performance protocol](rendering-and-motion.md) for Safe, Balanced, High and Adaptive with real 90 s samples and separate cold launches. Compare worst runs, monitor retained resources, test ten stable visits and sustained repeated play. Measure production assets against [CrazyGames technical requirements](https://docs.crazygames.com/requirements/technical/). Record actual browser, hardware, viewport, failures and unavailable measurements.
+4. Inspect low and high views. Verify the offline artifact, keyboard, touch emulation, focus and progress recovery. Keep human comfort and physical mobile signoff separate. Stop before SDK work.

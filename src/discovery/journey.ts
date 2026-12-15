@@ -1,4 +1,5 @@
 import '../ui/bell.css'
+import {captions,keyName,usesTouch} from '../ui/options.ts'
 import type * as T from 'three'
 import {Ford,ground} from './ford.ts'
 import {Journal,angle,range,sites,stable,bank,island,type Site} from './sites.ts'
@@ -57,7 +58,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   $('notes').hidden=$('quitQuest').hidden=$('dwellLabel').hidden=!on
   $('dwellLabel').style.display=on?'flex':'none'
   button.hidden=true
-  help.textContent=on?'Slow to a walk near a sign. E sketches it. In Bellwater you can turn on the spot with A or D. Q raises the crossing on Tidewalker.':normal
+  help.textContent=on?'Slow to a walk near a sign. Sketch the mark when prompted. Turn in place at Bellwater. Raise the crossing on Tidewalker.':normal
   cap.textContent=on?'The third bell':'Emerald Valley'
   $('recover').textContent=on?'Return to safe ground':'Return to trail'
   book()
@@ -85,7 +86,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   audio.unlock();setMode('bridge')
   if(range(h,sites[0])<18)place(h.x,h.z,h.yaw)
   else place(0,0)
-  say('Ride with W. Brake with S to listen at the bridge.')
+  say(usesTouch()?'Ride forward. Pull back to listen at the bridge.':'Ride with '+keyName('KeyW')+'. Brake with '+keyName('KeyS')+' to listen at the bridge.')
   save()
  }
  function leave(){
@@ -181,7 +182,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
    if(range(h,stable)<10)offer('mount','Mount Tidewalker')
   }else if(ford.active){
    const out=h.z>=-99&&h.z<=0?Math.cos(h.yaw)>=0:h.z>=0
-   goal(out?island:bank,out?'Bell Arch':'Reed bank','Stay between the lanterns. Turn in place with A / D.')
+   goal(out?island:bank,out?'Bell Arch':'Reed bank','Stay between the lanterns. Turn in place to face the shore.')
    if(ford.raised<120)verb='Stones rising…'
   }else if(far&&!done){
    goal(sites[4],'Bell Arch','Ring the bell beneath the arch.')
@@ -200,10 +201,10 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   if(title.textContent!==name)title.textContent=name
   label('distance',name==='The valley answers'?'':side+Math.round(d)+' m')
   const sideSound=focus?Math.sin(angle(h,focus)):0
-  const cue=focus&&!journal.seals.has(focus.id)&&Math.abs(ear)>ticks-80?(Math.abs(sideSound)<.1?'♪ Ahead   ·   ':sideSound<0?'♪ Left   ·   ':'♪ Right   ·   ')+focus.token:''
+  const cue=captions()&&focus&&!journal.seals.has(focus.id)&&Math.abs(ear)>ticks-80?(Math.abs(sideSound)<.1?'♪ Ahead   ·   ':sideSound<0?'♪ Left   ·   ':'♪ Right   ·   ')+focus.token:''
   label('hint',ticks<until?notice:cue||hint)
   button.hidden=!verb;button.disabled=!slow||!choice
-  if(verb)label('find',!slow?'Slow to a walk':!choice?verb:(choice==='wake'?'Q  ·  ':'E  ·  ')+verb)
+  if(verb)label('find',!slow?'Slow to a walk':!choice||usesTouch()?verb:keyName(choice==='wake'?'KeyQ':'KeyE')+'  ·  '+verb)
  }
  let elapsed=0
  function draw(p:T.Vector3,dt:number){

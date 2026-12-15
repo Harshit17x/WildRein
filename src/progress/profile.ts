@@ -1,3 +1,4 @@
+import type {Access} from '../input/preferences.ts'
 export const horses=[
  {name:'Sienna',breed:'Bay Mustang',trait:'Quick through tight bends. Your first trail partner.',gate:'Ready to ride',coat:'#b2653c'},
  {name:'Alba',breed:'Royal White',trait:'12% faster recovery with a gentler turn.',gate:'2 seals or 1 race',coat:'#f9ecd6'},
@@ -16,7 +17,7 @@ export function cleanName(text:string,id:number){
 export function fresh(){
  return {version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
   seals:[] as number[],bonds:horses.map(()=>[] as number[]),medals:[0,0,0],best:[0,0,0],sequence:0,recent:[] as number[],
-  posts:1,sketch:false,challenge:false,ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0}}
+  access:undefined as Access|undefined,posts:1,sketch:false,challenge:false,ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0}}
 }
 export type Profile=ReturnType<typeof fresh>
 export function valid(p:Profile){

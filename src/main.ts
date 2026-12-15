@@ -15,6 +15,7 @@ import { mount as proxy } from './view/proxy.ts'
 import { study } from './view/study.ts'
 import { RiderCamera } from './view/camera.ts'
 import { RideSound } from './audio/ride.ts'
+import {mapped,options,usesTouch,keyName} from './ui/options.ts'
 import { $,hud } from './ui/ride.ts'
 
 import {Save} from './progress/save.ts'
@@ -38,7 +39,7 @@ if(!gl)game.innerHTML='<p role="alert">Wildrein needs WebGL 2. Enable hardware a
 else {
  game.innerHTML='<p role="status">Saddling Sienna…</p>'
  const loadingKeys=new Set<string>()
- const down=(e:KeyboardEvent)=>{if(rideKeys.includes(e.code))loadingKeys.add(e.code)}
+ const down=(e:KeyboardEvent)=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)loadingKeys.add(e.code)}
  const up=(e:KeyboardEvent)=>loadingKeys.delete(e.code)
  const release=()=>loadingKeys.clear()
  window.addEventListener('keydown',down)
@@ -71,7 +72,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const audio=new RideSound(),session=new Session(local)
  const h=horse(),prev=horse(),frame=horse(),events:RideEvent[]=[]
  const a=new Actions(),clock=new Clock()
- for(const key of held)a.press(key)
+ renderer.info.autoReset=false
  game.append(canvas)
  const trail=new Trail(),lookout=new Lookout()
  const ui=hud(game,trail,duck=>audio.signal(duck))
@@ -83,11 +84,13 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  let scale=1,first=true,last=0,n=0,seconds=0,slow=0,fast=0
  function resize(){
   const max=quality.value==='high'?1920:quality.value==='safe'?960:1280
-  const w=innerWidth,h=innerHeight
+  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
   const r=Math.min(devicePixelRatio,max/w,max*9/16/h)*(quality.value==='auto'?scale:1)
   renderer.setSize(Math.max(1,Math.round(w*r)),Math.max(1,Math.round(h*r)),false)
   view.camera.aspect=w/h;view.camera.updateProjectionMatrix()
-  renderer.shadowMap.enabled=quality.value!=='safe'&&(quality.value!=='auto'||scale>.74)
+  renderer.shadowMap.enabled=quality.value!=='safe'&&(quality.value!=='auto'||scale>.8)
+  $('resolution').textContent=canvas.width+' × '+canvas.height+' · '+(quality.value==='auto'?Math.round(100*scale)+'% adaptive':'Fixed')+
+   (renderer.shadowMap.enabled?'':' · Shadows off')
  }
  window.addEventListener('resize',resize)
  quality.onchange=()=>{scale=1;slow=fast=n=seconds=0;resize()}
@@ -100,13 +103,14 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  function pause(reason:'blur'|'hidden'|'menu'|'context'='menu'){
   if(map.book.open)map.close()
-  if(ui.home.open||panel.podium.open&&reason!=='context')return
+  if(ui.home.open||panel.podium.open)return
   session.pause(reason);clear();audio.setMute(audio.muted,true)
-  if(!menu.open)menu.showModal()
+  if(!menu.open){settings.open();menu.showModal()}
+  if(reason==='blur'||reason==='hidden')hadLock=false
   if(document.pointerLockElement)document.exitPointerLock()
  }
  function resume(){
-  if(!session.resume())return
+  if(gl.isContextLost()||!session.resume())return
   if(yard.active)local.active(false)
   clear();menu.close();audio.setMute(audio.muted,false);audio.unlock()
  }
@@ -247,16 +251,22 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  const check=(id:string)=>$<HTMLInputElement>(id)
  const initial=store.p.settings
+ if(!store.p.revision&&matchMedia('(prefers-reduced-motion: reduce)').matches)initial.comfort=true
  quality.value=initial.quality;view.fov=initial.fov;view.zoom=initial.zoom;view.comfort=initial.comfort
  view.mode=initial.camera;check('fov').value=String(initial.fov);$('degrees').textContent=initial.fov+'°'
  for(const id of ['comfort','zoom','assist','dwell'] as const)check(id).checked=initial[id]
  check('zoom').disabled=view.comfort
  if(initial.mute)mute()
  resize()
- const recordSettings=()=>store.change(p=>{
-  p.settings={mute:audio.muted,comfort:view.comfort,camera:view.mode,quality:quality.value,zoom:view.zoom,
-   assist:check('assist').checked,dwell:check('dwell').checked,fov:view.fov}
- })
+ const settings=options(menu,store.p.access,audio,()=>recordSettings())
+ for(const code of held)if(rideKeys.includes(mapped(code)))a.press(mapped(code))
+ function recordSettings(){
+  store.change(p=>{
+   p.access=structuredClone(settings.value)
+   p.settings={mute:audio.muted,comfort:view.comfort,camera:view.mode,quality:quality.value,zoom:view.zoom,
+    assist:check('assist').checked,dwell:check('dwell').checked,fov:view.fov}
+  })
+ }
  menu.addEventListener('change',recordSettings)
  menu.addEventListener('close',recordSettings)
  $('mute').addEventListener('click',recordSettings)
@@ -265,44 +275,60 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  window.addEventListener('blur',()=>pause('blur'))
  window.addEventListener('focus',()=>session.clear('blur'))
  document.addEventListener('visibilitychange',()=>document.hidden?pause('hidden'):session.clear('hidden'))
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause('context')})
- canvas.addEventListener('webglcontextrestored',()=>session.clear('context'))
+ canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault()
+  if(!ui.home.open&&!panel.podium.open)pause('context')
+  $('resolution').textContent='Graphics interrupted · Waiting to reconnect'
+  check('resume').disabled=true
+ })
+ canvas.addEventListener('webglcontextrestored',()=>{
+  renderer.info.autoReset=false
+  session.clear('context');resize();clear()
+  check('resume').disabled=false
+ })
  window.addEventListener('keydown',e=>{
+  if(menu.open&&settings.capture(e))return
+  if(gl.isContextLost()){if(e.code==='Escape')e.preventDefault();return}
+  const code=mapped(e.code)
+  if(menu.open){
+   if(code==='KeyP'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();resume()}
+   return
+  }
   if(ui.home.open){
    if(e.ctrlKey||e.altKey||e.metaKey)return
-   if(e.code==='KeyR'&&!e.repeat)depart('homeAgain')
-   if(e.code==='Space'&&e.repeat)e.preventDefault()
+   if(code==='KeyR'&&!e.repeat)depart('homeAgain')
+   if(code==='Space'&&e.repeat)e.preventDefault()
    return
   }
   if(e.ctrlKey||e.altKey||e.metaKey||panel.podium.open)return
-  if(map.book.open){if(e.code==='KeyV'&&!e.repeat)map.close();return}
-  if(yard.active){if(e.code==='Escape'&&!session.paused)yard.close();return}
-  if(e.code==='KeyV'&&!e.repeat){showMap();return}
-  if(e.code==='KeyB'&&!e.repeat){visit();return}
-  if(e.code==='KeyG'&&!e.repeat){void enter();return}
-  if(e.code==='Escape'||e.code==='KeyP'){
+  if(map.book.open){if(code==='KeyV'&&!e.repeat)map.close();return}
+  if(yard.active){if(code==='Escape'&&!session.paused)yard.close();return}
+  if(code==='KeyV'&&!e.repeat){showMap();return}
+  if(code==='KeyB'&&!e.repeat){visit();return}
+  if(code==='KeyG'&&!e.repeat){void enter();return}
+  if(code==='Escape'||code==='KeyP'){
    e.preventDefault()
    if(!e.repeat){if(session.paused)resume();else pause()}
    return
   }
   if(session.paused)return
-  if(race?.tour&&map.near&&e.code==='KeyE'){if(!e.repeat)map.collect();return}
-  if(!race&&e.code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
-  if(mystery.on&&(e.code==='KeyQ'||e.code==='KeyE'&&mystery.action)){
-   e.preventDefault();if(!e.repeat)mystery.perform(e.code==='KeyQ');return
+  if(race?.tour&&map.near&&code==='KeyE'){if(!e.repeat)map.collect();return}
+  if(!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
+  if(mystery.on&&(code==='KeyQ'||code==='KeyE'&&mystery.action)){
+   e.preventDefault();if(!e.repeat)mystery.perform(code==='KeyQ');return
   }
-  if(rideKeys.includes(e.code)){
+  if(rideKeys.includes(code)){
    e.preventDefault()
-   if(!e.repeat){audio.unlock();a.press(e.code)}
+   if(!e.repeat){audio.unlock();a.press(code)}
   }
   if(e.repeat)return
-  if(e.code==='KeyR')reset()
-  if(e.code==='KeyT')reset(true)
-  if(e.code==='KeyC'){camera();recordSettings()}
-  if(e.code==='KeyM'){mute();recordSettings()}
-  if(e.code==='KeyX')view.center()
+  if(code==='KeyR')reset()
+  if(code==='KeyT')reset(true)
+  if(code==='KeyC'){camera();recordSettings()}
+  if(code==='KeyM'){mute();recordSettings()}
+  if(code==='KeyX')view.center()
  })
- window.addEventListener('keyup',e=>a.release(e.code))
+ window.addEventListener('keyup',e=>a.release(mapped(e.code)))
  let hadLock=false
  document.addEventListener('pointerlockchange',()=>{
   const locked=document.pointerLockElement===canvas
@@ -310,7 +336,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   hadLock=locked
  })
  canvas.onpointerdown=e=>{
-  if(session.paused)return
+  if(session.paused||gl.isContextLost())return
   audio.unlock()
   if(e.detail===2||document.pointerLockElement===canvas){view.center();return}
   moved=false;drag=e.pointerId;px=e.clientX;py=e.clientY
@@ -338,10 +364,15 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  canvas.onpointercancel=()=>{drag=-1}
  for(const [id,code] of [['jump','Space'],['duck','KeyE'],['sprint','KeyF']]){
   const button=$(id)
+  const pointers=new Set<number>()
   button.onpointerdown=e=>{
-   e.preventDefault();button.setPointerCapture(e.pointerId);audio.unlock();a.press(code)
+   e.preventDefault();button.setPointerCapture(e.pointerId)
+   pointers.add(e.pointerId);audio.unlock();a.press(code,'touch')
   }
-  button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>a.release(code)
+  button.onlostpointercapture=button.onpointerup=button.onpointercancel=e=>{
+   if(pointers.delete(e.pointerId)&&!pointers.size)a.release(code,'touch')
+  }
+  button.onblur=()=>{pointers.clear();a.release(code,'touch')}
  }
  const stick=$('stick')
  function moveStick(e:PointerEvent){
@@ -349,13 +380,14 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   const bounds=stick.getBoundingClientRect()
   const x=e.clientX-bounds.left-bounds.width/2,y=e.clientY-bounds.top-bounds.height/2
   const len=Math.max(1,Math.hypot(x,y)/36)
-  stick.firstElementChild!.setAttribute('style',`transform:translate(${x/len}px,${y/len}px)`)
+  stick.firstElementChild!.setAttribute('style',`transform:translate(${(settings.value.mirror?-x:x)/len}px,${y/len}px)`)
   a.stickX=Math.abs(x)<6?0:Math.min(1,Math.max(-1,x/36))
   a.stickY=Math.abs(y)<6?0:Math.min(1,Math.max(-1,-y/32))
  }
- stick.onpointerdown=e=>{audio.unlock();sticking=e.pointerId;stick.setPointerCapture(sticking);moveStick(e)}
+ stick.onpointerdown=e=>{if(sticking!==-1)return;audio.unlock();sticking=e.pointerId;stick.setPointerCapture(sticking);moveStick(e)}
  stick.onpointermove=moveStick
- stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=()=>{
+ stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=e=>{
+  if(sticking!==e.pointerId)return
   sticking=-1;a.stickX=a.stickY=0;stick.firstElementChild!.removeAttribute('style')
  }
  const samples:unknown[]=[],record:RideEvent[]=[],keys=['x','y','z','yaw','speed','turn','braking','cycle','vy','landing','duck'] as const
@@ -377,6 +409,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    }
    for(const hit of race.events[0]){
     audio.event(hit)
+    if(hit.type==='splash'||hit.type==='brush')ui.sound(hit.type==='splash'?'Water splashes':'Branches rustle')
     if(hit.type==='clear')panel.message('Clean  ·  '+hit.foot,t)
     if(hit.type==='brush')panel.message('Clipped  ·  '+hit.foot,t)
    }
@@ -402,6 +435,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(milestone&&!trail.complete)ui.say(milestone,1.2)
   for(const e of events){
+   if(e.type==='splash'||e.type==='brush')ui.sound(e.type==='splash'?'Water splashes':'Branches rustle')
    const before=trail.clean
    trail.credit(e,h)
    if(trail.clean!==before)store.change(p=>bond(p,6+(trail.next>=3?4:0)+['pool','oak','rail','canvas'].indexOf(e.foot)))
@@ -411,7 +445,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(e.type==='splash')ui.say('Splash   ·   Jump to keep speed',1.7)
    if(e.type==='brush')ui.say('Brushed   ·   Duck a little earlier',1.7)
    if(debug)record.push(e)
-   if(e.type==='refuse')ui.say(e.foot==='jump'?(matchMedia('(pointer:coarse)').matches?'Stopped   ·   Back up or reset in Pause':'Stopped   ·   Back up or press T to retry'):'Easy   ·   Back up or turn away')
+   if(e.type==='refuse')ui.say(e.foot==='jump'?(usesTouch()?'Stopped   ·   Back up or reset in Pause':'Stopped   ·   Back up or press '+keyName('KeyT')+' to retry'):'Easy   ·   Back up or turn away')
   }
   events.length=0
   if(trail.complete){
@@ -429,7 +463,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  if(debug)Object.assign(window,{rideReview:diagnostics})
  let applied=-1
  renderer.setAnimationLoop(now=>{
-  if(session.paused||panel.podium.open||map.book.open||ui.home.open)return
+  if(gl.isContextLost()||session.paused||panel.podium.open||map.book.open||ui.home.open)return
+  renderer.info.reset()
   if(yard.active){yard.frame(renderer,now);audio.stable();return}
   const elapsed=last?(now-last)*.001:0
   last=now
@@ -485,9 +520,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(quality.value==='auto'&&elapsed>0){
    seconds+=elapsed;n++
    if(seconds>=2){
-    slow=n/seconds<48?slow+1:0
-    fast=n/seconds>58?fast+1:0
-    const candidate=slow>=2?Math.max(.7,scale-.1):fast>=5?Math.min(1,scale+.05):scale
+    slow=n/seconds<55?slow+1:0
+    fast=n/seconds>59?fast+1:0
+    const candidate=slow>=2?Math.max(.7,Math.round(scale*100-10)/100):fast>=5?Math.min(1,Math.round(scale*100+5)/100):scale
     if(candidate!==scale){scale=candidate;slow=fast=0;resize()}
     n=seconds=0
    }

@@ -1,0 +1,45 @@
+#settings[open]{display:flex;flex-direction:column;width:min(510px,96vw);height:min(710px,96dvh);border-top:4px solid var(--gold);overflow:hidden;padding:22px 26px}
+#settings h1{font-size:32px;margin:3px 0 12px}
+#settingsBody{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:0 10px 6px 3px;scrollbar-color:#c9b17f #102920}
+#settings label{min-height:42px;padding:6px 0}
+#settings select{border:1px solid #fff4;border-radius:5px;max-width:53%}
+#settings footer{padding-top:10px;border-top:1px solid #ebddbc44}
+#pages{display:flex;border-radius:6px;gap:3px;padding:4px;background:#0b231f;margin-bottom:6px}
+#pages button,#keyList button,#defaultKeys{border-radius:4px;background:#ffffff0a;font-weight:600;padding:9px 4px;font-size:14px}
+#pages button{flex:1}
+#pages button:hover,#keyList button:hover,#defaultKeys:hover{background:#ffffff24}
+#settings button[aria-pressed=true]{background:#f5d292;color:#132f2b}
+#keyList{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+#keyList div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #fff2;font-size:14px;padding:4px 0}
+#keyList button{background:#31534a;min-width:60px;color:#ffe2a6}
+#defaultKeys{width:100%;padding:12px;margin:12px 0}
+#keyStatus{position:sticky;top:0;padding:8px;background:#102b28;color:#ffdfa1;border-left:3px solid var(--gold)}
+#resolution{color:#e9ce9b;font-size:13px;text-align:right}
+#settings :focus-visible{outline:2px solid #fff;outline-offset:-2px}
+#settings #recover,#settings #free{padding:10px;border:1px solid #fff3;border-radius:5px;margin:4px 0}
+.mirror #touch,.mirror #touch button{transform:scaleX(-1)}
+
+.quiet #listen,.quiet #soundText{display:none}
+.still #game *{transition:none!important;animation:none!important}
+.large :is(#rideStats,#direction,#listen,#toast,#raceCue,#hint,#pursuit,#destination,#soundText){zoom:1.15}
+#soundText{position:absolute;top:36%;left:50%;transform:translateX(-50%);background:#11251fd9;color:#ffe4ae;border-radius:5px;font-size:14px;padding:6px 10px;pointer-events:none}
+#soundText:empty{display:none}
+@media(max-height:590px){
+ #settings[open]{width:min(650px,96vw);padding:12px 20px}
+ #settings .caps{display:none}
+ #settings h1{font-size:23px;margin:0 0 6px}
+ #settings footer{padding-top:6px}
+ #settings footer button{padding:9px}
+ #settings label{padding:5px 0;min-height:39px}
+ #ridePage:not([hidden]),#soundPage:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-items:center}
+ #settings p,#resolution,#quitQuest{grid-column:1/-1}
+ #settings p{margin:5px 0}
+ #settings label{font-size:14px}
+ #fov{min-width:55px;width:40%}
+ #settings #resolution{text-align:left}
+}
+@media(max-width:560px){
+ #settings[open]{padding:10px}
+ #pages button{font-size:12px}
+ #keyList,#settings #ridePage:not([hidden]),#settings #soundPage:not([hidden]){grid-template-columns:1fr}
+}

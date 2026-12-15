@@ -82,9 +82,9 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    const r=Math.hypot(b.x-player.x,b.z-player.z)
    contact.visible=m.root.visible=r<190&&!e.delay
    if(!m.root.visible)continue
-   const far=r>(safe?5:23)
+   const far=r>(safe?3.5:19)
    mesh.geometry=versions[far?1:0]
-   mesh.castShadow=!safe&&r<23;mesh.receiveShadow=!safe
+   mesh.castShadow=!safe&&r<16;mesh.receiveShadow=!safe
    Object.assign(state,b)
    for(const key of ['x','y','z','yaw','speed','turn','cycle','landing','duck','vy'] as const)state[key]=a[key]+(b[key]-a[key])*alpha
    const {x,y,z,yaw}=state

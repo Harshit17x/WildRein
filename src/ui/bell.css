@@ -11,7 +11,7 @@
 #find:enabled:hover{background:#ffedce}
 .seeking .mark{color:#a7fff3}
 #quitQuest{padding:9px 14px;border-radius:4px;width:100%;margin-bottom:9px;background:#0d202d}
-@media(pointer:coarse),(max-width:700px){
+:where(html.touch){
  #quest{top:131px;left:auto;right:var(--edge);min-height:45px;font-size:15px}
  #quest kbd{display:none}
  #notes{left:auto;right:var(--edge);top:63px;width:min(219px,47vw);padding:7px 11px}

@@ -136,6 +136,7 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   nextCall=performance.now()+1450
   audio.unlock();audio.chime(0,save.p.seals.includes(10),save.p.bonds[id].length>=9?1+id*.15+.06:1)
   room?.pet()
+  if(!document.documentElement.classList.contains('quiet'))notice.textContent=save.p.seals.includes(10)?'♪ Three bells answer':'♪ Two clear notes'
  }
  $('saveState').onclick=()=>{save.retry();notice.textContent=save.warning||'Progress saved.';warning()}
  bay.onpointerdown=e=>{drag=e.pointerId;lastX=e.clientX;bay.setPointerCapture(drag)}

@@ -66,7 +66,7 @@ body>p,main>p{padding:3em;font:24px Georgia,serif}
  #speed{font-size:27px}.pace small{font-size:11px}#gait{font-size:10px;letter-spacing:.09em}
  .reserve{font-size:12px;margin:3px 0;gap:4px}.reserve svg{width:15px}.meter{height:8px}
 }
-@media(pointer:coarse), (max-width:700px){
+:where(html.touch){
  #touch{display:flex;inset:auto 0 16px;height:118px;pointer-events:none}
  #stick,#touch button{position:absolute;pointer-events:auto;touch-action:none}
  #stick{left:24px;bottom:0;width:114px;height:114px;border:1px solid #fff8;background:#101c1845;border-radius:50%;display:grid;place-items:center}
@@ -104,6 +104,6 @@ body>p,main>p{padding:3em;font:24px Georgia,serif}
 #home button{border:1px solid #fff4;padding:13px 4px;font-size:15px;border-radius:5px;flex:1}
 #homeRace{background:var(--gold);color:var(--ink);font-weight:700;width:100%;margin-bottom:10px}
 #home button:hover,#home button:focus-visible{background:#fff1ce;color:#15291e}
-@media(pointer:coarse),(max-width:700px){#direction{top:auto;bottom:9%;left:50%;transform:translateX(-50%);width:max-content;max-width:44vw;text-align:center;font-size:14px;padding:7px 10px}}
+:where(html.touch){#direction{top:auto;bottom:9%;left:50%;transform:translateX(-50%);width:max-content;max-width:44vw;text-align:center;font-size:14px;padding:7px 10px}}
 @media(max-width:520px){#direction{bottom:34%;max-width:82vw}}
-@media(pointer:coarse),(max-width:700px){#listen{font-size:14px;top:27%;left:auto;right:3%;padding:7px 9px}}
+:where(html.touch){#listen{font-size:14px;top:27%;left:auto;right:3%;padding:7px 9px}}
