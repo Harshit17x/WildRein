@@ -1,0 +1,49 @@
+{
+  "browser": "158.0.8127.109",
+  "runs": [
+    {
+      "version": "7",
+      "from": 96,
+      "to": 335,
+      "frames": 183,
+      "fps": 45.9,
+      "p95": 33.5,
+      "stamina": 51.799999999999315,
+      "draws": 60,
+      "triangles": 377415
+    },
+    {
+      "version": "7.1",
+      "from": 95,
+      "to": 335,
+      "frames": 180,
+      "fps": 44.8,
+      "p95": 33.5,
+      "stamina": 51.799999999999315,
+      "draws": 60,
+      "triangles": 377415
+    },
+    {
+      "version": "7.1",
+      "from": 95,
+      "to": 335,
+      "frames": 233,
+      "fps": 58.3,
+      "p95": 17,
+      "stamina": 51.799999999999315,
+      "draws": 60,
+      "triangles": 377415
+    },
+    {
+      "version": "7",
+      "from": 95,
+      "to": 335,
+      "frames": 240,
+      "fps": 60,
+      "p95": 16.9,
+      "stamina": 51.799999999999315,
+      "draws": 60,
+      "triangles": 377415
+    }
+  ]
+}

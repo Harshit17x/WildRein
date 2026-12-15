@@ -1,0 +1,12 @@
+> wildrein@0.1.0 test:e2e
+> playwright test stamina.spec.ts region.spec.ts --reporter=list --output=test-results-edge
+
+
+Running 4 tests using 1 worker
+
+  ok 1 tests\region.spec.ts:2:1 › touch map opens both routes, protects locked posts and returns to the valley (5.8s)
+  ok 2 tests\region.spec.ts:30:1 › map suspends time, repeated visits reuse graphics, Q cannot raise a ford during Classic (7.4s)
+  ok 3 tests\stamina.spec.ts:3:1 › the stamina meter follows sprint, fatigue, recovery, pause and restart (10.8s)
+  ok 4 tests\stamina.spec.ts:33:1 › compact touch meter stays clear of the stick and matches the current ride (4.0s)
+
+  4 passed (30.9s)

@@ -1,0 +1,112 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "images": 6
+    },
+    {
+      "width": 1280,
+      "images": 6
+    }
+  ],
+  "stats": [
+    {
+      "id": 1,
+      "entry": 2061,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        1280,
+        720
+      ],
+      "fps": 40.5,
+      "p95": 33.5,
+      "draws": 65,
+      "triangles": 362745,
+      "geometries": 107,
+      "textures": 16,
+      "sounds": 226
+    },
+    {
+      "id": 2,
+      "entry": 648,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        1280,
+        720
+      ],
+      "fps": 41.1,
+      "p95": 33.6,
+      "draws": 58,
+      "triangles": 381765,
+      "geometries": 123,
+      "textures": 18,
+      "sounds": 219
+    },
+    {
+      "id": 0,
+      "entry": 609,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        1280,
+        720
+      ],
+      "fps": 38,
+      "p95": 33.5,
+      "draws": 65,
+      "triangles": 397298,
+      "geometries": 143,
+      "textures": 20,
+      "sounds": 240
+    },
+    {
+      "id": 1,
+      "entry": 144,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        1280,
+        720
+      ],
+      "fps": 60,
+      "p95": 17,
+      "draws": 65,
+      "triangles": 362745,
+      "geometries": 143,
+      "textures": 20,
+      "sounds": 122
+    },
+    {
+      "id": 2,
+      "entry": 113,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        1280,
+        720
+      ],
+      "fps": 49.8,
+      "p95": 33.4,
+      "draws": 58,
+      "triangles": 381765,
+      "geometries": 143,
+      "textures": 20,
+      "sounds": 171
+    },
+    {
+      "id": 0,
+      "entry": 101,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        1280,
+        720
+      ],
+      "fps": 59.7,
+      "p95": 17,
+      "draws": 63,
+      "triangles": 388757,
+      "geometries": 143,
+      "textures": 20,
+      "sounds": 127
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.109"
+}

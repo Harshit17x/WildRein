@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wildrein · Riding instruments</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff3d9;background:linear-gradient(153deg,#183934,#081815 75%);min-height:100vh;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1320px;width:94%;margin:auto;padding:30px 0}
+header,footer,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1,h2{font:normal clamp(32px,4vw,52px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:6px 0}
+h2{font-size:28px}
+small{color:#fcc77b;font-weight:600;letter-spacing:.19em;text-transform:uppercase}
+button,a{border:1px solid #668077;color:#f3e9d4;background:#142b28;border-radius:5px;padding:8px 13px;text-decoration:none;cursor:pointer;font:inherit}
+button[aria-pressed=true],button:hover,a:hover{border-color:#efc880;color:#efc880}
+header a{color:#162c27;background:#ffd492;font-weight:600;padding:13px 20px}
+header a:hover{background:#fff4cc;color:#162c27}
+nav{margin:20px 0 14px}
+figure{margin:0;background:#122c26;border:1px solid #42564c;border-radius:8px;overflow:hidden}
+img{display:block;width:100%;height:min(53vw,68vh);object-fit:contain;background:#091716}
+figcaption{padding:18px 24px 22px}
+p{margin:0;color:#d1ded2}
+footer{margin-top:20px;color:#dfd1b7}
+@media(max-width:620px){nav{gap:6px}button{font-size:13px;padding:6px 9px}main{padding:14px 0}}
+</style>
+<main>
+<header><div><small>Wildrein &nbsp; / &nbsp; Phase 07.1</small><h1>In the saddle</h1></div><a href="../../output/Wildrein-Phase-7.1.html">Ride offline &nbsp; →</a></header>
+<nav aria-label="Browse captures"></nav>
+<figure><img src="sprint.png" alt="Sprinting toward Oak Bridge"><figcaption aria-live="polite"><h2></h2><p></p></figcaption></figure>
+<footer><span>Use the arrow keys to browse in-game captures.</span><a href="../../docs/reports/P07.1.md">Report</a><a href="../P07/index.html">Valley routes</a></footer>
+</main>
+<script>
+const views=[
+ ['Sprint','sprint','Along the bridle path','The reserve is visible beside speed and gait throughout the valley.'],
+ ['Tired','tired','A quieter pace','When stamina runs out, diagonal stripes and a tired label remain visible until the horse recovers.'],
+ ['Bellwater','touch-ford','The river crossing','The same meter accompanies Tidewalker to the island.'],
+ ['Racing','touch-race','Over the harvest rail','The racing display leaves space for the rider’s thumb.'],
+ ['Compact','touch-640','Compact controls','At 640 × 360 the controls sit beneath the riding instruments.'],
+ ['Two Banks','touch-banks','The river circuit','Course progress, position and stamina can be read independently.']
+]
+let i=0
+const nav=document.querySelector('nav'),img=document.querySelector('img')
+function show(j){
+ i=(j+views.length)%views.length
+ const [,file,title,caption]=views[i]
+ img.src=file+'.png';img.alt=title
+ document.querySelector('h2').textContent=title
+ document.querySelector('p').textContent=caption
+ Array.from(nav.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
+}
+views.forEach(([label],j)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(j);nav.append(b)})
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)})
+show(0)
+</script>
+</html>

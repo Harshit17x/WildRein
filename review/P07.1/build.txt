@@ -1,0 +1,14 @@
+> wildrein@0.1.0 build
+> vite build && node tools/standalone.mjs
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 78 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:   0.29 kB
+dist/assets/index-4w2ywNB3.css   21.33 kB │ gzip:   6.30 kB
+dist/assets/index-GrUsUUmn.js   845.69 kB │ gzip: 244.48 kB
+
+✓ built in 1.41s
+output/Wildrein-Phase-7.1.html 3507479 3ed1b4aa42d551b7ab4e72d67d949d1458f5609c2fa05336a3b6b33cf12cb421
