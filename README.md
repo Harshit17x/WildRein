@@ -1,6 +1,12 @@
 # Wildrein  /  Beyond the Saddle
 
-**Phase 8 · Device and comfort review · 15 December 2026**
+**Phase 9 · CrazyGames Basic Launch kit · 15 December 2026**
+
+[Upload ZIP](output/P09/Wildrein-basic.zip) · [Submission kit](output/P09/Start-here.html) · [Listing](output/P09/Listing.md) · [QA report](docs/reports/P09.md) · [Offline game](output/Wildrein-Phase-9.html)
+
+Upload only the ZIP in the HTML5 game files field. The [covers and previews](output/P09/media/) are separate. Enable Progress Save using the SDK Data Module. Portal Preview and submission belong to the owner. The Basic build is ad-free.
+
+**Phase 8 · Device and comfort review**
 
 First-person horseback racing and discovery for CrazyGames. *Your horse hears a trail you can’t see.*
 
@@ -60,7 +66,7 @@ Progress saves in this browser. For repeat visits use the same local server addr
 
 ## Follow the third bell
 
-Open `output/Wildrein-Phase-8.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
+Open `output/Wildrein-Phase-9.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
 
 Press **N** or select **The third bell**. Ride toward Oak Bridge with **W** and brake with **S**. Within 12 m, slow to a walk and use **E** to sketch the first mark. Use **E** again to ride to Bellwater. Take the other three signs in any order. Follow the brass markers, the direction beside the destination and the horse’s ears. In Bellwater you can use **A / D** to turn while standing still.
 
@@ -111,7 +117,11 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 |---|---|
 | `npm run dev` | Serve sources locally. |
 | `npm run typecheck` and `npm test` | Check types and deterministic logic. |
-| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-8.html`. Earlier checkpoints stay intact. |
+| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-9.html`. Earlier checkpoints stay intact. |
+| `npm run package:basic` | Build the SDK variant and verify the reproducible upload ZIP with Python 3. |
+| `npm run test:basic` | Repackage, extract and run Chrome tests with controlled SDK responses. |
+| `node tools/portal/live.mjs` | Test the extracted release with the real SDK on localhost. Requires network access. |
+| `python tools/portal/check_media.py` | Verify the release covers and decode both videos using FFmpeg. |
 | `npm run bake:valley` | Regenerate landscape data and textures from the valley sources using local Chrome. Run before building if the sources change. |
 | `npm run budget` | Verify package contents and byte limits after the build. |
 | `node tools/perf/route.mjs chrome` | Measure four presets sequentially in a 20-minute session. Repeat with `msedge`. Leave the GPU free of other rendering tests. |
@@ -158,7 +168,7 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 | `node tools/world/gallery.mjs` | Check the offline comparison controls, images, recording and links. |
 | `node tools/load.mjs` | Run two sets of five cold boots under network emulation. Repeat with `msedge`. |
 
-Phase 8 evidence is in `review/P08/`. Opening evidence is in `review/P07.2/`. The riding update uses `review/P07.1/`. Phase 7 evidence is in `review/P07/`. Stable evidence is in `review/P06/`. River evidence is in `review/P05/`. Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The horse authoring scripts write to the original Phase 2 evidence directory. The race, trace and load tools use a local `?review` query to read diagnostics. Keep this review package separate from any future portal release.
+Phase 9 evidence is in `review/P09/`. The browser suite writes temporary captures in `.cache/qa/`. Phase 8 evidence is in `review/P08/`. Opening evidence is in `review/P07.2/`. The riding update uses `review/P07.1/`. Phase 7 evidence is in `review/P07/`. Stable evidence is in `review/P06/`. River evidence is in `review/P05/`. Sprint evidence is in `review/P04/`. Phase 3 evidence is in `review/P03/`. The horse authoring scripts write to the original Phase 2 evidence directory. The race, trace and load tools use a local `?review` query to read diagnostics. Keep this review package separate from any future portal release.
 
 ## Where to start
 
@@ -171,4 +181,4 @@ Phase 8 evidence is in `review/P08/`. Opening evidence is in `review/P07.2/`. Th
 | How will I know a phase works? | [Phase gates](docs/superpowers/plans/2026-12-13-wildrein.md) and [report template](docs/reports/template.md) |
 | Where is the map data? | [Survey coordinates](docs/design/valley-anchors.csv) and [trail sequences](docs/design/trails.csv) |
 
-Phase 8 is ready for review on desktop. [Independent sessions](docs/reports/P08-playtest.md) and real mobile testing remain open. Phase 9 remains on hold. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4`, `phase-5`, `phase-6`, `phase-7`, `phase-7.1`, `phase-7.2` and `phase-8` identify the playable checkpoints.
+Phase 9 is prepared for owner upload. [Independent sessions](docs/reports/P08-playtest.md) and real mobile testing remain open. Phases 10–12 await owner feedback and platform data. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4`, `phase-5`, `phase-6`, `phase-7`, `phase-7.1`, `phase-7.2`, `phase-8` and `phase-9` identify the playable checkpoints.

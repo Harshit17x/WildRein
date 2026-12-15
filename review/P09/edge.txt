@@ -1,0 +1,16 @@
+Running 10 tests using 1 worker
+
+(node:13724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\platform.spec.ts:59:1 › nested Basic release pairs real play edges and excludes focus events (14.3s)
+  ok  2 tests\platform.spec.ts:79:1 › existing SDK profile wins on login and guest returns on logout (9.7s)
+  ok  3 tests\platform.spec.ts:108:1 › portal mute survives local toggles, unmuting respects user and menu (5.2s)
+  ok  4 tests\platform.spec.ts:136:2 › playable without persistence · network (3.9s)
+  ok  5 tests\platform.spec.ts:136:2 › playable without persistence · disabled (3.5s)
+  ok  6 tests\platform.spec.ts:136:2 › playable without persistence · denied (3.5s)
+  ok  7 tests\platform.spec.ts:136:2 › playable without persistence · reject (3.3s)
+  ok  8 tests\platform.spec.ts:136:2 › playable without persistence · late (8.0s)
+  ok  9 tests\platform.spec.ts:136:2 › playable without persistence · quota (3.8s)
+  ok 10 tests\platform.spec.ts:148:1 › one preload, playable after failure and direct retry of the required horse (3.9s)
+
+  10 passed (1.1m)

@@ -1,0 +1,29 @@
+{
+  "sha256": "c9c8d942af8aa5a92d005b2c03f2587e458a67e39563aabf905efee871a5ff87",
+  "errors": [],
+  "external": [
+    "sdk.crazygames.com",
+    "sdk.crazygames.com"
+  ],
+  "sdk": "local",
+  "warning": "",
+  "restored": "Enable audio",
+  "iframe": [
+    {
+      "rate": 10,
+      "ready": 4609,
+      "move": 5614,
+      "env": "local",
+      "warning": "",
+      "horses": 1
+    },
+    {
+      "rate": 5,
+      "ready": 5890,
+      "move": 6571,
+      "env": "local",
+      "warning": "",
+      "horses": 1
+    }
+  ]
+}
