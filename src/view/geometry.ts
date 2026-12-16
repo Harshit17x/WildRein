@@ -11,32 +11,37 @@ export function paint(g:T.BufferGeometry,color:T.ColorRepresentation){
 }
 // Reuse the flat topology for the thousands of fence rails, timber joints and limbs.
 // Bake only position, normal and colour. Cloth still takes the general attribute path.
-const cube=new T.BoxGeometry().toNonIndexed()
-const post=new T.CylinderGeometry(1,1,1,7).toNonIndexed()
+const cube=new T.BoxGeometry()
+const post=new T.CylinderGeometry(1,1,1,7)
 const axis=new T.Vector3(0,1,0)
-function solid(shape:T.BufferGeometry,rotation:T.Matrix4,x:number,y:number,z:number,w:number,h:number,d:number,col:T.ColorRepresentation){
- const g=new T.BufferGeometry(),m=rotation.elements
- const p=shape.attributes.position.array,n=shape.attributes.normal.array
- const pos=new Float32Array(p.length),nor=new Float32Array(p.length)
+type Solid={
+ shape:T.BufferGeometry,rotation:T.Matrix4,x:number,y:number,z:number,
+ w:number,h:number,d:number,col:T.ColorRepresentation
+}
+// Only immutable topology is shared. Bake the transforms directly into the
+// final buffers, avoiding a geometry, attributes and merge copies per post.
+const stone=new T.BufferGeometry().copy(new T.DodecahedronGeometry(1))
+const tint=new T.Color()
+function solid({shape,rotation,x,y,z,w,h,d,col}:Solid,pos:Float32Array,nor:Float32Array,rgb:Float32Array,start:number){
+ const m=rotation.elements,p=shape.attributes.position.array,n=shape.attributes.normal.array
  const beam=shape===post,slope=beam&&h?(w-d)/h:0,inv=1/Math.hypot(1,slope)
- for(let i=0;i<p.length;i+=3){
+ tint.set(col)
+ for(let i=0,j=start;i<p.length;i+=3,j+=3){
   const width=beam&&p[i+1]>0?d:w
   const a=p[i]*width,b=p[i+1]*h,c=p[i+2]*(beam?width:d)
-  pos[i]=x+m[0]*a+m[4]*b+m[8]*c
-  pos[i+1]=y+m[1]*a+m[5]*b+m[9]*c
-  pos[i+2]=z+m[2]*a+m[6]*b+m[10]*c
+  pos[j]=x+m[0]*a+m[4]*b+m[8]*c
+  pos[j+1]=y+m[1]*a+m[5]*b+m[9]*c
+  pos[j+2]=z+m[2]*a+m[6]*b+m[10]*c
   const side=beam&&!n[i+1],k=side?inv:1
   const u=n[i]*k,v=side?slope*k:n[i+1],t=n[i+2]*k
-  nor[i]=m[0]*u+m[4]*v+m[8]*t
-  nor[i+1]=m[1]*u+m[5]*v+m[9]*t
-  nor[i+2]=m[2]*u+m[6]*v+m[10]*t
+  nor[j]=m[0]*u+m[4]*v+m[8]*t
+  nor[j+1]=m[1]*u+m[5]*v+m[9]*t
+  nor[j+2]=m[2]*u+m[6]*v+m[10]*t
+  rgb[j]=tint.r;rgb[j+1]=tint.g;rgb[j+2]=tint.b
  }
- g.setAttribute('position',new T.BufferAttribute(pos,3))
- g.setAttribute('normal',new T.BufferAttribute(nor,3))
- return paint(g,col)
 }
 export class Batch{
- private items:T.BufferGeometry[]=[]
+ private items:(T.BufferGeometry|Solid)[]=[]
  add(g:T.BufferGeometry,col:T.ColorRepresentation,x:number,y:number,z:number,rx=0,ry=0,rz=0){
   const geom=g.index?g.toNonIndexed():g
   geom.deleteAttribute('uv')
@@ -44,25 +49,61 @@ export class Batch{
   geom.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')))
   this.items.push(geom.translate(x,y,z))
  }
+ rock(w:number,h:number,d:number,col:T.ColorRepresentation,x:number,y:number,z:number,rx=0,ry=0,rz=0){
+  this.add(stone.clone().scale(w,h,d),col,x,y,z,rx,ry,rz)
+ }
  box(x:number,y:number,z:number,w:number,h:number,d:number,col:T.ColorRepresentation,rx=0,ry=0,rz=0){
   const rotation=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ'))
-  this.items.push(solid(cube,rotation,x,y,z,w,h,d,col))
+  this.items.push({shape:cube,rotation,x,y,z,w,h,d,col})
  }
  beam(a:number[],b:number[],r:number,col:T.ColorRepresentation,end=r){
   const u=new T.Vector3(...a),v=new T.Vector3(...b),mid=u.clone().lerp(v,.5)
   const length=u.distanceTo(v)
   const rotation=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(axis,v.sub(u).normalize()))
-  this.items.push(solid(post,rotation,mid.x,mid.y,mid.z,r,length,end,col))
+  this.items.push({shape:post,rotation,x:mid.x,y:mid.y,z:mid.z,w:r,h:length,d:end,col})
  }
  append(parts:Batch,turn:number){
-  for(const g of parts.items)this.items.push(g.rotateZ(turn))
-  parts.items=[]
+  this.items.push(parts.bake().rotateZ(turn))
+ }
+ private bake(){
+  const items=this.items
+  this.items=[]
+  // Cloth has extra shader attributes, including pinned vertices.
+  if(items.every((p):p is T.BufferGeometry=>p instanceof T.BufferGeometry))return mergeGeometries(items)
+  let length=0,count=0
+  for(const p of items){
+   const g=p instanceof T.BufferGeometry?p:p.shape
+   length+=g.attributes.position.count*3
+   count+=g.index?.count??g.attributes.position.count
+  }
+  const ix=length/3>=65535?new Uint32Array(count):new Uint16Array(count)
+  const pos=new Float32Array(length),nor=new Float32Array(length),rgb=new Float32Array(length)
+  let j=0,next=0
+  for(const p of items){
+   const g=p instanceof T.BufferGeometry?p:p.shape
+   const indices=g.index?.array,base=j/3
+   if(indices)for(let k=0;k<indices.length;k++)ix[next++]=base+indices[k]
+   else for(let k=0;k<g.attributes.position.count;k++)ix[next++]=base+k
+   if(p instanceof T.BufferGeometry){
+    const a=p.attributes
+    pos.set(a.position.array,j);nor.set(a.normal.array,j);rgb.set(a.color.array,j)
+    j+=a.position.count*3
+   }else{
+    solid(p,pos,nor,rgb,j)
+    j+=p.shape.attributes.position.count*3
+   }
+  }
+  const g=new T.BufferGeometry()
+  g.setIndex(new T.BufferAttribute(ix,1))
+  g.setAttribute('position',new T.BufferAttribute(pos,3))
+  g.setAttribute('normal',new T.BufferAttribute(nor,3))
+  g.setAttribute('color',new T.BufferAttribute(rgb,3))
+  return g
  }
  finish(parent:T.Object3D,shadows=true,material:T.Material=new T.MeshLambertMaterial({vertexColors:true})){
-  const mesh=new T.Mesh(mergeGeometries(this.items),material)
+  const mesh=new T.Mesh(this.bake(),material)
   mesh.castShadow=mesh.receiveShadow=shadows
   parent.add(mesh)
-  this.items=[]
   return mesh
  }
 }

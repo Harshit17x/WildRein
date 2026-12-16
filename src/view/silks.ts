@@ -16,16 +16,19 @@ const boot=0x261b20,gold=0xebad54
 // the torso, helmet and folded clothing independent silhouettes without separate draws.
 function uniform(id:number,low:boolean,articulated:boolean){
  const {silk,trim}=riders[id],skin=skins[id],thread=hair[id]
+ const sphere=new T.BufferGeometry().copy(new T.SphereGeometry(1,low?7:12,low?4:7))
  const geo:T.BufferGeometry[]=[]
  let slot=0
  const part=(g:T.BufferGeometry,c:number,x=0,y=0,z=0,tilt=0,turn=0)=>{
   g.deleteAttribute('uv')
-  g.rotateZ(tilt).rotateX(turn).translate(x,y,z)
-  g.setAttribute('joint',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(slot),1))
+  if(tilt)g.rotateZ(tilt)
+  if(turn)g.rotateX(turn)
+  if(x||y||z)g.translate(x,y,z)
+  g.setAttribute('joint',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(slot),1))
   geo.push(paint(g,c))
  }
  const ball=(c:number,x:number,y:number,z:number,w:number,h:number,d:number,tilt=0,turn=0)=>
-  part(new T.SphereGeometry(1,low?7:12,low?4:7).scale(w,h,d),c,x,y,z,tilt,turn)
+  part(sphere.clone().scale(w,h,d),c,x,y,z,tilt,turn)
  function shape(c:number,rows:number[][],ox=0,oz=0){
   const p=[],ix=[],n=low?7:14
   for(const [h,w,d,z=0] of rows){

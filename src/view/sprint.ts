@@ -33,6 +33,9 @@ function landscape(scene:T.Scene,maps:Maps){
  const pos:number[]=[],c:number[]=[],uv:number[]=[],idx:number[]=[]
  const steps=[-122,-87,-61,-43,-32,-24,-18,-14,-10,-8,-6,-3,0,3,6,8,10,14,18,24,32,43,61,87,122],n=steps.length
  const count=Math.ceil(finish/1.5)
+ const hay=new T.Color(0xbc9141),straw=new T.Color(0xffdc67),shade=new T.Color(0x537567)
+ const green=new T.Color(route===2?0x235946:0x56863f),sunlit=new T.Color(route===2?0x77ac75:0xc8c553)
+ const hue=new T.Color(),seam=new T.Color()
  for(let row=route?0:-64;row<=count+(route?0:68);row++){
   const s=row===count?finish:row*finish/count
   const line=station(s)
@@ -49,12 +52,12 @@ function landscape(scene:T.Scene,maps:Maps){
    p.y+=( -3-p.y)*edge
    pos.push(p.x,p.y,p.z);uv.push(d,s,line.w-10*rise)
    const wheat=route===1?s<480||s>finish-60:!route&&s<292&&d>8
-   const hue=new T.Color(wheat?0xbc9141:route===2?0x235946:0x56863f).lerp(new T.Color(wheat?0xffdc67:route===2?0x77ac75:0xc8c553),.4+.26*Math.cos(.25*d+.13*s)+.19*Math.sin(p.z*.07))
+   hue.copy(wheat?hay:green).lerp(wheat?straw:sunlit,.4+.26*Math.cos(.25*d+.13*s)+.19*Math.sin(p.z*.07))
    if(route&&s>finish-55){
-    const seam=new T.Color(route===1?0xbc9141:0x235946).lerp(new T.Color(route===1?0xffdc67:0x77ac75),.4+.26*Math.cos(.25*d)+.19*Math.sin(p.z*.07))
+    seam.copy(route===1?hay:green).lerp(route===1?straw:sunlit,.4+.26*Math.cos(.25*d)+.19*Math.sin(p.z*.07))
     hue.lerp(seam,ease((s-finish+55)/55))
    }
-   hue.lerp(new T.Color(0x537567),ease((Math.abs(d)-35)/57)*.71)
+   hue.lerp(shade,ease((Math.abs(d)-35)/57)*.71)
    c.push(hue.r,hue.g,hue.b)
    if(i>=n&&j)idx.push(i-n-1,i-1,i,i-n-1,i,i-n)
   }
@@ -94,7 +97,7 @@ function flora(scene:T.Scene,maps:Maps,clock:{value:number}){
    `)
   shader.fragmentShader='varying vec3 tint;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=tint;')
  }
- const holder=new T.Object3D(),groups:{s:number;mesh:T.InstancedMesh;detail:boolean}[]=[]
+ const groups:{s:number;mesh:T.InstancedMesh;detail:boolean}[]=[]
  for(let start=route?0:-32;start<finish+(route?0:40);start+=96)for(const detail of [false,true]){
   const rows:number[][]=[]
   for(let j=0;j<(detail?1320:146);j++){
@@ -116,11 +119,17 @@ function flora(scene:T.Scene,maps:Maps,clock:{value:number}){
   if(!rows.length)continue
   const g=new T.PlaneGeometry(1,1).translate(0,.5,0),mesh=new T.InstancedMesh(g,mat,rows.length)
   const data=new Float32Array(rows.length*3)
-  rows.forEach(([x,y,z,w,h,c,a,l],i)=>{
-   holder.position.set(x,y,z);holder.rotation.y=a;holder.scale.set(w,h,1)
-   holder.updateMatrix();mesh.setMatrixAt(i,holder.matrix)
-   data.set([c,l,detail?86:0],i*3)
-  })
+  // These cards only rotate about Y. Write their exact affine transforms
+  // without constructing and updating a temporary scene node for each card.
+  const matrices=mesh.instanceMatrix.array
+  for(let i=0;i<rows.length;i++){
+   const [x,y,z,w,h,c,a,l]=rows[i],j=i*16
+   const sn=Math.sin(a),cs=Math.cos(a)
+   matrices[j]=cs*w;matrices[j+2]=-sn*w;matrices[j+5]=h
+   matrices[j+8]=sn;matrices[j+10]=cs
+   matrices[j+12]=x;matrices[j+13]=y;matrices[j+14]=z;matrices[j+15]=1
+   data[i*3]=c;data[i*3+1]=l;data[i*3+2]=detail?86:0
+  }
   g.setAttribute('variant',new T.InstancedBufferAttribute(data,3))
   mesh.computeBoundingSphere();scene.add(mesh);groups.push({s:start+48,mesh,detail})
  }
@@ -247,7 +256,7 @@ function furnishings(scene:T.Scene,clock:{value:number}){
  if(route!==2)for(let i=0;i<168;i++){
   const s=492+rand()*198,k=i%2?1:-1,d=k*(10.5+rand()*9),p=surface(s,d)
   const h=(2+rand()*9)*ease(1-Math.abs(s-591)/112)
-  stone.add(new T.DodecahedronGeometry(1).scale(2.1,h+1.7,2.3),[0xc3b493,0xe2d2ad,0xaa9b7a][i%3],p.x,p.y+.37,p.z,.16,rand()*3,.14*k)
+  stone.rock(2.1,h+1.7,2.3,[0xc3b493,0xe2d2ad,0xaa9b7a][i%3],p.x,p.y+.37,p.z,.16,rand()*3,.14*k)
  }
  // Old abbey nave, a pair of ruined lancets and a square bell tower.
  if(!route){

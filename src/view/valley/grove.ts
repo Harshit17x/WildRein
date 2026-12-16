@@ -36,21 +36,31 @@ export function grove(scene:T.Scene,maps:Maps,time:{value:number}){
   shader.fragmentShader='varying vec3 tint;\n'+shader.fragmentShader.replace('#include <map_fragment>',
     '#include <map_fragment>\ndiffuseColor.rgb*=tint;')
  }
- const holder=new T.Object3D()
+ const holder=new T.Object3D(),tilt=Math.sin(.03),rise=Math.cos(.03)
  // Separate bounds for each batch let Three skip fields behind the camera.
  function cluster(rows:Patch[],distance=0,twice=false,canopy=false){
   const g=new T.PlaneGeometry(1,1).translate(0,.5,0)
   const count=rows.length*(twice?2:1),variation=new Float32Array(count*3)
   const mesh=new T.InstancedMesh(g,mat,count)
+  const matrices=mesh.instanceMatrix.array
   let i=0
   for(const [x,s,cell,w,h,l] of rows){
    const angle=(Math.sin(x*57+s*137)*973.13)%Math.PI
    const y=canopy?l:terrain(x,-s)-Math.min(h>3?1.1:.16,h*.14)
    for(let plane=0;plane<(twice?2:1);plane++){
-    holder.position.set(x,y,-s)
-    holder.rotation.set(canopy?Math.sin(angle*3.4)*.38:.03,angle+plane*1.57,canopy?Math.cos(angle)*.28:0,'YXZ')
-    holder.scale.set(w,h,1)
-    holder.updateMatrix();mesh.setMatrixAt(i,holder.matrix)
+    if(canopy){
+     holder.position.set(x,y,-s)
+     holder.rotation.set(Math.sin(angle*3.4)*.38,angle,Math.cos(angle)*.28,'YXZ')
+     holder.scale.set(w,h,1)
+     holder.updateMatrix();mesh.setMatrixAt(i,holder.matrix)
+    }else{
+     // YXZ with fixed pitch and zero roll for crossed grass cards.
+     const j=i*16,a=angle+plane*1.57,sn=Math.sin(a),cs=Math.cos(a)
+     matrices[j]=cs*w;matrices[j+2]=-sn*w
+     matrices[j+4]=sn*tilt*h;matrices[j+5]=rise*h;matrices[j+6]=cs*tilt*h
+     matrices[j+8]=sn*rise;matrices[j+9]=-tilt;matrices[j+10]=cs*rise
+     matrices[j+12]=x;matrices[j+13]=y;matrices[j+14]=-s;matrices[j+15]=1
+    }
     variation[i*3]=cell;variation[i*3+1]=canopy?.55+Math.sin(x*21)*.19+(y-terrain(x,-s))*.055:l
     variation[i*3+2]=distance
     i++

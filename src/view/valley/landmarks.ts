@@ -268,12 +268,12 @@ export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
  const rubble=new Batch()
  for(const [x,s,r] of rocks()){
   const y=terrain(x,-s)
-  rubble.add(new T.DodecahedronGeometry(1).scale(r,r*.71,r*.79),choose(Math.round(x+s)),x,y-.22*r,-s,rand(),s,rand()*.7)
+  rubble.rock(r,r*.71,r*.79,choose(Math.round(x+s)),x,y-.22*r,-s,rand(),s,rand()*.7)
  }
  for(let i=0;i<121;i++){
   const x=(5.7+rand()**2*51)*(rand()<.5?-1:1),s=B+(rand()-.5)*23
   const r=.35+rand()**3*1.17
-  rubble.add(new T.DodecahedronGeometry(r).scale(1,.66,1),choose(i),x,Math.max(-1.4,terrain(x,-s)),-s,rand(),i)
+  rubble.rock(r,r*.66,r,choose(i),x,Math.max(-1.4,terrain(x,-s)),-s,rand(),i)
  }
  rubble.finish(scene,false,rockMat)
  const wall=new Batch()

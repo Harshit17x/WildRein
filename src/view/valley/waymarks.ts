@@ -5,7 +5,7 @@ import {homeWidth} from '../../ride/trail.ts'
 
 const wood=0x613721,green=0x104036,cream=0xfff1c1,gold=0xffbc42
 export function waymarks(scene:T.Scene,b:Batch){
- const rand=randomSource(662)
+ const rand=randomSource(662),apple=new T.BufferGeometry().copy(new T.IcosahedronGeometry(.14))
  const points=loop.points
  function local(x:number,s:number,a:number){
   const c=Math.cos(a),v=Math.sin(a),y=terrain(x,-s)
@@ -111,10 +111,10 @@ export function waymarks(scene:T.Scene,b:Batch){
   for(let i=0;i<5;i++){
    const a=i*2.4,xx=x+1.6*Math.cos(a),zz=-s+1.6*Math.sin(a),h=y+3.5+rand()*1.55
    b.beam([x,y+1.95,-s],[xx,h,zz],.14,wood,.07)
-   b.add(new T.DodecahedronGeometry(1).scale(2.2,1.8,2.1),[0x91ac37,0x618731,0x54752e,0x728e28,0x97ae42][i],xx,h,zz,a,.43)
+   b.rock(2.2,1.8,2.1,[0x91ac37,0x618731,0x54752e,0x728e28,0x97ae42][i],xx,h,zz,a,.43)
    for(let k=0;k<7;k++){
     const v=rand()*6.28
-    b.add(new T.IcosahedronGeometry(.14),k%2?0xff9335:0xdb3a1f,xx+1.73*Math.sin(v),h-.9-rand()*.32,zz+1.73*Math.cos(v))
+    b.add(apple.clone(),k%2?0xff9335:0xdb3a1f,xx+1.73*Math.sin(v),h-.9-rand()*.32,zz+1.73*Math.cos(v))
    }
   }
  }

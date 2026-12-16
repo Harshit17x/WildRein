@@ -16,7 +16,9 @@ test('shared box and tapered beam templates preserve authored winding, normal an
    .applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),end.clone().sub(start).normalize()))
    .translate(...start.clone().lerp(end,.5).toArray())
  ].map(g=>g.toNonIndexed())
- const merged=batch.finish(scene).geometry
+ const indexed=batch.finish(scene).geometry
+ assert.ok(indexed.index&&indexed.index.count>indexed.attributes.position.count)
+ const merged=indexed.toNonIndexed()
  for(const k of ['position','normal']){
   const expected=gold.flatMap(g=>Array.from(g.attributes[k].array))
   const actual=merged.attributes[k].array

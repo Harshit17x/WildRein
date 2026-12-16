@@ -18,7 +18,8 @@ test('rotated roof and arch assemblies have finite geometry and no collapsed tri
   const b=new Batch()
   pitchedRoof(b,13,4.09,-17,2.85,4,.78,angle,0xffffff,0x40211a,0x713414)
   voussoirs(b,25,5,-120,4.41,1.68,2.16,25,[0xffc478],angle)
-  const g=b.finish(new Scene()).geometry
+  const assembled=b.finish(new Scene()).geometry
+  const g=assembled.index?assembled.toNonIndexed():assembled
   for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite))
   const p=g.attributes.position,a=new Vector3(),u=new Vector3(),v=new Vector3()
   for(let i=0;i<p.count;i+=3){

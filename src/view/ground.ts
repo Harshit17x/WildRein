@@ -1,6 +1,6 @@
 import {valleyClay} from './soil.ts'
 import * as T from 'three'
-import {B,F,roadDistance,halfDeck,trailX,trailWidth,ease,terrain} from '../world/surface.ts'
+import {B,F,roadDistance,halfDeck,trailX,trailWidth,ease,terrain,terrainRow} from '../world/surface.ts'
 import {cellIds,columns,bypass,chunk,survey} from '../world/land.ts'
 import {meshData,randomSource} from './geometry.ts'
 import type {Maps} from './valley/assets.ts'
@@ -27,22 +27,23 @@ export async function ground(scene:T.Scene,maps:Maps){
  const moss=new T.Color(0x5c803c),hay=new T.Color(0xbac350),blue=new T.Color(0x437762)
  for(const id of cellIds){
   const p:number[]=[],c:number[]=[],idx:number[]=[],uv:number[]=[]
+  const color=new T.Color()
   const stops=Array.from({length:chunk+1},(_,j)=>id*chunk+j)
   if(id===-1)stops.unshift(-360,-260,-170,-122,-95,-75)
   if(id===5)stops.push(404,424,465,530,620,698)
   for(const edge of [B-halfDeck,B+halfDeck])if(edge>stops[0]&&edge<stops.at(-1)!)stops.push(edge)
   stops.sort((a,b)=>a-b)
   for(const s of stops){
-   const line=columns(s)
+   const line=columns(s),center=trailX(s),width=trailWidth(s),offset=bypass(s),near=ease((33-Math.abs(s-F))/11)
    for(const [j,[x,y,z]] of line.entries()){
-    const side=x-trailX(s),d=Math.abs(side),k=p.length/3,n=line.length
+    const side=x-center,d=Math.abs(side),k=p.length/3,n=line.length
     const mound=ease((d-32)/93)
     const ridge=mound*(3*Math.sin(x*.064+z*.051)+3*Math.sin(z*.053-x*.027)+3*Math.cos(x*.09))
     p.push(x,y+ridge*ease((d-70)/67)*ease((Math.abs(s-B)-halfDeck)/30),z)
     const v=.41+.17*Math.sin(.23*x+.041*s)+.21*Math.sin(x*.12-s*.34)+.25*rand()
-    const color=moss.clone().lerp(hay,v).lerp(blue,.73*mound).multiplyScalar(1-.3*mound)
+    color.copy(moss).lerp(hay,v).lerp(blue,.73*mound).multiplyScalar(1-.3*mound)
     c.push(color.r,color.g,color.b)
-    uv.push(roadDistance(x,s),trailWidth(s),bypass(s),ease((33-Math.abs(s-F))/11))
+    uv.push(s>=0&&s<248?d:roadDistance(x,s),width,offset,near)
     if(j&&k>=n)idx.push(k-n-1,k-n,k,k-n-1,k,k-1)
    }
   }
@@ -50,12 +51,15 @@ export async function ground(scene:T.Scene,maps:Maps){
   mesh.geometry.setAttribute('track',new T.Float32BufferAttribute(uv,4))
   // Share normals across chunk boundaries as well as positions.
   const normals=mesh.geometry.attributes.normal
-  const v=new T.Vector3()
-  for(let i=0;i<p.length;i+=3){
-   const x=p[i],z=p[i+2]
-   if(Math.abs(x-trailX(-z))>70)continue
-   v.set(terrain(x-.3,z)-terrain(x+.3,z),.6,terrain(x,z-.3)-terrain(x,z+.3)).normalize()
-   normals.setXYZ(i/3,v.x,v.y,v.z)
+  const v=new T.Vector3(),rowLength=p.length/stops.length
+  for(let j=0;j<stops.length;j++){
+   const s=stops[j],cx=trailX(s),same=terrainRow(s),north=terrainRow(s+.3),south=terrainRow(s-.3)
+   for(let i=j*rowLength;i<(j+1)*rowLength;i+=3){
+    const x=p[i]
+    if(Math.abs(x-cx)>70)continue
+    v.set(same(x-.3)-same(x+.3),.6,north(x)-south(x)).normalize()
+    normals.setXYZ(i/3,v.x,v.y,v.z)
+   }
   }
   mesh.name='Resident trail '+id
   mesh.receiveShadow=true;scene.add(mesh)

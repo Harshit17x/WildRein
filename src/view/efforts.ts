@@ -30,7 +30,8 @@ function rainwater(scene:T.Scene,objects:Batch){
  for(let i=0;i<34;i++){
   const angle=rand()*6.28,r=.98+rand()*.27
   const px=x+width*r*Math.sin(angle),pz=-s+depth*r*Math.cos(angle)
-  objects.add(new T.DodecahedronGeometry(.035+rand()*.079).scale(1.4,.63,1),i%3?0x66432e:0x9e876b,px,terrain(px,pz)+.026,pz,0,angle)
+  const radius=.035+rand()*.079
+  objects.rock(1.4*radius,.63*radius,radius,i%3?0x66432e:0x9e876b,px,terrain(px,pz)+.026,pz,0,angle)
  }
  const ripples=new Batch()
  for(let i=0;i<35;i++){

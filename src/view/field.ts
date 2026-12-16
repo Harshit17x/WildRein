@@ -84,9 +84,11 @@ export async function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType
   m.root.name=name
   const horses:T.SkinnedMesh[]=[]
   m.model.traverse(o=>{if(o instanceof T.SkinnedMesh)horses.push(o)})
-  const mesh=horses[0],color=new T.Float32BufferAttribute(new Float32Array(p.count*3),3)
+  const mesh=horses[0],color=new T.BufferAttribute(new Float32Array(p.count*3),3)
   let k=0
-  const c=new T.Color(),sockColor=new T.Color(0xc7b49a)
+  // Convert each authored sRGB swatch once, then shade in linear space.
+  const c=new T.Color(),sockColor=new T.Color(0xc7b49a),white=new T.Color(0xf5e6cf)
+  const coat=new T.Color(coats[id]),mane=new T.Color(manes[id]),fabric=new T.Color(silk)
   for(const part of horses){
    const group=(part.material as T.Material).name
    for(let j=0;j<part.geometry.attributes.position.count;j++,k++){
@@ -98,11 +100,11 @@ export async function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType
      const sock=y<.31+.063*Math.cos(x*31+z*10)&&((id===1&&z>0)||(id===2&&x<0)||id===4)
      const blaze=id!==3&&y>1.34&&z< -1.195&&Math.abs(x)<.024+.013*Math.sin(y*15+id)
      const pie=id===4&&y>.78&&Math.sin(y*6+x*3)+Math.sin(z*7-y*3)>.69
-     c.setHex(sock||blaze||pie?0xf5e6cf:coats[id]).multiplyScalar(clamp(brightness*2.85+.06,.17,1.53)*grey)
+     c.copy(sock||blaze||pie?white:coat).multiplyScalar(clamp(brightness*2.85+.06,.17,1.53)*grey)
      if(sock)c.lerp(sockColor,.75)
     }else if(group==='Hair'){
-     c.setHex(manes[id]).multiplyScalar(.53+Math.sqrt(brightness)*2.4)
-    }else if(group==='Felt')c.setHex(silk).multiplyScalar(.65+brightness)
+     c.copy(mane).multiplyScalar(.53+Math.sqrt(brightness)*2.4)
+    }else if(group==='Felt')c.copy(fabric).multiplyScalar(.65+brightness)
     color.setXYZ(k,c.r,c.g,c.b)
    }
    if(part!==mesh)part.removeFromParent()

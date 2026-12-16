@@ -41,15 +41,28 @@ export const efforts=[pool,overhead[0],split,overhead[1]] as const
 export function trailWidth(s:number){
  return 3.75+1.75*ease(1-Math.abs(s-F)/24)+1.1*ease((s-252)/26)
 }
-export function terrain(x:number,z:number){
- const s=-z,d=Math.abs(x-trailX(s)),r=Math.abs(s-B)
- const slope=4.5*ease((B-halfDeck-s)/82)+6*ease((s-B-halfDeck)/80)
+// The height field is identical for riding and rendering. While building a
+// terrain strip, reuse the longitudinal terms for every sample in a row.
+function slopeAt(s:number){
+ return 4.5*ease((B-halfDeck-s)/82)+6*ease((s-B-halfDeck)/80)
        -2.5*ease((s-F)/48)+6*ease((s-F-46)/75)
- const side=ease((d-5)/36)*(2.5+2*Math.sin(x*.12+z*.04)+2.2*Math.cos(z*.09-x*.04))
- const hills=ease((d-21)/85)*ease((r-halfDeck)/47)*(16+7*Math.sin(.036*x+.037*s)+4*Math.cos(.07*x-.023*s))
- const ridge=ease((s-252)/34)*ease((x+24)/24)*ease((82-x)/24)
- return slope+(hills+side*ease((r-halfDeck)/17))*(1-ridge)-3.2*ease((halfDeck-r)/6)
-  +ridge*(2.6*ease((s-286)/46)+1.35*Math.sin((x-8)*.085))
+}
+function relief(x:number,s:number,center:number,slope:number,hillWeight:number,sideWeight:number,ridgeWeight:number,bank:number){
+ const d=Math.abs(x-center)
+ const side=d<=5?0:ease((d-5)/36)*(2.5+2*Math.sin(x*.12-s*.04)+2.2*Math.cos(-s*.09-x*.04))
+ const hills=d<=21?0:ease((d-21)/85)*hillWeight*(16+7*Math.sin(.036*x+.037*s)+4*Math.cos(.07*x-.023*s))
+ const ridge=ridgeWeight*ease((x+24)/24)*ease((82-x)/24)
+ return slope+(hills+side*sideWeight)*(1-ridge)-bank
+  +(ridge?ridge*(2.6*ease((s-286)/46)+1.35*Math.sin((x-8)*.085)):0)
+}
+export function terrain(x:number,z:number){
+ const s=-z,edge=Math.abs(s-B)-halfDeck
+ return relief(x,s,trailX(s),slopeAt(s),ease(edge/47),ease(edge/17),ease((s-252)/34),3.2*ease(-edge/6))
+}
+export function terrainRow(s:number){
+ const edge=Math.abs(s-B)-halfDeck,center=trailX(s),slope=slopeAt(s)
+ const hill=ease(edge/47),side=ease(edge/17),ridge=ease((s-252)/34),bank=3.2*ease(-edge/6)
+ return (x:number)=>relief(x,s,center,slope,hill,side,ridge,bank)
 }
 export interface Point{x:number;z:number}
 export type Surface='wood'|'grass'|'dirt'|'water'
