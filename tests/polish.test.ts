@@ -82,6 +82,14 @@ test('all six riders keep reins and boots attached during gallop, jump, duck and
     assert.ok(Math.abs(end(n+1).distanceTo(end(n+6))-.328)<1e-6)
     assert.ok(end(n+6,1).distanceTo(end(last))<1e-6)
     assert.ok(end(last,1).distanceTo(local('Bit'+side))<1e-6)
+    if(id===0){
+     const {attribute,grip}=rider.hands![side==='L'?0:1]
+     const center=(i:number)=>new Vector3().fromBufferAttribute(attribute,i)
+       .lerp(new Vector3().fromBufferAttribute(attribute,i+3),.5)
+     assert.ok(grip.position.distanceTo(end(n+1,1))<1e-6)
+     assert.ok(center(0).distanceTo(grip.position)<1e-6)
+     assert.ok(center(18*4).distanceTo(local('Bit'+side))<1e-6)
+    }
     assert.ok(end(n+4).distanceTo(local('Stirrup'+side))<.063)
    }
   }

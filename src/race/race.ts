@@ -53,9 +53,13 @@ export class Sprint {
    e.lastEffort=obstacles.indexOf(o)
    if(Math.abs(e.d)>station(o.s).w-1.15||route===2&&o.s===577&&e.d< -3.4)return
    const clear=o.duck?h.grounded&&h.duck>.72:!h.grounded&&h.y-o.gate.y>.48
-   if(clear){e.clears++;clearance(h,o.duck)}
-   else {h.speed*=.56;h.brushed=.48;e.misses++;e.penalty=56}
-   events.push({type:clear?'clear':'brush',foot:o.label,surface:'dirt',speed:h.speed,tick:h.tick})
+   if(clear){
+    e.clears++
+    const hit=clearance(h,o.duck)
+    events.push({type:'clear',foot:o.label,surface:'dirt',speed:h.speed,tick:h.tick})
+    if(hit.tier==='perfect')events.push({type:'perfect',foot:o.label,surface:'dirt',speed:h.speed,tick:h.tick})
+   }
+   else {h.speed*=.56;h.brushed=.48;e.misses++;e.penalty=56;events.push({type:'brush',foot:o.label,surface:'dirt',speed:h.speed,tick:h.tick})}
   }
   if(e.s>e.peak+.35){e.peak=e.s;e.stale=0}else e.stale++
   if(recoveryNeeded(e)||(id&&e.stale>170))this.recover(e)

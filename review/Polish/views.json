@@ -1,134 +1,134 @@
 [
   {
     "name": "cottage",
-    "draws": 48,
-    "triangles": 293722,
-    "geometries": 75
+    "draws": 54,
+    "triangles": 296224,
+    "geometries": 78
   },
   {
     "name": "mill",
-    "draws": 56,
-    "triangles": 295498,
-    "geometries": 81
+    "draws": 62,
+    "triangles": 298000,
+    "geometries": 85
   },
   {
     "name": "bridge",
-    "draws": 76,
-    "triangles": 356934,
-    "geometries": 82
+    "draws": 84,
+    "triangles": 361978,
+    "geometries": 86
   },
   {
     "name": "gate",
-    "draws": 51,
-    "triangles": 312666,
-    "geometries": 83
+    "draws": 59,
+    "triangles": 317710,
+    "geometries": 87
   },
   {
     "name": "arch",
-    "draws": 61,
-    "triangles": 330698,
-    "geometries": 83
+    "draws": 67,
+    "triangles": 333218,
+    "geometries": 87
   },
   {
     "name": "canvas",
-    "draws": 63,
-    "triangles": 326500,
-    "geometries": 83
+    "draws": 71,
+    "triangles": 331544,
+    "geometries": 87
   },
   {
     "name": "stand",
-    "draws": 52,
-    "triangles": 313582,
-    "geometries": 82
+    "draws": 60,
+    "triangles": 318626,
+    "geometries": 86
   },
   {
     "name": "stride",
-    "draws": 53,
-    "triangles": 313654,
-    "geometries": 83
+    "draws": 61,
+    "triangles": 318698,
+    "geometries": 87
   },
   {
     "name": "rise",
-    "draws": 53,
-    "triangles": 313654,
-    "geometries": 83
+    "draws": 61,
+    "triangles": 318698,
+    "geometries": 87
   },
   {
     "name": "air",
-    "draws": 53,
-    "triangles": 313654,
-    "geometries": 83
+    "draws": 61,
+    "triangles": 318698,
+    "geometries": 87
   },
   {
     "name": "touchdown",
-    "draws": 53,
-    "triangles": 313654,
-    "geometries": 83
+    "draws": 61,
+    "triangles": 318698,
+    "geometries": 87
   },
   {
     "name": "face",
-    "draws": 52,
-    "triangles": 313582,
-    "geometries": 83
+    "draws": 60,
+    "triangles": 318626,
+    "geometries": 87
   },
   {
     "name": "stable",
     "draws": 20,
-    "triangles": 95970,
-    "geometries": 90
+    "triangles": 96006,
+    "geometries": 94
   },
   {
     "name": "abbey",
-    "draws": 20,
-    "triangles": 150932,
-    "geometries": 121
+    "draws": 24,
+    "triangles": 150892,
+    "geometries": 125
   },
   {
     "name": "rail",
-    "draws": 20,
-    "triangles": 142546,
-    "geometries": 128
+    "draws": 24,
+    "triangles": 142506,
+    "geometries": 133
   },
   {
     "name": "linen",
-    "draws": 17,
-    "triangles": 148808,
-    "geometries": 132
+    "draws": 21,
+    "triangles": 148768,
+    "geometries": 137
   },
   {
     "name": "festival",
-    "draws": 30,
-    "triangles": 219776,
-    "geometries": 151
+    "draws": 34,
+    "triangles": 219736,
+    "geometries": 155
   },
   {
     "name": "loop",
-    "draws": 36,
-    "triangles": 168988,
-    "geometries": 160
+    "draws": 40,
+    "triangles": 169158,
+    "geometries": 164
   },
   {
     "name": "willow",
-    "draws": 16,
-    "triangles": 140640,
-    "geometries": 179
+    "draws": 20,
+    "triangles": 140600,
+    "geometries": 183
   },
   {
     "name": "village",
-    "draws": 18,
-    "triangles": 147440,
-    "geometries": 185
+    "draws": 22,
+    "triangles": 147400,
+    "geometries": 189
   },
   {
     "name": "hamlet",
-    "draws": 18,
-    "triangles": 237302,
-    "geometries": 196
+    "draws": 24,
+    "triangles": 239804,
+    "geometries": 200
   },
   {
     "name": "bell",
-    "draws": 18,
-    "triangles": 238314,
-    "geometries": 196
+    "draws": 24,
+    "triangles": 240816,
+    "geometries": 200
   }
 ]

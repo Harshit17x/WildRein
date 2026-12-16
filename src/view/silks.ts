@@ -5,6 +5,8 @@ import type {RideState} from '../ride/horse.ts'
 import type {Entry} from '../race/rules.ts'
 import {clamp,ease} from '../world/surface.ts'
 import {paint} from './geometry.ts'
+import {reinMotion} from './reinMotion.ts'
+import {reinHand} from './reins.ts'
 
 const up=new T.Vector3(0,1,0)
 const skins=[0xbc8562,0x9e5035,0xc58558,0xffbc89,0x753b2a,0xe19b6b]
@@ -134,7 +136,8 @@ function uniform(id:number,low:boolean){
   sleeve(trim,.078,.075,.29,.46)
   if(!low)sleeve(trim,.073,.072,.52,.58)
   slot++;sleeve(silk,.064,.042);sleeve(trim,.051,.047,.77,.85)
-  ball(silk,0,.025,0,.063,.2,.064);ball(boot,0,.98,0,.049,.168,.052)
+  ball(silk,0,.025,0,.063,.2,.064)
+  if(id!==0)ball(boot,0,.98,0,.049,.168,.052)
   slot++;sleeve(pants,.105,.069);ball(pants,0,.114,0,.106,.223,.102);ball(pants,0,.88,0,.075,.185,.077)
   if(!low)sleeve(silk,.093,.09,.27,.32)
   slot++;sleeve(boot,.076,.044);ball(boot,0,.19,0,.076,.18,.074);sleeve(0x563523,.084,.083,.10,.22)
@@ -146,6 +149,7 @@ function uniform(id:number,low:boolean){
    ball(0x593524,0,-.01,-.103,.047,.038,.061)
    part(new T.BoxGeometry(.096,.008,.185),0x774327,0,-.035,-.036,0,.08)
   }
+  if(id===0)continue // Player wears the articulated gloves and continuous reins.
   slot+=2 // skip the leathers and iron already on the mount
   sleeve(0x34201b,.009,.008)
   slot=s<0?18:19;sleeve(0x34201b,.008,.008)
@@ -174,6 +178,14 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
  mesh.customDepthMaterial=depth
  mesh.visible=id!==0
  mesh.name=riders[id].name+' • silks';mesh.frustumCulled=false;root.add(mesh)
+ const action=reinMotion()
+ const hands=id===0?[-1,1].map(side=>{
+  const link=reinHand(side,true)
+  link.dress(0,0xb1804e)
+  mesh.add(link.grip,link.ribbon)
+  return link
+ }):undefined
+ const back=new T.Vector3(0,0,1),loop=new T.Vector3()
  const tmp=new T.Object3D(),v=new T.Vector3(),inv=new T.Matrix4()
  const pts=Array.from({length:15},()=>new T.Vector3())
  const vec=(i:number,x:number,y:number,z:number)=>pts[i].set(x,y,z)
@@ -185,7 +197,7 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
  let glance=0,last=-1
  const elbowAxis=new T.Vector3(),pole=new T.Vector3()
  const eyelids=new T.Matrix4()
- function draw(h:RideState,t:number,all:Entry[]|undefined,e:Entry|undefined,low:boolean){
+ function draw(h:RideState,t:number,all:Entry[]|undefined,e:Entry|undefined,low:boolean,motion=1){
   mesh.geometry=low?far:near
   mesh.castShadow=!low
   inv.copy(root.matrixWorld).invert()
@@ -197,13 +209,15 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   const fold=ease(h.duck)
   const spring=ease(h.gather/5)
   const shock=h.landing*Math.sin((.36-h.landing)*13)
-  const body=clamp(speed*(.57+id*.033)+(h.sprinting?.17:0)+fold*.72+.29*release,0,1)
+  const race=action.update(h,t)
+  const body=clamp(speed*(.57+id*.033)+race*.17+fold*.72+.29*release,0,1)
   const rise=Math.max(0,b.Spine.rotation.x)*(h.rear?1:0)
   const cadence=h.gait==='trot'||h.gait==='walk'?phase*2:phase
   const rhythm=speed*(1-release)
   const lean=-.46*rise-body*(.90+.39*fold)-.066+.042*rhythm*Math.sin(cadence+.36)+h.braking*.18+.051*spring-.083*release-.24*shock
   const bank=clamp(-h.turn*.26,-.19,.19)
   const seat=pts[0].setFromMatrixPosition(b.Saddle.matrixWorld).applyMatrix4(inv)
+  loop.copy(seat);loop.z-=.19;loop.y+=.04
   const bob=.035*Math.sin(cadence-1.1)*rhythm
   seat.y+=.132+body*.068-bob*.58-.061*fold+.056*release-.014*spring-.075*shock+.052*rise
   seat.z-=.078*release
@@ -228,9 +242,10 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
    const shoulder=vec(6,side*.181,.434,-.01).applyMatrix4(palette[0])
    const bit=pts[7].setFromMatrixPosition(b['Bit'+suffix].matrixWorld).applyMatrix4(inv)
    // Keep elbows behind the wrists while the shoulder moves above the saddle and clears the mane on rear.
-   const hand=vec(8,side*(.196+.058*rise),1.81+.028*rhythm*Math.sin(phase-.38)-fold*.062+.068*release-.045*shock,
-    -.48-.128*body-.136*release+.04*rhythm*Math.sin(phase+.3)+side*h.turn*.072-.035*shock)
-   hand.z+=rise*.28;hand.y+=rise*.36
+   const p=action.sample(h,t,side,bit.y,motion)
+   const hand=vec(8,side*(.214+.082*rise+.64*p.spread)+p.drift,
+    1.81-fold*.116+.068*release+.52*rise+p.lift,
+    -.48-.128*body+.51*rise-p.reach)
    elbowAxis.subVectors(hand,shoulder)
    const length=clamp(elbowAxis.length(),.16,.624)
    elbowAxis.normalize()
@@ -248,15 +263,24 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
    line(n,shoulder,elbow);line(n+1,elbow,hand);line(n+2,hip,knee);line(n+3,knee,heel)
    palette[n+4].makeTranslation(heel.x,heel.y,heel.z)
    const rein=pts[14].copy(hand).lerp(bit,.51)
-   rein.x=side*(.245-.034*speed);rein.y-=.057-.036*speed+.014*Math.sin(phase+.71*side)
+   rein.x=side*(.245-.034*speed+p.sway);rein.y-=.026+.41*p.slack
    line(n+6,hand,rein);line(side<0?18:19,rein,bit)
+   if(hands){
+    const link=hands[side<0?0:1],grip=link.grip
+    grip.position.copy(hand)
+    grip.quaternion.setFromUnitVectors(back,v.subVectors(elbow,hand).normalize())
+    grip.rotateX(.45*p.pitch);grip.rotateY(side*(.12+.6*p.yaw));grip.rotateZ(side*p.roll)
+    link.squeeze(p.fingers,p.pinch,p.little)
+    link.shape(bit,loop,p.slack,p.sway)
+   }
   }
  }
  // Match the stable's jacket and stitching. Cache vertex indices once so
  // changing kit doesn't rebuild the animated rider or recolour skin and tack.
  let outfit=-1
  const masks:number[][]=[[],[]]
- function dress(style:number){
+ function dress(style:number,trim=0xb1804e){
+  if(hands)for(const hand of hands)hand.dress(style,trim)
   if(style===outfit||id!==0)return
   const color=near.attributes.color
   if(outfit===-1){
@@ -275,5 +299,5 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   })
   color.needsUpdate=true
  }
- return Object.assign(draw,{mesh,dress,palette})
+ return Object.assign(draw,{mesh,dress,palette,hands})
 }

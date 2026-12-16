@@ -1,30 +1,40 @@
 import whinny from './Wiehern.ogg?inline'
-import type { RideEvent,RideState } from '../ride/horse.ts'
-import { B,clamp,type Surface } from '../world/surface.ts'
-import { randomSource } from '../view/geometry.ts'
+import type {RideEvent,RideState} from '../ride/horse.ts'
+import {clamp} from '../world/surface.ts'
+import {randomSource} from '../view/geometry.ts'
+import {
+ BANK_IDS,type BankId,brushBankFor,distanceCutoff,
+ panRelativeToCamera,refuseBankFor,renderImpactSamples,surfaceForZone
+} from './synth.ts'
+import {AmbientEngine} from './world.ts'
+import {FoleyCues} from './foley.ts'
 
-// Short procedurally synthesized impacts, prepared once at unlock.
+// Complete Web Audio synthesizer & spatial Foley mixer (zero BGM, zero network fetches).
 export class RideSound {
  private context?:AudioContext
  private callBuffer?:Promise<AudioBuffer|undefined>
  private voice?:AudioBufferSourceNode
  private voiceId=0
+
  prepareCall(){
   const ac=this.context
   if(!ac||this.callBuffer)return
   const bytes=Uint8Array.from(atob(whinny.split(',')[1]),c=>c.charCodeAt(0))
   this.callBuffer=ac.decodeAudioData(bytes.buffer).catch(()=>undefined)
  }
+
  stopCall(){
   this.voiceId++
   this.voice?.stop()
   this.voice=undefined
  }
+
  async neigh(breed:number){
   this.stopCall()
   const ac=this.context,id=this.voiceId
   if(!ac||this.paused||this.muted||this.portalMuted)return
-  this.play('creak',.25,0)
+  this.play('creak',.26,-.08,0,.95)
+  this.play('tack',.22,.12,.03,1.06)
   this.prepareCall()
   const buffer=await this.callBuffer
   if(!buffer||this.voiceId!==id)return
@@ -32,8 +42,8 @@ export class RideSound {
   source.buffer=buffer
   source.playbackRate.value=[1,1.04,.945,.975][breed]??1
   level.gain.setValueAtTime(0,t)
-  level.gain.linearRampToValueAtTime(1.62,t+.055)
-  level.gain.setValueAtTime(1.62,t+1.48)
+  level.gain.linearRampToValueAtTime(1.55,t+.055)
+  level.gain.setValueAtTime(1.55,t+1.48)
   level.gain.linearRampToValueAtTime(0,t+1.79)
   source.connect(level).connect(this.layers.hooves)
   this.voice=source
@@ -41,55 +51,74 @@ export class RideSound {
   source.start(t);source.stop(t+1.8)
   this.played++
  }
+
  private master!:GainNode
+ private limiter!:DynamicsCompressorNode
+ private worldGate!:GainNode
+ private bellGate!:GainNode
  private layers={} as Record<'ambience'|'hooves'|'bells',GainNode>
  private volumes={ambience:100,hooves:100,bells:100}
+
  mix({ambience,hooves,bells}:typeof this.volumes){
   this.volumes={ambience,hooves,bells}
   if(this.context)for(const name of ['ambience','hooves','bells'] as const)
    this.layers[name].gain.setTargetAtTime(this.volumes[name]/100,this.context.currentTime,.012)
  }
- private wind!:GainNode
- private river!:GainNode
- private breath!:GainNode
- private banks=new Map<string,AudioBuffer[]>()
+
+ private world?:AmbientEngine
+ private foley?:FoleyCues
+ private banks=new Map<BankId,AudioBuffer[]>()
  private random=randomSource(372)
  private portalMuted=false
- platformMute(value:boolean){
-  this.portalMuted=value
-  this.setMute(this.muted)
- }
  muted=false
  paused=false
  played=0
  private pending?:Generator<void>
+
+ private wasDuck=false
+ private wasSprint=false
+ private wasExhausted=false
+ private wasBalance=false
+ private wasPush=false
+ private nextSkid=0
+
+ platformMute(value:boolean){
+  this.portalMuted=value
+  this.setMute(this.muted)
+ }
+
+ resetEdges(){
+  this.wasDuck=this.wasSprint=this.wasExhausted=this.wasBalance=this.wasPush=false
+  this.nextSkid=0
+ }
+
  unlock(inStable=false){
   if(this.muted||this.paused||!window.AudioContext)return
   if(this.context){if(this.context.state!=='running'&&this.context.state!=='closed')void this.context.resume().catch(()=>{});return}
   try{
    const ac=this.context=new AudioContext()
    this.master=ac.createGain()
-   this.master.gain.value=this.portalMuted?0:.68
-   this.master.connect(ac.destination)
+   this.master.gain.value=this.portalMuted?0:.72
+   this.limiter=ac.createDynamicsCompressor()
+   this.limiter.threshold.value=-3
+   this.limiter.knee.value=6
+   this.limiter.ratio.value=12
+   this.limiter.attack.value=.003
+   this.limiter.release.value=.12
+   this.master.connect(this.limiter).connect(ac.destination)
+
+   this.worldGate=ac.createGain();this.worldGate.gain.value=1;this.worldGate.connect(this.master)
+   this.bellGate=ac.createGain();this.bellGate.gain.value=1;this.bellGate.connect(this.master)
    for(const name of ['ambience','hooves','bells'] as const){
     const bus=this.layers[name]=ac.createGain()
     bus.gain.value=this.volumes[name]/100
-    bus.connect(this.master)
+    bus.connect(name==='bells'?this.bellGate:this.worldGate)
    }
-   const loop=(freq:number,high:number)=>{
-    const buffer=ac.createBuffer(1,3*ac.sampleRate,ac.sampleRate),a=buffer.getChannelData(0)
-    for(let i=0;i<a.length;i++)a[i]=this.random()*2-1
-    const src=ac.createBufferSource(),low=ac.createBiquadFilter(),cut=ac.createBiquadFilter(),amp=ac.createGain()
-    src.buffer=buffer;src.loop=true
-    low.frequency.value=freq;cut.type='highpass';cut.frequency.value=high
-    src.connect(low).connect(cut).connect(amp).connect(this.layers.ambience)
-    amp.gain.value=0;src.start()
-    return amp
-   }
-   this.wind=loop(580,90);this.river=loop(3600,600);this.breath=loop(1750,470)
+
+   this.world=new AmbientEngine(ac,this.layers.ambience,this.layers.bells,this.random)
+   this.foley=new FoleyCues(ac,this.layers.hooves,this.layers.bells,this.play,this.random)
    this.pending=this.impacts(ac)
    if(inStable){
-    // Render the room first, then synthesize one impact variant per slice.
     const slice=()=>{
      if(!this.pending)return
      try{
@@ -104,70 +133,80 @@ export class RideSound {
    }
   }catch{this.context=undefined;this.muted=true}
  }
+
  private *impacts(ac:AudioContext):Generator<void>{
-   const tones:Record<Surface| 'creak'|'thump'|'leaves',number[]>={wood:[191,328,467],grass:[82,130,176],dirt:[97,160,255],water:[157,494,321],leaves:[393,862,1406],creak:[460,698],thump:[67,104,184]}
-   for(const [name,freq] of Object.entries(tones)){
-    const variants=[]
-    for(let k=0;k<4;k++){
-     const buffer=ac.createBuffer(1,Math.floor(.34*ac.sampleRate),ac.sampleRate)
-     const data=buffer.getChannelData(0),wood=name==='wood'
-     const rate=.93+this.random()*.14
-     let dull=0
-     for(let i=0;i<data.length;i++){
-      const t=i/ac.sampleRate,q=t*rate
-      const n=this.random()*2-1
-      dull+=(n-dull)*.17
-      let sample=0
-      for(let j=0;j<freq.length;j++){
-       const ph=6.283*freq[j]*(q+.003*(1-Math.exp(-t*130)))
-       sample+=Math.sin(ph)*Math.exp(-t*(wood?19:32)*(1+j*.55))*.33
-      }
-      sample+=dull*Math.exp(-t*35)*.86+n*Math.exp(-t*220)*.34
-      if(name==='grass')sample=.45*sample+dull*Math.exp(-t*23)
-      if(name==='creak')sample=(Math.sin(2800*q+Math.sin(45*q)*15)*.12+dull*.24)*Math.sin(t*12)**2*Math.exp(-t*16)
-      if(name==='water'||name==='leaves'){
-       const splash=name==='water'
-       sample=(splash?dull*2.9+n*.38+Math.sin(2400*t+7500*t*t)*.07:n*.45+dull*.52)*Math.exp(-t*8)*(1+.36*Math.sin(t*82))
-      }
-      data[i]=sample*Math.min(1,t*1200)*Math.min(1,(data.length-i)/120)
-     }
-     variants.push(buffer)
-     yield
-    }
-    this.banks.set(name,variants)
+  for(const name of BANK_IDS){
+   const variants:AudioBuffer[]=[]
+   for(let k=0;k<4;k++){
+    const rate=.93+this.random()*.14
+    const pcm=renderImpactSamples(name,rate,ac.sampleRate,this.random)
+    const buffer=ac.createBuffer(1,pcm.length,ac.sampleRate)
+    buffer.getChannelData(0).set(pcm)
+    variants.push(buffer)
+    yield
    }
+   this.banks.set(name,variants)
+  }
  }
- setMute(mute:boolean,paused=this.paused){
+
+ setMute(mute:boolean,paused=this.paused,lingerBells=false){
   if(paused||mute||this.portalMuted)this.stopCall()
   this.muted=mute;this.paused=paused
-  if(this.context)this.master.gain.setTargetAtTime(paused||mute||this.portalMuted?0:.68,this.context.currentTime,.012)
- }
- private play(id:string,level:number,pan:number,delay=0){
+  if(paused)this.resetEdges()
   const ac=this.context
-  if(!ac||this.paused||this.muted||ac.state!=='running')return
-  // The player can leave before the background slices finish.
+  if(!ac)return
+  const t=ac.currentTime,quiet=mute||this.portalMuted
+  if(paused&&lingerBells&&!quiet){
+   this.world?.silence(ac)
+   this.worldGate.gain.setTargetAtTime(0,t,.025)
+   this.bellGate.gain.setTargetAtTime(1,t,.01)
+   this.master.gain.setTargetAtTime(.72,t,.012)
+   return
+  }
+  const off=paused||quiet
+  if(off)this.world?.silence(ac)
+  this.worldGate.gain.setTargetAtTime(off?0:1,t,.012)
+  this.bellGate.gain.setTargetAtTime(off?0:1,t,.012)
+  this.master.gain.setTargetAtTime(off?0:.72,t,.012)
+ }
+
+ private ready(allowLinger=false){
+  const ac=this.context
+  return !!ac&&!this.muted&&!this.portalMuted&&(!this.paused||allowLinger)&&ac.state==='running'
+ }
+
+ private play=(id:BankId,level:number,pan:number,delay=0,rateScale=1,cutoff=0)=>{
+  const ac=this.context
+  if(!ac||this.paused||this.muted||this.portalMuted||ac.state!=='running')return
   while(this.pending&&!this.banks.has(id)){
    if(this.pending.next().done)this.pending=undefined
   }
   const bank=this.banks.get(id)
   if(!bank)return
   const src=ac.createBufferSource(),amp=ac.createGain(),stereo=ac.createStereoPanner()
-  src.buffer=bank[Math.floor(this.random()*4)]
-  src.playbackRate.value=.96+.09*this.random()
-  amp.gain.value=level;stereo.pan.value=pan
-  src.connect(stereo).connect(amp).connect(this.layers.hooves)
+  src.buffer=bank[Math.floor(this.random()*bank.length)]
+  src.playbackRate.value=(.96+.09*this.random())*rateScale
+  amp.gain.value=level;stereo.pan.value=clamp(pan,-.98,.98)
+  if(cutoff>0&&cutoff<13500){
+   const lpf=ac.createBiquadFilter()
+   lpf.type='lowpass';lpf.frequency.value=cutoff
+   src.connect(lpf).connect(stereo).connect(amp).connect(this.layers.hooves)
+  }else{
+   src.connect(stereo).connect(amp).connect(this.layers.hooves)
+  }
   src.start(ac.currentTime+delay)
   this.played++
  }
+
  chime(pan=-.73,answer=false,scale=1){
   const ac=this.context
-  if(!ac||this.muted||this.paused||ac.state!=='running')return
-  const stereo=ac.createStereoPanner()
-  stereo.pan.value=pan;stereo.connect(this.layers.bells)
+  if(!this.ready())return
+  const stereo=ac!.createStereoPanner()
+  stereo.pan.value=clamp(pan,-.95,.95);stereo.connect(this.layers.bells)
   for(const [pitch,delay] of (answer?[[493.88,0],[659.26,.59],[329.63,1.36]]:[[493.88,0],[659.26,.59]])){
-   const t=ac.currentTime+delay
+   const t=ac!.currentTime+delay
    for(const [ratio,weight] of [[.5,.037],[1,.113],[1.503,.04],[2.01,.031],[2.73,.024],[4.21,.009]]){
-    const tone=ac.createOscillator(),a=ac.createGain()
+    const tone=ac!.createOscillator(),a=ac!.createGain()
     tone.frequency.value=pitch*ratio*scale
     a.gain.setValueAtTime(0,t)
     a.gain.linearRampToValueAtTime(weight,t+.011)
@@ -177,78 +216,198 @@ export class RideSound {
    this.played++
   }
  }
+
  signal(duck:boolean){
   const ac=this.context
-  if(!ac||this.paused||this.muted||ac.state!=='running')return
-  // Two soft notes. Up for takeoff, down to tuck.
+  if(!this.ready())return
+  // Soft two-note bell/wood cue. Up for takeoff, down to tuck.
   for(const [index,hz] of (duck?[587,392]:[392,587]).entries()){
-   const tone=ac.createOscillator(),level=ac.createGain(),t=ac.currentTime+index*.082
-   tone.frequency.value=hz
+   const tone=ac!.createOscillator(),level=ac!.createGain(),t=ac!.currentTime+index*.082
+   tone.type='sine';tone.frequency.value=hz
    level.gain.setValueAtTime(0,t);level.gain.linearRampToValueAtTime(.062,t+.009)
    level.gain.exponentialRampToValueAtTime(.0001,t+.27)
    tone.connect(level).connect(this.layers.bells)
    tone.start(t);tone.stop(t+.28)
   }
+  this.played++
  }
- event(e:RideEvent){
-  if(e.type==='brush'||e.type==='splash'){
-   const key=e.type==='brush'?'leaves':'water'
-   this.play(key,.9,-.48);this.play(key,.84,.48,.042);this.play(key,.49,.2,.126)
+
+ event(e:RideEvent,h?:RideState,listenerYaw=0){
+  if(!this.ready())return
+  const surf=h?surfaceForZone(e.surface,h.x,h.z,h.river):e.surface
+  const damp=!!h?.wet&&surf!=='water'
+  const speed=Math.abs(e.speed),paceRate=clamp(.94+speed*.006,.92,1.12)
+  // Rotate lateral body stereo slightly into listener camera orientation.
+  const camTurn=Math.cos(listenerYaw)
+
+  if(e.type==='brush'){
+   const bank=brushBankFor(e.foot)
+   this.play(bank,.88,-.45*camTurn,0,1.02)
+   this.play(bank,.78,.45*camTurn,.044,.95)
+   if(bank==='canvas')this.play('creak',.28,.16,.02,1.15)
+   else if(bank==='stone')this.play('thump',.48,0,.02,.92)
+   else if(bank==='leaves')this.play('leaves',.42,.2,.12,.88)
+   this.play('snort',.22,0,.06,1.08)
+   return
+  }
+  if(e.type==='splash'){
+   this.play('splashDeep',.92,-.42*camTurn,0,1.02)
+   this.play('water',.78,.42*camTurn,.048,.96)
+   this.play('water',.46,.16*camTurn,.13,1.14)
+   this.play('snort',.26,0,.18,1.15)
+   return
+  }
+  if(e.type==='gather'){
+   this.play(surf,.52,-.14*camTurn,0,.92)
+   this.play('creak',.32,.14*camTurn,.015,1.06)
+   this.play('tack',.22,0,.02,1.08)
+   this.play('snort',.26,0,.01,1.12)
+   return
+  }
+  if(e.type==='takeoff'){
+   this.play('thump',.72,0,0,.95)
+   this.play('whoosh',.44,0,.01,1.14)
+   this.play('tack',.28,-.12*camTurn,.02,1.12)
+   this.play('creak',.34,.15*camTurn,.025,1.04)
+   this.play(surf,.38,.1*camTurn,.022,.96)
+   return
+  }
+  if(e.type==='land'){
+   const leadSide=h?h.lead:-1
+   this.play('thump',.88,0,0,.92)
+   this.play(surf,.74,-leadSide*.16*camTurn,0,.98)
+   this.play(surf,.54,leadSide*.16*camTurn,.055,1.03)
+   this.play(surf,.46,-leadSide*.1*camTurn,.125,.90)
+   this.play('snort',.38,0,.025,.88)
+   this.play('creak',.36,.12*camTurn,.04,.94)
+   this.play('tack',.28,-.1*camTurn,.06,1.02)
+   return
+  }
+  if(e.type==='refuse'){
+   const bank=refuseBankFor(e.foot)
+   this.play('thump',.86,0,0,.86)
+   this.play(bank,.74,-.16*camTurn,0,.96)
+   this.play('tack',.44,.2*camTurn,.03,1.18)
+   this.play('snort',.42,0,.045,1.2)
+   return
+  }
+  if(e.type==='clear'){
+   this.foley?.obstacleClear(e.foot==='oak'||e.foot==='canvas'||/line|awning|sash|canopy|wash|colour/i.test(e.foot))
+   this.played++
+   return
+  }
+  if(e.type==='perfect'){
+   this.foley?.perfectCadence()
+   this.played++
+   return
   }
   if(e.type==='hoof'){
-   const side=e.foot.startsWith('L')?-1:1
-   const vol=.38+Math.abs(e.speed)*.016
-   this.play(e.surface,vol,side*.21)
+   const side=(e.foot.startsWith('L')?-1:1)*camTurn
+   const vol=.36+speed*.016
    const fore=e.foot.slice(0,2).endsWith('F')
-   // Toe strike, then a softer weight transfer. Grass absorbs more of the second layer.
-   if(Math.abs(e.speed)>3)this.play('thump',vol*(e.surface==='grass'?.12:fore?.31:.22),side*.12,.011)
-   if(e.foot.includes('+'))this.play(e.surface,vol*.63,-side*.24,.013)
-   if(e.foot.includes('LH')||e.foot.includes('RH'))this.play('creak',.32,-side*.1,.02)
-  }else if(e.type==='land'||e.type==='takeoff'||e.type==='refuse'){
-   this.play('thump',.85,0)
-   this.play(e.surface,.55,.12,.045)
-   if(e.type==='land')this.play(e.surface,.4,-.17,.116)
+   const hind=e.foot.includes('LH')||e.foot.includes('RH')
+   this.play(surf,vol*(fore?1:.92),side*.22,0,paceRate*(fore?1.03:.95))
+   if(speed>3)this.play('thump',vol*(surf==='grass'?.12:fore?.32:.22),side*.12,.011,fore?1:.92)
+   if(damp)this.play('water',vol*.28,side*.24,.012,1.15)
+   if(e.foot.includes('+')){
+    this.play(surf,vol*.66,-side*.25,.012,paceRate*(fore?.95:1.03))
+    if(damp)this.play('water',vol*.22,-side*.24,.02,1.2)
+   }
+   // Trot/canter tack jingle & propulsion leather creak.
+   if(hind&&speed>2.5)this.play('creak',.18+clamp(speed/24,0,.2),-side*.11,.02,.98)
+   if(fore&&speed>=3.2&&speed<11)this.play('tack',.12+clamp(speed/40,0,.14),side*.08,.015,1.02)
   }
  }
+
  startTone(go:boolean){
-  const c=this.context
-  if(!c||this.paused||this.muted)return
-  const t=c.currentTime
-  for(const f of go?[523,784,1046]:[392]){
-   const o=c.createOscillator(),v=c.createGain()
-   o.frequency.value=f
-   v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.055,t+.024)
-   v.gain.exponentialRampToValueAtTime(.0001,t+(go?.86:.29))
-   o.connect(v).connect(this.layers.bells);o.start(t);o.stop(t+1)
-  }
+  if(!this.ready())return
+  this.foley?.startTone(go)
+  this.played++
  }
- rival(h:RideState,b:RideState,e:RideEvent){
-  const x=b.x-h.x,z=b.z-h.z,d=Math.hypot(x,z)
-  if(d>23)return
-  const side=(Math.cos(h.yaw)*x+Math.sin(h.yaw)*z)/Math.max(2,d)
-  const level=.36/(1+.069*d*d)
-  this.play(e.type==='land'?'thump':e.surface,level,side)
+
+ rival(h:RideState,b:RideState,e:RideEvent,listenerYaw=0){
+  if(!this.ready())return
+  const dx=b.x-h.x,dz=b.z-h.z,d=Math.hypot(dx,dz)
+  if(d>26)return
+  const pan=panRelativeToCamera(dx,dz,h.yaw+listenerYaw)
+  const level=.36/(1+.068*d*d),cut=distanceCutoff(d,26)
+  if(e.type==='land')this.play('thump',level*1.15,pan,0,.95,cut)
+  else if(e.type==='takeoff')this.play('whoosh',level*.85,pan,0,1.05,cut)
+  else if(e.type==='splash')this.play('splashDeep',level*1.1,pan,0,1,cut)
+  else if(e.type==='brush')this.play(brushBankFor(e.foot),level,pan,0,1,cut)
+  else if(e.type==='hoof')this.play(e.surface,level,pan,0,1,cut)
  }
- private lastRustle=0
+
  stable(){
-  if(!this.context||this.paused||this.muted)return
-  const t=this.context.currentTime
-  this.wind.gain.setTargetAtTime(.013+.006*Math.sin(t*.63),t,.19)
-  this.river.gain.setTargetAtTime(0,t,.13)
-  this.breath.gain.setTargetAtTime(.007+.044*Math.max(0,Math.sin(t*2.1))**2,t,.1)
-  if(t>this.lastRustle+5.2){
-   this.lastRustle=t
-   this.play('leaves',.068,-.33)
-   this.play('wood',.042,.12,.17)
-   this.play('creak',.075,.24,.32)
-  }
+  if(!this.ready())return
+  this.world?.stable(this.context!,this.play)
  }
- update(h:RideState){
-  if(!this.context||this.paused||this.muted)return
-  const t=this.context.currentTime,v=Math.abs(h.speed)/18
-  this.wind.gain.setTargetAtTime((.038+.33*v*v+.01*Math.sin(t))*(1-h.duck*.54)*(1-Math.abs(h.listen)*.67),t,.14)
-  this.river.gain.setTargetAtTime(h.river?.24*clamp(1-Math.max(0,h.z)/55,0,1):h.racing?0:.14*clamp(1-Math.abs(h.z+B)/39,0,1),t,.17)
-  const exhale=Math.max(0,Math.sin(h.cycle*Math.PI*2-.5))**2
-  this.breath.gain.setTargetAtTime(.012*(1+Math.sin(t*2.1))+.18*v*exhale+(100-h.stamina)*.00038,t,.053)
+
+ ford(raised:number,active:boolean){
+  if(!this.ready())return
+  this.world?.fordProgress(this.context!,raised,active,this.play)
+ }
+
+ update(h:RideState,cameraMode=0,listenerYaw=0){
+  if(!this.ready())return
+  const ac=this.context!,t=ac.currentTime
+  const duck=h.duck>.15,balance=h.balance>0,push=h.pushTicks>0
+  if(duck&&!this.wasDuck)this.play('whoosh',.20,0,0,.86)
+  if(h.sprinting&&!this.wasSprint){this.play('tack',.20,.1,0,1.1);this.play('whoosh',.26,0,.01,1.15)}
+  if(h.exhausted&&!this.wasExhausted){this.play('snort',.42,0,0,.72);this.play('snort',.26,0,.21,.68)}
+  if(balance&&!this.wasBalance){this.play('tack',.26,-.1,0,1.14);this.play('snort',.15,0,.03,.92)}
+  if(push&&!this.wasPush){this.play('whoosh',.32,0,0,1.18);this.play('tack',.18,.1,.02,1.18)}
+  if(h.braking>.45&&h.grounded&&Math.abs(h.speed)>4.5&&t>this.nextSkid){
+   this.nextSkid=t+.115
+   const surf=surfaceForZone(h.surface,h.x,h.z,h.river)
+   this.play(surf,.26,-.14,0,.84);this.play('tack',.13,.12,.01,1.06)
+  }
+  this.wasDuck=duck;this.wasSprint=h.sprinting;this.wasExhausted=h.exhausted;this.wasBalance=balance;this.wasPush=push
+  this.world?.update(ac,this.layers.ambience,h,{cameraMode,listenerYaw},this.play)
+ }
+
+ cue(name:'ui'|'uiSoft'|'toggleOn'|'toggleOff'|'camera'|'locked'|'mapOpen'|'mapClose'|'travel'|'barnOpen'|'barnClose'|'horse'|'saddle'|'quill'|'cloth'|'coin'|'pet'|'turn'|'sketch'|'waxSeal'|'post'|'tidewalker'|'bond'|'split'|'finalLap'|'fly'){
+  if(!this.ready())return
+  const f=this.foley
+  if(!f)return
+  if(name==='ui')f.uiClick(false)
+  else if(name==='uiSoft')f.uiClick(true)
+  else if(name==='toggleOn')f.toggle(true)
+  else if(name==='toggleOff')f.toggle(false)
+  else if(name==='camera')f.cameraToggle()
+  else if(name==='locked')f.locked()
+  else if(name==='mapOpen')f.mapFlip(true)
+  else if(name==='mapClose')f.mapFlip(false)
+  else if(name==='travel')f.travelDepart()
+  else if(name==='barnOpen')f.barnDoor(true)
+  else if(name==='barnClose')f.barnDoor(false)
+  else if(name==='horse')f.horseSelect()
+  else if(name==='saddle')f.saddleUp()
+  else if(name==='quill')f.renameQuill()
+  else if(name==='cloth')f.clothBrush()
+  else if(name==='coin')f.purchaseCoin()
+  else if(name==='pet')f.petHorse()
+  else if(name==='turn')f.turntable()
+  else if(name==='sketch')f.sketch()
+  else if(name==='waxSeal')f.waxSeal()
+  else if(name==='post')f.postOpen()
+  else if(name==='tidewalker')f.tidewalkerShell()
+  else if(name==='bond')f.bondMark()
+  else if(name==='split')f.splitTick(false)
+  else if(name==='finalLap')f.splitTick(true)
+  else if(name==='fly')f.flyingStart()
+  this.played++
+ }
+
+ overtake(pan:number){
+  if(!this.ready())return
+  this.foley?.overtake(clamp(pan,-.95,.95))
+  this.played++
+ }
+
+ finish(place:number,tour=false){
+  if(!this.ready(true))return
+  this.foley?.finishBell(place,tour)
+  this.played++
  }
 }

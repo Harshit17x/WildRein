@@ -3,6 +3,7 @@ import {beats} from '../ride/stride.ts'
 import {feet,sampleFoot,type Foot} from '../ride/footfall.ts'
 import type {RideState} from '../ride/horse.ts'
 import {clamp,world} from '../world/surface.ts'
+import {headMotion} from './headMotion.ts'
 
 import {ground} from '../discovery/ford.ts'
 import {circuit} from '../race/course.ts'
@@ -20,6 +21,7 @@ function trajectory(){
 }
 export function animator(model:T.Object3D){
  const b=joints(model)
+ const head=headMotion(b)
  const prev=feet.map(trajectory),start=feet.map(trajectory)
  const inv=new T.Quaternion()
  const spine=b.Spine,base=spine.position.clone()
@@ -169,7 +171,6 @@ export function animator(model:T.Object3D){
   const brake=h.backing?0:clamp((h.braking||0),0,1)
   const wave=(walk||trot?Math.cos(2*phase+1.15):Math.cos(phase+.41))*(h.grounded?1:.17)
   const nod=stride*(walk?.048*Math.sin(phase*2-.61):trot?.018*Math.sin(phase*2+.4):.054*Math.sin(phase-.57))
-  const tuck=smooth(h.duck)
   spine.position.copy(base)
   spine.position.y+=.005*breath+stride*wave*(walk?.014:trot?.038:.041)-.10*land-.046*gather-.028*brake
   spine.position.x=stride*.012*Math.sin(phase)
@@ -185,45 +186,7 @@ export function animator(model:T.Object3D){
   b.Pelvis.rotation.set(-nod*.42-.44*lift,.023*stride*Math.sin(phase+.35),stride*.035*Math.cos(phase))
   b.Withers.rotation.x=.012*stride*Math.cos(phase*2)
   b.Ribs.scale.set(1+.018*breath,1+.008*breath,1)
-  b.Neck.rotation.set(nod-.088*effort-.177*tuck-.123*low+.013*breath+.077*gather-.042*arc+.052*brake,
-    -h.turn*.061+.012*Math.sin(time*1.1)*(1-effort),-.023*h.turn)
-  b.Crest.rotation.set(nod*.39-.064*tuck-.075*low-.049*effort,-.045*h.turn,.005*Math.sin(phase))
-  b.Skull.rotation.set(.019*Math.sin(time*1.67)-nod*.42+.034*effort+.096*arc-.087*brake,
-   -.032*h.turn+.032*Math.sin(.73*time)*(1-effort),.008*Math.sin(time*1.3))
-  b.Jaw.rotation.x=-.017*(1+breath)*(.21+effort)
-  if(t){
-   const voice=smooth(t/.24)*(1-smooth((t-.67)/.32))
-   const pulse=Math.sin(time*38)*.018
-   b.Neck.rotation.x+=.12*voice-.30*lift
-   b.Crest.rotation.x-=.14*lift
-   b.Skull.rotation.x+=.18*voice-.24*lift
-   b.Skull.rotation.y+=.085*Math.sin(t*7)*voice
-   b.Jaw.rotation.x-=voice*(.26+pulse)
-  }
-  const blink=Math.max(0,Math.cos(1.28+time*1.498+Math.sin(.832*time)*.53))**204
-  const idle=(1-effort)*(1-lift)*(1-tuck)
-  const survey=idle*Math.sin(time*.89)*Math.max(0,Math.sin(time*.54))**3
-  b.Neck.rotation.y+=.049*survey
-  b.Skull.rotation.y+=.082*survey
-  b.Skull.rotation.x+=idle*.019*Math.sin(time*2.1-.45)
-  for(const k of ['L','R']){
-   const s=k==='R'?1:-1
-   const listen=Math.max(k==='L'?h.listen:-h.listen,Math.max(0,Math.sin(time*1.52+2*s+Math.sin(time*.78)*.68))**11)
-   b['Ear'+k].rotation.set(.36*listen+.66*tuck-.13*effort+.039*Math.sin(time*3.1+s),
-      s*(.06-1.03*listen-.23*Math.max(0,s*h.turn)),-s*(.049+.22*listen))
-   b['Eye'+k].scale.y=1-.966*blink
-   const flick=idle*Math.max(0,Math.sin(time*1.83+s*.87+Math.sin(time*.56)))**28
-   b['Ear'+k].rotation.y-=s*flick*.32
-   b['Nostril'+k].scale.set(1+effort*.12+.04*breath,1+.14*breath+.24*effort,1)
-  }
-  if(t)for(const k of ['L','R']){
-   b['Nostril'+k].scale.y+=.36*lift
-   b['Ear'+k].rotation.x+=.44*lift+.12*brace
-  }
-  for(const [i,name] of ['Forelock','ManeA','ManeB','ManeC'].entries()){
-   const stream=phase-i*.49+time*.92
-   b[name].rotation.set(-.046*effort+.026*Math.cos(stream)*stride,.024*Math.sin(stream)*motion,.025*Math.sin(time*3-i)+.075*effort*Math.sin(stream))
-  }
+  head(h,time,motion,low,breath,lift,brace)
   const swish=Math.max(0,Math.sin(time*.925))**6*(1-.62*effort)
   b.Tail.rotation.set(-.06-.62*effort+.11*Math.sin(phase)*stride-.16*arc,0,.085*Math.sin(time*2.1)+.53*swish*Math.sin(time*5))
   b.Switch.rotation.set(.067+.22*effort+.14*stride*Math.cos(phase-.67),.14*Math.sin(time*2),.16*Math.cos(time*2.12)+.53*swish*Math.sin(time*5-.89))
@@ -232,7 +195,6 @@ export function animator(model:T.Object3D){
   if(t){
    b.Tail.rotation.x-=.72*lift
    b.Switch.rotation.x+=.31*lift
-   for(const name of ['Forelock','ManeA','ManeB','ManeC'])b[name].rotation.x-=.34*lift
   }
   for(let i=0;i<4;i++)leg(i,h,dt,terrain,air,h.landing)
   return b

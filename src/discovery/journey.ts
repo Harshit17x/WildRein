@@ -9,7 +9,8 @@ import type {Maps} from '../view/valley/assets.ts'
 import {mount} from '../view/horse.ts'
 import {horse,type RideState} from '../ride/horse.ts'
 import type {RideSound} from '../audio/ride.ts'
-import {$} from '../ui/ride.ts'
+import {$,setWaypointArrow} from '../ui/ride.ts'
+import {FRAMES,playOnce,stampSeal,threadStitch} from '../ui/motion.ts'
 
 const drawings=['M-9 5V0a9 9 0 0 1 18 0v5M-6 6h12M0-7V4','M-10-6L9-4M-6-5V6L5 8V-5M-4 3L3 5','M0 8L-10-1Q0-16 10-1ZM0 8L-4-7M0 8L4-7','M-8 5Q-6 4-6-2A6 6 0 0 1 6-2Q6 4 8 5ZM-2 8H2','M-8 0L0-10L8 0L0 10ZM-12 0H12M0-6V6']
 import type {Save} from '../progress/save.ts'
@@ -23,12 +24,12 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
  const heard=new Map<number,number>()
  const title=$('destination'),distance=$('distance'),cap=game.querySelector('header b')!
  const help=$('pauseTitle').closest('dialog')!.querySelector('p')!,normal=help.textContent
- game.insertAdjacentHTML('beforeend',`<button id="quest"><svg viewBox="0 0 26 26" fill="none" stroke-width="2"><path d="M4 19q4-2 3-9a6 6 0 0 1 12 0q-1 7 3 9ZM10 22q3 4 6 0M13 1v3"/></svg>The third bell <kbd>N</kbd></button>
+ game.insertAdjacentHTML('beforeend',`<button id="quest"><svg viewBox="0 0 26 26" fill="none" stroke-width="2"><path d="M4 19q4-2 3-9a6 6 0 0 1 12 0q-1 7 3 9ZM10 22q3 4 6 0M13 1v3"/></svg><span>The third bell</span><kbd>N</kbd></button>
  <div id="notes" hidden><div class="caps" id="mountName"></div><svg viewBox="0 0 250 32"><path d="M16 16H234" stroke="#f6ce84" stroke-dasharray="3 4"/>`+drawings.map((d,i)=>`<g transform="translate(`+(17+54*i)+` 16)"><circle r="15" fill="#182c35" stroke="#dec184"/><path id="sketch`+i+`" d="`+d+`" fill="none" stroke="#ffde90" stroke-width="1.8" opacity=".14"/></g>`).join('')+`</svg><p id="hint" role="status"></p></div>
  <button id="find" hidden></button>`)
  $('recover').insertAdjacentHTML('beforebegin','<label id="dwellLabel" hidden>Sketch after 1 second at rest<input type="checkbox" id="dwell"></label><button id="quitQuest" hidden>Return to free ride</button>')
  const button=$<HTMLButtonElement>('find')
- const label=(id:string,s:string)=>{const node=$(id);if(node.textContent!==s)node.textContent=s}
+ const label=(id:string,s:string)=>{const node=$(id);if(node.textContent!==s){node.textContent=s;if(id==='hint'&&s&&!$('notes').hidden)playOnce(node,FRAMES.settle,180)}}
  function say(s:string){notice=s;until=ticks+205}
  function save(){
   const prev=store.p
@@ -42,8 +43,12 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
    award('+20 gold · +'+(store.p.xp-prev.xp)+' XP'+extra)
   }
  }
- function book(){
-  sites.forEach((s,i)=>$('sketch'+i).setAttribute('opacity',journal.seals.has(s.id)?'1':'.14'))
+ function book(animate=false){
+  sites.forEach((s,i)=>{
+   const el=$('sketch'+i),had=el.getAttribute('opacity')==='1',has=journal.seals.has(s.id)
+   el.setAttribute('opacity',has?'1':'.14')
+   if(animate&&!had&&has){stampSeal(el.parentElement);threadStitch($('notes'))}
+  })
   label('mountName',(store.p.names[store.p.mount])+'   ·   '+Math.min(journal.seals.size,4)+' / 4 seals')
  }
  function place(x:number,z:number,yaw=0){
@@ -72,7 +77,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
     stage=built;ford.ready=true}
    catch(err){console.warn(err);say('The path is closed. Try again.');return}
   }
-  setMode('water');stage.scene.add(mare.root)
+  setMode('water');stage.scene.add(mare.root);audio.cue('travel')
   journal.tide=store.p.mount===3&&journal.eligible
   if(far)place(0,-101,0)
   else if(journal.tide)place(0,3)
@@ -83,7 +88,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   if(mode!=='off'||!mare)return
   for(const id of store.p.seals)journal.seals.add(id)
   store.p.medals.forEach((place,i)=>{if(place)journal.events.add(String(i))})
-  audio.unlock();setMode('bridge')
+  audio.unlock();audio.cue('mapOpen');setMode('bridge')
   if(range(h,sites[0])<18)place(h.x,h.z,h.yaw)
   else place(0,0)
   say(usesTouch()?'Ride forward. Pull back to listen at the bridge.':'Ride with '+keyName('KeyW')+'. Brake with '+keyName('KeyS')+' to listen at the bridge.')
@@ -101,8 +106,9 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
  }
  function mark(s:Site){
   if(!journal.mark(s.id))return
+  audio.cue('sketch');audio.cue('waxSeal')
   audio.chime(Math.sin(angle(h,s)),s.id===10)
-  say(s.line);save();book();dwell=0
+  say(s.line);save();book(true);dwell=0
  }
  function perform(q=false){
   if(mode==='off')return
@@ -114,7 +120,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   if(action==='path')enter()
   if(action==='mount'){
    journal.tide=true;place(0,5)
-   say('Tidewalker hears the stones beneath the current.');audio.chime(0);save();book()
+   say('Tidewalker hears the stones beneath the current.');audio.cue('tidewalker');audio.chime(0);save();book()
   }
   if(action==='wake'&&ford.wake(h.x,h.z,journal.tide&&journal.eligible,false)){
    h.yaw=h.z< -50?Math.PI:0;h.x=0;h.speed=h.turn=0;reset()
@@ -122,10 +128,10 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   }
   if(action==='home'){
    say('Home again. The valley now sings all three notes.')
-   audio.chime(0,true);journal.log.push({kind:'return',id:10})
+   audio.cue('bond');audio.chime(0,true);journal.log.push({kind:'return',id:10})
    place(0,8,0);save()
   }
-  if(action==='exit')leave()
+  if(action==='exit'){audio.cue('saddle');leave()}
   action='';button.hidden=true
  }
  $('quest').onclick=begin
@@ -135,11 +141,12 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   const river=mode==='water',far=h.z<=island.z
   if(river){
    ford.step(h.z)
+   audio.ford(ford.raised,ford.active)
    if(journal.tide&&((h.z< -49.5)!==wasFar)){wasFar=h.z< -49.5;save()}
   }
   if(ticks%30===0&&Math.abs(h.speed)<5){
    for(const s of sites)if((s.id===1)!==river&&journal.seals.has(s.id)&&range(h,s)<=12&&!store.p.bonds[store.p.mount].includes(16+s.id)){
-    store.change(p=>bond(p,16+s.id));award('Listening together · +1 bond')
+    store.change(p=>bond(p,16+s.id));audio.cue('bond');award('Listening together · +1 bond')
    }
   }
   const remaining=sites.filter(s=>!journal.seals.has(s.id)&&(river?s.id!==1&&(s.id!==10||far):s.id===1))
@@ -196,10 +203,10 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
    if(Math.abs(h.x)<=5&&Math.abs(h.z-point.z)<=8)offer('wake',far?'Raise the way home':'Wake the ford')
   }
   const a=angle(h,point),d=range(h,point)
-  const side=d<3?'':Math.abs(a)<.19?'↑ ':Math.abs(a)>2.55?'↶ ':a<0?'← ':'→ '
   action=choice
   if(title.textContent!==name)title.textContent=name
-  label('distance',name==='The valley answers'?'':side+Math.round(d)+' m')
+  label('distance',name==='The valley answers'?'':Math.round(d)+' m')
+  setWaypointArrow(name==='The valley answers'||d<3?null:a)
   const sideSound=focus?Math.sin(angle(h,focus)):0
   const cue=captions()&&focus&&!journal.seals.has(focus.id)&&Math.abs(ear)>ticks-80?(Math.abs(sideSound)<.1?'♪ Ahead   ·   ':sideSound<0?'♪ Left   ·   ':'♪ Right   ·   ')+focus.token:''
   label('hint',ticks<until?notice:cue||hint)

@@ -116,7 +116,7 @@ export function mount(scene:T.Scene){
  }
  hair.add(new T.TorusGeometry(.02,.005,6,12),brass,-.048,1.814,-.965,.24)
  hair.finish(mane,false,new T.MeshPhongMaterial({vertexColors:true,shininess:17,specular:0x211716})).receiveShadow=true
- return (h:RideState,time:number,motion:number,low:number)=>{
+ return (h:RideState,time:number,motion=1,low=0)=>{
   root.position.set(h.x,h.y,h.z);root.rotation.y=-h.yaw
   const phase=h.cycle*2*Math.PI, speed=Math.min(1,Math.abs(h.speed)/11)
   const moving=Math.min(1,Math.abs(h.speed)/1.5)

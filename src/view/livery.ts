@@ -4,6 +4,8 @@ import type {mount} from './horse.ts'
 import {tideCoat} from './tide.ts'
 import {pigments,type Profile} from '../progress/profile.ts'
 
+export const reinTrim=(style:number,dye:number,id:number)=>dye?pigments[dye]:id===1?0xffefd2:[0xb1804e,0xffb744,0xe8dfbd][style]
+
 // One rig and immutable base attributes. Only the colour stream varies.
 export function livery(mare:ReturnType<typeof mount>){
  const parts:{mesh:T.SkinnedMesh,base:T.BufferGeometry,g:T.BufferGeometry,c:T.BufferAttribute,name:string}[]=[]
@@ -33,8 +35,88 @@ export function livery(mare:ReturnType<typeof mount>){
  const trim=b.finish(saddle)
  b.add(new T.TorusGeometry(.035,.009,5,14),0xd5824d,.024,.061,0,1.47)
  const clasp=b.finish(mare.motion.b.Forelock)
- let previous=''
- return (p:Profile,id=p.mount,dye=p.dye,style=p.outfit)=>{
+ const cuffMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})
+ const cuffSegments=18
+ const cuffSeamGeom=new T.PlaneGeometry(1,1,1,cuffSegments)
+ const cuffPos=cuffSeamGeom.getAttribute('position') as T.BufferAttribute
+ const cuffCol=new T.Float32BufferAttribute(new Float32Array(cuffPos.count*3),3)
+ cuffSeamGeom.setAttribute('color',cuffCol)
+ const reinSeamGeom=new T.PlaneGeometry(1,1,1,cuffSegments)
+ const reinPos=reinSeamGeom.getAttribute('position') as T.BufferAttribute
+ const reinCol=new T.Float32BufferAttribute(new Float32Array(reinPos.count*3),3)
+ reinSeamGeom.setAttribute('color',reinCol)
+ const cuffMeshes=[-1,1].map(k=>{
+  const m=new T.Mesh(cuffSeamGeom,cuffMat)
+  m.visible=false;m.frustumCulled=false;m.scale.x=k
+  saddle.add(m)
+  return m
+ })
+ const reinMeshes=[-1,1].map(k=>{
+  const m=new T.Mesh(reinSeamGeom,cuffMat)
+  m.visible=false;m.frustumCulled=false
+  mare.root.add(m)
+  return {m,k,bit:k<0?mare.motion.b.BitL:mare.motion.b.BitR}
+ })
+ const reinInv=new T.Matrix4(),pA=new T.Vector3(),pB=new T.Vector3()
+ let previous='',fitStart=-1,fitTrim=0xffe190,fitAllowed=true
+ function hideFit(){
+  for(const m of cuffMeshes)m.visible=false
+  for(const r of reinMeshes)r.m.visible=false
+ }
+ function fit(style:number,dye:number,nowSeconds:number){
+  fitTrim=dye?pigments[dye]:[0x9cbab2,0xffbf61,0xe8dfbd][style]
+  fitStart=nowSeconds
+  mare.tack?.fit(fitTrim,nowSeconds)
+ }
+ function cancelFit(){
+  fitStart=-1
+  hideFit()
+  mare.tack?.cancelFit()
+ }
+ function step(nowSeconds:number,allowed=true){
+  fitAllowed=allowed
+  if(fitStart<0||!fitAllowed){
+   if(fitStart>=0&&!fitAllowed)cancelFit()
+   return
+  }
+  const u=(nowSeconds-fitStart)/.42
+  if(u>1||u<0){
+   fitStart=-1;hideFit()
+   return
+  }
+  const c0=new T.Color(fitTrim).lerp(new T.Color(0xfff7dc),.55)
+  for(let i=0;i<=cuffSegments;i++){
+   const t=i/cuffSegments,d=(t-u)/.14
+   const k=Math.exp(-(d*d))*Math.sin(Math.min(1,u)*Math.PI)
+   const z=.23-.44*t,y=-.208+.015*Math.sin(t*Math.PI)
+   cuffPos.setXYZ(i*2,.448,y+.006,z)
+   cuffPos.setXYZ(i*2+1,.456,y-.008,z)
+   cuffCol.setXYZ(i*2,c0.r*k,c0.g*k,c0.b*k)
+   cuffCol.setXYZ(i*2+1,c0.r*k,c0.g*k,c0.b*k)
+   reinCol.setXYZ(i*2,c0.r*k,c0.g*k,c0.b*k)
+   reinCol.setXYZ(i*2+1,c0.r*k,c0.g*k,c0.b*k)
+  }
+  cuffPos.needsUpdate=true;cuffCol.needsUpdate=true
+  reinCol.needsUpdate=true
+  for(const m of cuffMeshes)m.visible=true
+  mare.root.updateMatrixWorld(true)
+  reinInv.copy(mare.root.matrixWorld).invert()
+  for(const {m,k,bit} of reinMeshes){
+   m.visible=true
+   pA.setFromMatrixPosition(bit.matrixWorld).applyMatrix4(reinInv)
+   pB.set(k*.24,.04,.16).applyMatrix4(saddle.matrixWorld).applyMatrix4(reinInv)
+   for(let i=0;i<=cuffSegments;i++){
+    const t=i/cuffSegments,sag=-.045*4*t*(1-t)
+    const x=T.MathUtils.lerp(pA.x,pB.x,t)+k*.035*Math.sin(t*Math.PI)
+    const y=T.MathUtils.lerp(pA.y,pB.y,t)+sag
+    const z=T.MathUtils.lerp(pA.z,pB.z,t)
+    reinPos.setXYZ(i*2,x,y+.006,z)
+    reinPos.setXYZ(i*2+1,x+k*.006,y-.006,z)
+   }
+   reinPos.needsUpdate=true
+  }
+ }
+ const apply=(p:Profile,id=p.mount,dye=p.dye,style=p.outfit)=>{
   const n=p.bonds[id].length
   const key=[id,dye,style,n,p.seals.includes(10)].join('/')
   if(key===previous)return
@@ -62,7 +144,8 @@ export function livery(mare:ReturnType<typeof mount>){
    }
    c.needsUpdate=true;mesh.geometry=g
   }
-  mare.tack?.dress(style,dye?accent:id===1?0xffefd2:[0xb1804e,0xffb744,0xe8dfbd][style])
+  mare.tack?.dress(style,reinTrim(style,dye,id))
   tassel.visible=n>=5;trim.visible=n>=14||p.seals.includes(10);clasp.visible=id===2
  }
+ return Object.assign(apply,{fit,cancel:cancelFit,step})
 }

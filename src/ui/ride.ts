@@ -3,14 +3,33 @@ import {prefix} from './options.ts'
 import type {RideState} from '../ride/horse.ts'
 import {approach} from '../ride/efforts.ts'
 import type {Trail} from '../ride/trail.ts'
+import {FRAMES,leanNote,playOnce} from './motion.ts'
 const icon=(body:string)=>`<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">${body}</svg>`
 const speaker=icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="wave" d="M16 9q3 3 0 6m3-9q5 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/>')
 const emblem=icon('<path d="M6 3C-4 26 28 26 18 3l-4 1.5c7 16-11 16-4 0z"/><path d="M12 2v6m-2-3h4"/>')
 export const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E
+const compass='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 3.2L18.4 18.8L12 15.1L5.6 18.8Z" fill="#ffda86" stroke="#102e2b" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+let arrowDeg=0,arrowInit=false
+export function setWaypointArrow(angleRad:number|null){
+ const arrow=document.getElementById('navArrow')
+ if(!arrow)return
+ if(angleRad===null||!Number.isFinite(angleRad)){arrow.hidden=true;return}
+ arrow.hidden=false
+ const target=angleRad*180/Math.PI
+ if(!arrowInit){arrowDeg=target;arrowInit=true}
+ else{
+  let diff=(target-arrowDeg)%360
+  if(diff>180)diff-=360
+  if(diff<-180)diff+=360
+  arrowDeg+=diff
+ }
+ arrow.style.transform='rotate('+arrowDeg.toFixed(1)+'deg)'
+}
 export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  parent.insertAdjacentHTML('beforeend',`
  <div id="shade"></div><header><span class="mark">${emblem}</span><div><b class="caps">Emerald Valley</b>
- <div class="title"><span id="destination">Oak Bridge</span><small id="distance">83 m</small></div></div></header>
+ <div class="title"><span id="destination">Oak Bridge</span></div></div></header>
+ <div id="waypoint"><span id="navArrow" aria-hidden="true">${compass}</span><span id="distance">83 m</span></div>
  <div id="direction"></div><button id="rejoin" hidden>Return to trail</button>
  <nav><button aria-label="Mute audio" title="Sound · M" id="mute">${speaker}</button>
  <button aria-label="Change camera" title="Camera · C" id="view">${icon('<path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/>')}</button>
@@ -21,7 +40,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <span id="reserveLabel">Stamina</span><span id="tired" hidden>Tired</span><span id="percent">100%</span></div>
  <div class="meter" id="stamina" role="meter" aria-labelledby="reserveLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="fill"></div></div></aside>
  <div id="tips"><kbd>W</kbd> Ride <kbd>A</kbd><kbd>D</kbd> Steer <kbd>S</kbd> Brake <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump <kbd>E</kbd> Duck</div>
- <div id="soundText" role="status"></div><div id="listen" role="status"></div><div id="toast" role="status"></div>
+ <div id="soundText" role="status"></div><div id="listen" role="status"></div><div id="listenNote" aria-hidden="true">♪</div><div id="toast" role="status"></div>
  <div id="touch"><div id="stick" aria-label="Steer and ride"><span></span></div>
  <button id="sprint">Sprint</button><button id="duck">Duck</button><button id="jump">Jump</button></div>
  <dialog id="settings" aria-labelledby="pauseTitle">
@@ -61,13 +80,13 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  </dialog>`)
  const stats=$('rideStats'),meter=$('stamina'),fill=$('fill'),percent=$('percent'),tired=$('tired')
  const speed=$('speed'),gait=$('gait')
- let previous=-1
+ let previous=-1,lastGait='',lastState='',lastListenSign=0,lastListenMsg=''
  function instruments(h:RideState){
   if(captionUntil&&performance.now()>=captionUntil){$('soundText').textContent='';captionUntil=0}
   const km=String(Math.round(Math.abs(h.speed)*3.6))
   const name=!h.grounded?'Jump':h.duck>.7?'Duck':h.speed<0?'Back':h.sprinting?'Sprint':h.balance?'Steady':h.gait
   if(speed.textContent!==km)speed.textContent=km
-  if(gait.textContent!==name)gait.textContent=name
+  if(gait.textContent!==name){gait.textContent=name;if(lastGait)playOnce(gait,FRAMES.settle,150);lastGait=name}
   const value=Math.round(h.stamina)
   if(previous!==value){
    previous=value
@@ -75,9 +94,11 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
    percent.textContent=value+'%'
    meter.setAttribute('aria-valuenow',String(value))
   }
-  const state=h.exhausted?'spent':value<=25?'low':h.pushTicks?'bright':'normal'
+  const state=h.exhausted?'spent':value<=25?'low':(h.pushTicks||h.rallyTicks)?'bright':'normal'
   if(stats.dataset.state!==state){
    stats.dataset.state=state
+   if((state==='low'||state==='spent')&&lastState!==state)playOnce(percent,FRAMES.tap,230)
+   lastState=state
    tired.hidden=!h.exhausted
    if(h.exhausted)meter.setAttribute('aria-describedby','tired')
    else meter.removeAttribute('aria-describedby')
@@ -95,19 +116,25 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  function say(s:string,seconds=2){
   $('toast').textContent=s;until=performance.now()+seconds*1000
  }
- function reset(){$('soundText').textContent='';lastTime=-1;last='';announced='';say('')}
+ function reset(){$('soundText').textContent='';$('listen').textContent='';lastTime=-1;last='';announced='';lastGait='';lastState='';lastListenSign=0;lastListenMsg='';arrowInit=false;setWaypointArrow(0);say('')}
  function update(h:RideState,now:number,caption=''){
   if(now-lastTime<55)return
   lastTime=now
-  const {turn,name,distance,lost}=trail.guidance(h)
+  const {turn,name,distance,lost,delta}=trail.guidance(h)
   if(last!==name){$('destination').textContent=name;last=name}
   $('distance').textContent=Math.round(distance)+' m'
+  setWaypointArrow(distance>=3?delta:null)
   if($('rejoin').hidden===lost)$('rejoin').hidden=!lost
   if($('direction').textContent!==turn)$('direction').textContent=turn
   $('tips').classList.toggle('away',h.distance>28)
   const cue=approach(h),toast=$('toast')
   const message=cue?'':caption
   if($('listen').textContent!==message)$('listen').textContent=message
+  const sign=Math.abs(h.listen)>.08?Math.sign(h.listen):0
+  if(sign&&message&&!document.documentElement.classList.contains('quiet')&&(sign!==lastListenSign||message!==lastListenMsg)){
+   leanNote($('listenNote'),sign)
+  }
+  lastListenSign=sign;lastListenMsg=message
   let action=''
   if(cue){
    const {duck,label,now:ready,id}=cue
@@ -123,7 +150,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
    }
   }else{
    if(!h.speed||h.brushed||h.gather)announced=''
-   if(now>=until)toast.textContent=h.exhausted?'Slow down to recover':''
+   if(now>=until)toast.textContent=h.exhausted?'Time a jump or duck · Ease sprint':''
   }
   toast.classList.toggle('ready',!!action)
   $('jump').classList.toggle('ready',action==='jump')

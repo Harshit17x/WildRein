@@ -130,3 +130,36 @@ test('mount tradeoffs affect recovery and acceleration while Tidewalker stays ne
  }
  assert.ok(Math.abs((white.h.stamina-50)/(bay.h.stamina-50)-1.12)<1e-8)
 })
+test('sprint resumes immediately from low or zero speed after recovery and consumes stamina',()=>{
+ const {h,run}=ride()
+ run(520,{drive:1,sprint:true})
+ assert.equal(h.exhausted,true)
+ run(180,{drive:-1})
+ run(120,{drive:0})
+ assert.equal(h.exhausted,false)
+ assert.ok(h.stamina>=25 && h.speed<5)
+ const beforeBoth=h.stamina
+ run(1,{drive:1,sprint:true})
+ assert.equal(h.sprinting,true)
+ assert.ok(h.stamina<beforeBoth)
+ run(60,{drive:1,sprint:true})
+ assert.ok(h.stamina<beforeBoth-10 && h.speed>2.5)
+ run(60,{drive:1,sprint:true})
+ assert.ok(h.stamina<beforeBoth-20 && h.speed>5)
+
+ const {h:h2,run:run2}=ride()
+ h2.stamina=30;h2.exhausted=false;h2.speed=0
+ run2(1,{drive:0,sprint:true})
+ assert.equal(h2.sprinting,true)
+ assert.ok(h2.stamina<30 && h2.speed>0)
+})
+test('cruising gallop recovers stamina gently when sprint is released without stopping',()=>{
+ const {h,run}=ride()
+ h.speed=12.5;h.stamina=40;h.drainDelay=0
+ run(120,{drive:1,sprint:false})
+ assert.ok(h.speed>=12 && h.stamina>44)
+ const exhausted=ride()
+ exhausted.h.speed=12.5;exhausted.h.stamina=0;exhausted.h.exhausted=true;exhausted.h.drainDelay=0
+ exhausted.run(120,{drive:1,sprint:true})
+ assert.equal(exhausted.h.stamina,0)
+})

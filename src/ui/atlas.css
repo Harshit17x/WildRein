@@ -1,22 +1,76 @@
 #valleyMap{position:absolute;right:var(--edge);top:calc(var(--edge) + 118px);background:#142d29ea;border:1px solid #ffe3a569;border-radius:6px;display:flex;align-items:center;gap:8px;font:18px Georgia;padding:10px 13px}
 .racing:not(.touring) #valleyMap,.seeking #valleyMap,#trailNote[hidden],#takeSeal[hidden]{display:none}
-#atlas{width:min(810px,95vw);border-top:3px solid #f1bd76;background:linear-gradient(148deg,#26483e,#102724 77%);padding:clamp(16px,3vw,32px)}
-#atlas h1{font:normal clamp(28px,3.5vw,43px) Georgia;margin:5px 0 15px}
+#atlas{width:min(1040px,95vw);max-height:calc(100dvh - 18px);border-top:3px solid #f1bd76;background:linear-gradient(148deg,#26483e,#102724 77%);padding:clamp(14px,2.2vw,24px);overflow-y:auto}
+#atlasHead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-right:56px;margin-bottom:12px}
+#atlas h1{font:normal clamp(26px,3.2vw,40px) Georgia;margin:3px 0 0}
 #atlas .caps{color:var(--gold)}
-#races,#posts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-#races article{display:flex;flex-direction:column;border-top:2px solid var(--accent);background:#091f1f7d;padding:13px;gap:7px}
-#races svg{height:80px;background:repeating-linear-gradient(0deg,transparent,transparent 14px,#ffc47214 15px),repeating-linear-gradient(90deg,transparent,transparent 14px,#ffc47214 15px)}
-#races strong{font:22px Georgia;color:var(--accent)}
-#races small,#card{font-size:13px;color:#e6e6d4}
+#contract{color:#ffdb99;font-size:13px;text-align:right}
+#atlasBody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(305px,.95fr);gap:16px;align-items:start}
+#atlasStage{display:flex;flex-direction:column;gap:10px;min-width:0}
+#vista{position:relative;margin:0;aspect-ratio:16 / 9;border-radius:11px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent,#ffda86) 62%,transparent);background:#0c2420;box-shadow:inset 0 0 0 1px #081917,0 8px 22px #07141180}
+#vistaImg{display:block;width:100%;height:100%;object-fit:cover;object-position:center 46%}
+#vistaCaption{position:absolute;inset:auto 0 0 0;padding:34px 14px 11px;background:linear-gradient(180deg,transparent 0%,rgba(9,29,26,.68) 46%,rgba(8,24,22,.94) 100%);display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#vistaMeta{min-width:0;flex:1}
+#vistaKind{display:block;font-size:10px;color:var(--accent,var(--gold));margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vistaName{margin:0;font:700 clamp(20px,2.2vw,27px)/1.08 Georgia;color:#fff4d6;text-shadow:0 2px 8px #071816}
+#vistaScene{margin:3px 0 0;font-size:13px;line-height:1.25;color:#e8e9d6}
+#vistaMap{flex:none;width:88px;height:60px;border-radius:7px;padding:3px;background:rgba(10,32,29,.84);border:1px solid color-mix(in srgb,var(--accent,#ffda86) 55%,transparent);box-shadow:0 2px 10px #06131199}
+#vistaMap svg,.courseTrack svg{display:block;width:100%;height:100%}
+#races{display:flex;flex-direction:column;gap:9px;min-width:0}
+#posts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+#races article{display:flex;flex-direction:column;border:1px solid #ffd49254;border-left:3px solid var(--accent);border-radius:9px;background:#0c2825e0;padding:9px 10px;gap:8px;cursor:pointer}
+#races article.active{border-color:var(--accent);background:#133933}
+.courseHead{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.courseThumb{width:90px;height:54px;object-fit:cover;border-radius:6px;border:1px solid #ffe4aa4a;display:block}
+.courseInfo{min-width:0;display:flex;flex-direction:column;gap:1px}
+.courseInfo strong{font:20px/1.1 Georgia;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.courseInfo small{font-size:12px;line-height:1.25;color:#e6e6d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.courseInfo small.courseScene{color:#cde2d7}
+.courseTrack{width:64px;height:46px;border-radius:6px;background:radial-gradient(ellipse at top,#38645777,transparent 74%),#12312b;border:1px solid #ffd89033;padding:2px}
+.courseActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.courseStat{font-size:12px;color:#d8decb;text-align:center;padding:0 4px}
+#card{margin-top:8px;font-size:13px;color:#e6e6d4;display:flex;gap:12px;align-items:center}
 #atlas button,#trailNote button{padding:9px;background:#1c3934;border:1px solid #f9d79969;border-radius:5px;font-weight:600}
 #atlas button:enabled:hover{outline:1px solid var(--gold)}
 #atlas #fold{position:absolute;top:12px;right:14px;font:22px/1 Georgia;width:42px}
 #atlas [data-race],#takeSeal:enabled{background:var(--accent,#ffd58d);color:#172921}
 #atlas button:disabled,#trailNote button:disabled{opacity:.65}
-#contract{color:#ffdb99;padding:15px 0}
-#posts,#card{margin-top:10px}
-#card{display:flex;gap:14px;align-items:center}
 #trailNote{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0a221fe8;border-radius:6px;color:#ffe7b5;font-size:14px}
-@media(max-width:950px),(pointer:coarse){#valleyMap{top:130px;font-size:15px}#valleyMap kbd{display:none}#trailNote{font-size:12px;bottom:3%;max-width:48%;padding:5px}#trailNote button{padding:7px}#races strong{font-size:18px}#races article{padding:9px}#races svg{height:50px}}
+@media(max-width:950px),(max-height:580px),(pointer:coarse){
+ #valleyMap{top:130px;font-size:15px}#valleyMap kbd{display:none}
+ #trailNote{font-size:12px;bottom:3%;max-width:48%;padding:5px}#trailNote button{padding:7px}
+ #atlas{width:min(980px,96vw);padding:11px 14px}
+ #atlasHead{margin-bottom:7px;align-items:center}
+ #atlas h1{font-size:23px;margin:0}
+ #contract{font-size:12px}
+ #atlasBody{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px}
+ #vista{aspect-ratio:auto;height:clamp(162px,40dvh,240px)}
+ #vistaCaption{padding:20px 10px 7px}
+ #vistaName{font-size:18px}
+ #vistaScene{font-size:11.5px}
+ #vistaMap{width:64px;height:44px}
+ #races{gap:6px}
+ #races article{padding:6px 8px;gap:5px}
+ .courseHead{grid-template-columns:72px minmax(0,1fr) 54px;gap:8px}
+ .courseThumb{width:72px;height:44px}
+ .courseTrack{width:54px;height:40px}
+ .courseInfo strong{font-size:15.5px}
+ .courseInfo small{font-size:11px}
+}
+@media(max-height:520px){
+ #atlas .courseScene,#atlasHead .caps{display:none}
+ #card{margin-top:5px;font-size:11.5px;gap:8px}
+ #card svg{max-height:30px;width:auto}
+}
 :where(html.touch){#valleyMap{top:184px;right:var(--edge);min-height:42px}.touring #valleyMap{top:74px}}
-@media(max-width:610px){#races,#posts{grid-template-columns:1fr}#races article{display:grid;grid-template-columns:1fr 1fr}#races svg{display:none}#valleyMap{top:190px}#trailNote{bottom:30%;max-width:94%;width:max-content}}
+@media(max-width:600px){
+ #atlasHead{flex-direction:column;align-items:flex-start;gap:4px}
+ #contract{text-align:left}
+ #atlasBody{grid-template-columns:1fr;gap:10px}
+ #vista{aspect-ratio:16 / 9;height:auto}
+ .courseThumb{display:none}
+ .courseHead{grid-template-columns:minmax(0,1fr) 54px}
+ #posts{grid-template-columns:1fr}
+ #valleyMap{top:190px}
+ #trailNote{bottom:30%;max-width:94%;width:max-content}
+}

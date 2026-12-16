@@ -1,80 +1,137 @@
 import * as T from 'three'
-import {Batch} from './geometry.ts'
+import {ridingGlove} from './glove.ts'
+import {reinMotion} from './reinMotion.ts'
 import type {RideState} from '../ride/horse.ts'
+import {clamp,ease} from '../world/surface.ts'
 
-function glove(side:number,style=0){
- const b=new Batch(),grip=new T.Group()
- const sleeve=[0x263f3d,0x8e4930,0x263265][style],hide=[0x613923,0x754426,0x402838][style]
- b.beam([side*.255,-.236,.423],[side*.043,-.049,.062],.098,sleeve,.064)
- for(let i=0;i<3;i++)b.beam([side*(.089+.012*i),-.093-.012*i,.134+.021*i],
-    [side*(.069+.012*i),-.066-.012*i,.108+.021*i],.076,i%2?[0x486059,0xd8994e,0xf8dcaa][style]:sleeve,.065)
- b.beam([side*.058,-.062,.086],[side*.024,-.03,.019],.071,hide,.063)
- b.beam([side*.05,-.057,.077],[side*.042,-.048,.062],.073,0x371c14,.07)
- b.beam([side*.043,-.05,.063],[side*.04,-.047,.06],.072,0xca9056)
- b.add(new T.SphereGeometry(.063,14,9).scale(.9,1.08,1.36),hide,0,0,0)
- for(let i=0;i<4;i++){
-  b.add(new T.SphereGeometry(.018,10,7).scale(1.75,1,1.53),0x704329,-side*.021,.034-i*.023,-.048)
-  b.beam([side*.02,.051-i*.026,-.04],[side*.042,.036-i*.019,.008],.0025,0xab7546)
+// Both runs of the leather use one dynamic mesh. The long run meets the bit,
+// the return folds under the thumb and hangs back over the saddle.
+const rows=19,tailRows=12
+export function reinHand(side:number,short=false){
+ const glove=ridingGlove(side,short),grip=new T.Group()
+ grip.add(glove.mesh)
+ const g=new T.BufferGeometry(),indices:number[]=[]
+ const attribute=new T.Float32BufferAttribute(new Float32Array((rows+tailRows)*12),3).setUsage(T.DynamicDrawUsage)
+ const colors=new T.Float32BufferAttribute(new Float32Array((rows+tailRows)*12),3)
+ for(let i=1;i<rows+tailRows;i++){
+  if(i===rows)continue
+  for(let j=0;j<3;j++){
+   const k=i*4+j
+   indices.push(k-4,k,k+1,k-4,k+1,k-3)
+  }
  }
- b.add(new T.SphereGeometry(.023,11,7).scale(1,1,1.95),0x804928,-side*.035,.043,-.011,.22)
- b.finish(grip)
- return grip
+ g.setIndex(indices);g.setAttribute('position',attribute);g.setAttribute('color',colors)
+ const ribbon=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.59}))
+ ribbon.name='Leather rein';ribbon.castShadow=true;ribbon.frustumCulled=false
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),d=new T.Vector3(),p=new T.Vector3()
+ const edge=[-.011,-.007,-.002,.011]
+ function row(i:number,t:number,x:number,y:number,z:number){
+  const u=1-t
+  p.copy(a).multiplyScalar(u*u*u).addScaledVector(b,3*t*u*u).addScaledVector(c,3*t*t*u).addScaledVector(d,t*t*t)
+  for(let j=0;j<4;j++){
+   const w=edge[j]
+   attribute.setXYZ(i*4+j,p.x+w*x*side,p.y+w*y,p.z+w*z)
+  }
+ }
+ function shape(bit:T.Vector3,returnEnd:T.Vector3,slack:number,sway:number){
+  // The strap leaves the fist below the ring finger. Curve it round the neck.
+  grip.updateMatrix()
+  a.copy(grip.position)
+  // A loaded strap runs nearly straight. Preserve a short guided section
+  // inside the fist, then let the free span sag under its own weight.
+  const loose=clamp(slack,0,.26)
+  b.set(side*.021,-.082,-.142).applyMatrix4(grip.matrix)
+  p.copy(a).lerp(bit,.29)
+  b.lerp(p,.76-.52*ease(loose/.12))
+  b.y-=loose*.53
+  c.copy(a).lerp(bit,.65)
+  c.x+=side*(.055+.036*ease(loose/.1)+sway);c.y-=loose*1.23
+  d.copy(bit)
+  for(let i=0;i<rows;i++){
+   const t=i/(rows-1),roll=.99+.73*t+sway*3
+   row(i,t,Math.cos(roll),Math.sin(roll),-.51)
+  }
+  a.set(-side*.009,.021,-.041).applyMatrix4(grip.matrix)
+  b.set(-side*.024,.064,-.043).applyMatrix4(grip.matrix)
+  c.set(-side*.058,.068,-.029).applyMatrix4(grip.matrix)
+  d.set(-side*.088,.038,.004).applyMatrix4(grip.matrix)
+  for(let i=0;i<=4;i++)row(rows+i,i/4,.84,.52,0)
+  a.copy(d)
+  b.set(-side*.173,-.027,.076).applyMatrix4(grip.matrix)
+  c.copy(returnEnd);c.x+=side*(.11-sway);c.y-=slack*.31
+  d.copy(returnEnd)
+  for(let i=1;i<=7;i++){
+   const t=i/7
+   row(rows+4+i,t,.84*(1-t),.52+.45*t,.22*t)
+  }
+  attribute.needsUpdate=true;g.computeVertexNormals()
+ }
+ const strip=[0x311a14,0,0,0x301611].map(hex=>new T.Color(hex))
+ const color=new T.Color()
+ let trim=-1
+ function paint(hex:number,flash=-1){
+  trim=hex
+  strip[1].setHex(hex).multiplyScalar(1.13);strip[2].setHex(hex).multiplyScalar(.48)
+  for(let i=0;i<rows+tailRows;i++){
+   const distance=i<rows?i/(rows-1):0
+   const shine=flash<0?0:Math.exp(-(((distance-flash)/.14)**2))*.82*Math.sin(Math.PI*flash)
+   for(let j=0;j<4;j++){
+    color.copy(strip[j]).lerp(highlight,shine)
+    colors.setXYZ(i*4+j,color.r,color.g,color.b)
+   }
+  }
+  colors.needsUpdate=true
+ }
+ function dress(style:number,hex:number){
+  glove.dress(style)
+  if(trim!==hex)paint(hex)
+ }
+ return {grip,ribbon,side,g,attribute,shape,dress,paint,squeeze:glove.squeeze}
 }
+const highlight=new T.Color(0xffefbd)
+
 export function reins(root:T.Group,b:Record<string,T.Bone>){
- const end=new T.Vector3(),hand=new T.Vector3(),inv=new T.Matrix4()
- const leather=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.57})
+ const action=reinMotion()
+ const end=new T.Vector3(),hand=new T.Vector3(),loop=new T.Vector3(),inv=new T.Matrix4()
  const links=[-1,1].map(side=>{
-  const name=side<0?'L':'R',grip=glove(side)
-  const g=new T.PlaneGeometry(1,1,3,18)
-  const c=[]
-  for(let i=0;i<19;i++)for(const color of [0x331810,0xb1804e,0x4d2719,0x2b1610])c.push(...new T.Color(color).toArray())
-  g.setAttribute('color',new T.Float32BufferAttribute(c,3))
-  const ribbon=new T.Mesh(g,leather)
-  ribbon.castShadow=true;ribbon.frustumCulled=false
-  root.add(grip,ribbon)
-  return {grip,ribbon,g,side,bit:b['Bit'+name],socket:b['Hand'+name],attribute:g.getAttribute('position') as T.BufferAttribute}
+  const name=side<0?'L':'R',link=reinHand(side)
+  root.add(link.grip,link.ribbon)
+  return {...link,bit:b['Bit'+name],socket:b['Hand'+name]}
  })
- function pose(h:RideState,time:number,motion:number,low:number){
+ let trim=0xb1804e,fitStart=-1,fitTrim=trim
+ function dress(outfit:number,hex:number){
+  trim=hex
+  for(const link of links)link.dress(outfit,trim)
+ }
+ function fit(color:number,time:number){fitStart=time;fitTrim=color}
+ function cancelFit(){
+  if(fitStart<0)return
+  fitStart=-1
+  for(const link of links)link.paint(trim)
+ }
+ dress(0,trim)
+ function pose(h:RideState,time:number,motion:number,low:number,fov=62){
   if(!links[0].grip.visible)return
   inv.copy(root.matrixWorld).invert()
-  for(const {side,grip,bit,socket,g,attribute} of links){
-   const tug=Math.max(0,h.turn*side),speed=Math.min(1,Math.abs(h.speed)/12)
-   const wave=motion*(.014*speed*Math.sin(h.cycle*Math.PI*2+.45*side)+.004*Math.sin(time*2+side))
-   const tuck=h.duck*h.duck*(3-2*h.duck)
-   hand.setFromMatrixPosition(socket.matrixWorld).applyMatrix4(inv)
-   grip.position.set(side*(.281+.044*tug),1.788+wave+.026*tug-.15*low-.292*tuck+.24*(hand.y-1.762),-.81+.064*tug-.126*tuck+.062*h.braking)
-   grip.rotation.set(wave*1.4,side*(.08+.065*tug),side*.105)
-   hand.copy(grip.position)
-   end.setFromMatrixPosition(bit.matrixWorld).applyMatrix4(inv)
-   const slack=.004+.025*(1-speed)-.032*tug+.013*Math.sin(time*6)*motion*speed
-   for(let i=0;i<=18;i++){
-    const t=i/18,q=4*t*(1-t)
-    const x=hand.x+(end.x-hand.x)*t+side*.107*q
-    const y=hand.y+(end.y-hand.y)*t-slack*q
-    const z=hand.z+(end.z-hand.z)*t
-    for(let j=0;j<4;j++){
-     const width=[-.013,-.010,-.008,.013][j]
-     attribute.setXYZ(i*4+j,x+width*side*.5,y+width,z)
-    }
-   }
-   attribute.needsUpdate=true;g.computeVertexNormals()
-  }
- }
- let style=0
- function dress(outfit:number,trim:number){
+  const elapsed=(time-fitStart)/.42
+  if(elapsed>1||elapsed<0)cancelFit()
+  const race=action.update(h,time)
+  const tuck=ease(h.duck),narrow=clamp((62-fov)/12,0,1)
+  loop.set(.016*h.turn,1.55-.12*tuck-.04*low,-.43-.04*race+.03*h.braking)
   for(const link of links){
-   if(outfit!==style){
-    const mesh=link.grip.children[0] as T.Mesh
-    mesh.geometry.dispose()
-    const next=glove(link.side,outfit).children[0] as T.Mesh
-    mesh.geometry=next.geometry
-    ;(next.material as T.Material).dispose()
-   }
-   const a=link.g.attributes.color,col=new T.Color(trim)
-   for(let i=1;i<a.count;i+=4)a.setXYZ(i,col.r,col.g,col.b)
-   a.needsUpdate=true
+   const {side,grip,bit,socket}=link
+   hand.setFromMatrixPosition(socket.matrixWorld).applyMatrix4(inv)
+   end.setFromMatrixPosition(bit.matrixWorld).applyMatrix4(inv)
+   const p=action.sample(h,time,side,end.y,motion,low)
+   grip.position.set(
+    side*(.314+p.spread+.084*tuck)+p.drift,
+    1.887+.096*narrow-.172*low-.3*tuck+p.lift+.12*(hand.y-1.762),
+    -.82-.123*tuck-p.reach)
+   grip.rotation.set(.24+p.pitch,side*(.79+p.yaw),side*(.1+p.roll),'YXZ')
+   link.squeeze(p.fingers,p.pinch,p.little,p.flex)
+   link.shape(end,loop,p.slack,p.sway)
+   if(fitStart>=0)link.paint(fitTrim,elapsed)
   }
-  style=outfit
  }
- return {links,pose,dress}
+ return {links,pose,dress,fit,cancelFit}
 }

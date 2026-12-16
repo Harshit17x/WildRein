@@ -146,6 +146,7 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    mesh.castShadow=!safe&&r<16;mesh.receiveShadow=!safe
    Object.assign(state,b)
    for(const key of ['x','y','z','yaw','speed','turn','cycle','landing','duck','vy'] as const)state[key]=a[key]+(b[key]-a[key])*alpha
+   if(a.grounded!==b.grounded){state.vy=b.vy;state.landing=b.landing}
    const {x,y,z,yaw}=state
    contact.position.set(x,circuit.sampleSupport(x,z).height+.035,z)
    contact.rotation.set(Math.atan(station(e.s).slope),-yaw,0,'YXZ')

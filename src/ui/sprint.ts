@@ -1,4 +1,5 @@
 import './sprint.css'
+import {animateLaurel,FRAMES,playOnce} from './motion.ts'
 import {keyName,prefix,usesTouch} from './options.ts'
 import {$} from './ride.ts'
 import {route,contracts,lap,laps,anchors,finish,obstacles,station} from '../race/course.ts'
@@ -36,7 +37,7 @@ export function sprintHud(game:HTMLElement){
  </section>
  <dialog id="podium" aria-labelledby="resultTitle">
  <div class="caps" id="raceTitle">Red Sail Sprint &nbsp; / &nbsp; Orchard</div>
- <div class="finishLine"><h1 id="resultTitle"></h1><strong id="finishTime"></strong></div>
+ <div class="finishLine"><div class="finishHead"><span id="resultBadge" aria-hidden="true"></span><h1 id="resultTitle"></h1></div><strong id="finishTime"></strong></div>
  <div id="score"></div>
  <div id="tableLabel" class="caps">Field at your finish</div>
  <ol id="standings"></ol>
@@ -44,7 +45,7 @@ export function sprintHud(game:HTMLElement){
  <footer><button id="roam">Free ride</button><button id="again" autofocus>Rematch &nbsp; ↻</button></footer></dialog>`)
  const podium=$<HTMLDialogElement>('podium')
 
- let last=-500,alert='',until=-500,lastCue='',total=0,pb=Infinity,split=0
+ let last=-500,alert='',until=-500,lastCue='',total=0,pb=Infinity,split=0,lastPlace='',lastRelease='',lastResultId=-1
  const set=(id:string,value:string)=>{const element=$(id);if(element.textContent!==value)element.textContent=value}
  function mode(active:boolean){
   $('neigh').hidden=true
@@ -54,7 +55,7 @@ export function sprintHud(game:HTMLElement){
   help.textContent=active?'Pass between the flags. Steer to change lines, jump the rails and duck under the cloth. Go wide to bypass. Recovering costs time.':oldHelp
   set('recover',active?'Return to last gate':'Return to trail')
   set('restart',active?'New race':'Restart')
-  last=-500;alert='';until=-500;lastCue='';split=0
+  last=-500;alert='';until=-500;lastCue='';split=0;lastPlace='';lastRelease=''
   $('listen').textContent=''
   for(const id of ['jump','duck','toast'])$(id).classList.remove('ready')
   if(podium.open)podium.close()
@@ -81,7 +82,8 @@ export function sprintHud(game:HTMLElement){
   const final=e.s>finish-155
   set('leg',final?'Home straight':next.name+'  ·  '+Math.max(0,Math.ceil(next.s-e.s))+' m')
   set('clock',r.tour?'Untimed':(laps>1?'Lap '+(e.s>=lap?2:1)+'/2 · ':'')+stopwatch(t))
-  set('place',r.tour?'◇':ordinal[r.place])
+  const nextPlace=r.tour?'◇':ordinal[r.place]
+  if(nextPlace!==lastPlace){lastPlace=nextPlace;set('place',nextPlace);if(nextPlace!=='◇')playOnce($('place'),FRAMES.place,185)}
   $('place').nextElementSibling!.textContent=r.tour?'':' / 6'
   $('progress').style.transform='scaleX('+Math.max(0,Math.min(1,e.s/finish))+')'
   const margin=Math.abs(other.s-e.s)
@@ -92,14 +94,15 @@ export function sprintHud(game:HTMLElement){
    if(split>1&&t-e.splits.at(-1)!<30)message(anchors[split-1].name+'  ·  '+stopwatch(e.splits[split-1]),t)
   }
   set('pursuit',r.tour?contracts.events[route]+'  ·  Trail ride':t<1?contracts.events[route]+'   ·   '+(finish/1000).toFixed(2)+' km':t<until?alert:otherName+'   '+(margin<.85?'alongside':(Math.round(margin*10)/10)+' m '+(inFront?'ahead':'behind')))
-  set('release',r.tour?'':e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':'')
+  const releaseText=r.tour?'':e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':''
+  if(releaseText!==lastRelease){lastRelease=releaseText;set('release',releaseText);if(releaseText)playOnce($('release'),FRAMES.countdown,265)}
   const hint=usesTouch()?'Push the stick forward  ·  Steer to pass':keyName('KeyW')+'  Ride     '+keyName('KeyA')+' / '+keyName('KeyD')+'  '+(r.assisted?'Choose line':'Steer')+'     '+keyName('ShiftLeft')+'  Sprint'
-  set('coach',r.tour?'':t<85||h.distance<2?hint:h.exhausted?'Ease off to restore stamina':'')
+  set('coach',r.tour?'':t<85||h.distance<2?hint:h.exhausted?'Time a jump or duck, or ease sprint to recover':'')
   const o=nextEffort(e),ford=route===2&&o?.s===577,ready=o&&!(ford&&e.d< -3.4)&&Math.abs(e.d)<station(o.s).w-1.15&&h.grounded&&!h.gather&&h.speed>3
   const eta=o?(o.s-e.s)/Math.max(3,h.speed):99
   let cue='',action=''
   if(o&&eta<2.05&&ready&&!e.delay){
-   const now=eta<.68&&eta>.08
+   const now=eta<(o.duck?.52:.60)&&eta>.08
    if(lastCue!==o.label){lastCue=o.label;signal(o.duck)}
    const key=prefix(o.duck?'KeyE':'Space')
    cue=o.label+'  ·  '+(o.duck&&h.duck>.6?'Stay low':key+(o.duck?'↓ Duck':'↑ Jump')+(now?' now':' ahead'))
@@ -110,11 +113,11 @@ export function sprintHud(game:HTMLElement){
   $('raceCue').classList.toggle('ready',!!action)
   for(const id of ['jump','duck'])$(id).classList.toggle('ready',action===id)
  }
- function settle(r:Sprint,prior:number,xp:number,player:string,unlock:string){
+ function settle(r:Sprint,prior:number,xp:number,player:string,unlock:string,priorMedal=0,resultId=0){
   if(!r.result||podium.open)return
   const m=r.result
   total=xp;pb=prior||Infinity
-  const improved=m.ticks<pb&&isFinite(pb)
+  const improved=m.ticks<pb&&isFinite(pb),firstWin=m.place===1&&priorMedal!==1
   pb=Math.min(pb,m.ticks)
   set('raceTitle',contracts.events[route]+'  /  '+medal(route,m.ticks)+' time')
   set('resultTitle',m.place===1?'Victory':ordinal[m.place]+' place')
@@ -124,7 +127,12 @@ export function sprintHud(game:HTMLElement){
   const text=$('standings').querySelector('.you small')
   if(text)text.textContent=player
   set('best',(improved?'New best':'Best time')+'  '+stopwatch(pb)+'    ·    '+total+' XP'+unlock)
+  const freshResult=resultId!==lastResultId
+  lastResultId=resultId
   podium.showModal()
+  animateLaurel($('resultBadge'),firstWin||improved,freshResult)
+  playOnce($('resultTitle'),FRAMES.resultTitle,360)
+  ;[...$('standings').children].forEach((row,i)=>playOnce(row,FRAMES.row,225,30*i))
  }
  return {mode,podium,update,message,settle}
 }

@@ -5,7 +5,11 @@ import type {RideEvent,RideState} from './horse.ts'
 type Effort=typeof efforts[number]
 function result(h:RideState,o:Effort,type:'clear'|'brush'|'splash',events:RideEvent[]){
  events.push({type,tick:h.tick,foot:o.id,speed:h.speed,surface:h.surface})
- if(type==='clear')return clearance(h,o.id==='oak'||o.id==='canvas')
+ if(type==='clear'){
+  const hit=clearance(h,o.id==='oak'||o.id==='canvas')
+  if(hit.tier==='perfect')events.push({type:'perfect',tick:h.tick,foot:o.id,speed:h.speed,surface:h.surface})
+  return
+ }
  h.speed*=type==='splash'?.65:.72
  h.brushed=.48
 }

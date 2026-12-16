@@ -1,12 +1,33 @@
 import type {RideState} from './horse.ts'
 import type {RideCommand} from '../input/actions.ts'
 
-// All times are simulation ticks. A clearance is the only way to arm an exit.
-export function clearance(h:RideState,low:boolean){
+export type ClearResult={tier:'none'|'clean'|'perfect';gain:number}
+
+// All times are simulation ticks. A clearance scores timing precision, restores stamina, and arms an exit.
+export function clearance(h:RideState,low:boolean):ClearResult{
  const age=h.tick-(low?h.foldTick:h.launchTick)
- if(age<(low?10:12)||age>39||h.speed<6||h.exhausted||h.brushed)return
- h.exitUntil=h.tick+(low?40:55)
- h.exitLow=low
+ if(age<(low?10:12)||age>39||h.speed<6||h.brushed){
+  h.lastClear='none'
+  h.lastGain=0
+  return {tier:'none',gain:0}
+ }
+ const perfect=low?(age>=10&&age<=28):(age>=16&&age<=33)
+ const wasExhausted=h.exhausted
+ const base=perfect?25:10
+ const rawGain=base*(h.breed===1?1.12:1)
+ const next=Math.min(100,h.stamina+rawGain)
+ const gain=next-h.stamina
+ h.stamina=next
+ h.drainDelay=0
+ h.rallyTicks=perfect?36:20
+ h.lastClear=perfect?'perfect':'clean'
+ h.lastGain=Math.round(gain)
+ if(h.stamina>=25)h.exhausted=false
+ if(!wasExhausted){
+  h.exitUntil=h.tick+(low?(perfect?48:40):(perfect?62:55))
+  h.exitLow=low
+ }
+ return {tier:perfect?'perfect':'clean',gain}
 }
 export function cadence(h:RideState,cmd:RideCommand,drive:number,wasSprinting:boolean){
  const check=drive<0&&h.grounded&&h.speed>=6&&!h.gather

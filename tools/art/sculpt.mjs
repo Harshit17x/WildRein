@@ -8,6 +8,7 @@ let seed=611
 const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const brown=0x402118,black=0x221515,thread=0xe5ab6c,gold=0xd99f4c
 export function sculpt(surface,part){
+ seed=611
  const group=new T.Group(),bones=[],lookup={},batches={}
  group.name='Sienna'
  function joint(name,parent,x,y,f){
@@ -56,6 +57,15 @@ export function sculpt(surface,part){
    limb('Sole',id+'Hoof',0,fore?.598:-.668)
   }
  }
+ // Secondary joints bend only the free ends. Keep the established joint order.
+ for(const s of [-1,1]){
+  const ear=s<0?'EarL':'EarR'
+  joint(ear+'Tip',ear,s*.116,1.925,1.083)
+ }
+ joint('ForelockTip','Forelock',0,1.853,1.169)
+ joint('ManeATip','ManeA',.071,1.804,.891)
+ joint('ManeBTip','ManeB',.088,1.674,.636)
+ joint('ManeCTip','ManeC',.097,1.529,.351)
  function weight(x,y,f,i){
   const k=x<0?'L':'R',fore=f>0,id=k+(fore?'F':'H')
   const split=(n,m,a)=>({[n]:1-a,[m]:a})
@@ -156,30 +166,83 @@ export function sculpt(surface,part){
   }
   add(g,mat,col,bone)
  }
- // A narrow convex ribbon with the UV axis following each lock. A few short
- // flyaways share the same material. The back edge tapers out before the tip.
- function lock(pts,r,col,bone,n=12){
+ // Cross sections run around the convex back, roll over each lip, then
+ // return through the hollow. Tip weights leave the base anchored to the poll.
+ function pinna(s,ear){
+  const rows=[ // lateral offset, height, forward offset, half-width, depth
+   [85,1761,1053,34,30],[87,1800,1055,47,42],[91,1836,1063,49,43],
+   [102,1872,1070,58,41],[114,1914,1081,60,35],[125,1953,1097,49,29],
+   [129,1984,1112,31,21],[126,2008,1127,15,13],[119,2021,1133,6,6],[116,2024,1135,1,1]
+  ]
+  const profile=[[-.93,.63],[-1,.19],[-.94,-.31],[-.70,-.73],[-.36,-.94],
+   [0,-1],[.39,-.91],[.74,-.66],[.95,-.26],[1,.26],[.94,.8],[.82,.94],
+   [.70,.82],[.62,.24],[.39,-.21],[0,-.39],[-.44,-.21],[-.67,.27],[-.76,.66],[-.84,.78]]
+  const p=[],idx=[],n=profile.length
+  for(let j=0;j<rows.length;j++){
+   const [x,y,f,w,d]=rows[j]
+   for(let i=0;i<n;i++){
+    const [a,b]=profile[i],u=a*w,v=b*d
+    p.push(s*(x+u*.95+v*.31)*.001,(y-.12*v)*.001,-(f+v*.95-u*.31)*.001)
+    const k=j*n+i,l=j*n+(i+1)%n
+    if(j)idx.push(k-n,l-n,k,k,l-n,l)
+   }
+  }
+  if(s<0)idx.reverse()
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(idx)
+  const skin=(x,y)=>{
+   const tip=ramp(1.89,2.014,y),root=ramp(1.78,1.83,y)
+   return {Skull:1-root,[ear]:root*(1-tip),[ear+'Tip']:tip}
+  }
+  add(g,'Hide',(x,y,f,i)=>{
+   const j=i%n
+   const color=new C(0xc78148).lerp(new C(0x2a1618),ramp(1.861,2.002,y))
+   if(j>=12&&j<=18)return new C(0x442329).lerp(new C(0xc88159),Math.abs(j-15)/3)
+   if(j===0||j===10||j===11||j===19)color.lerp(new C(0xffce83),.44)
+   if(j===2||j===8)color.lerp(new C(0x4a2824),.46)
+   if(j===3||j===7)color.lerp(new C(0xe4a862),.21*ramp(2.004,1.889,y))
+   return color.multiplyScalar((.53+.51*ramp(1.79,1.88,y))*(j===4||j===6?1.13:.91))
+  },skin)
+  for(let i=0;i<7;i++){
+   const t=i/6,x=68+t*72
+   path([[s*x*.001,1.846,1.067],[s*(x+11)*.001,1.881,1.079],
+    [s*(x+19)*.001,1.91+.028*Math.sin(i*1.62),1.092]],.003,'Hair',i%2?0xdba56a:0x955936,skin,3,3,1,.04)
+  }
+ }
+ // A closed, tapered section follows each guide without flipping as it bends
+ // over the crest. Longitudinal UVs keep painted filaments attached to the lock.
+ function lock(pts,r,col,links,n=9,m=6){
   const curve=new T.CatmullRomCurve3(pts.map(point))
-  const p=[],uv=[],idx=[]
-  const seed=random()*.95,s=pts[2][0]>0?1:-1
+  const p=[],uv=[],idx=[],seed=random()*.95
+  const span=new V(0,-.42,1),normal=new V()
+  if(typeof links==='string')span.set(1,0,0)
   for(let i=0;i<=n;i++){
    const t=i/n,center=curve.getPointAt(t),axis=curve.getTangentAt(t)
-   const span=new V(0,-.42,1).cross(axis).cross(axis).normalize()
-   const normal=new V().crossVectors(axis,span).normalize()
-   const w=r*(.19+.81*Math.sin(Math.PI*t)**.44)*(1-.98*t**4)
-   for(let j=-1;j<=1;j++){
-    const v=center.clone().addScaledVector(span,j*w).addScaledVector(normal,s*(1-j*j)*w*.28)
-    p.push(v.x,v.y,v.z)
-    uv.push(t,seed+(j+1)*.067)
-    const a=p.length/3-1
-    if(i&&j>-1)idx.push(a-4,a-3,a,a-4,a,a-1)
+   normal.crossVectors(axis,span).normalize()
+   span.crossVectors(normal,axis).normalize()
+   const w=r*(.53+.47*Math.sin(Math.PI*t)**.55)*(1-.99*t**2.75)
+   for(let j=0;j<m;j++){
+    const angle=j*2*Math.PI/m
+    const v=center.clone().addScaledVector(span,Math.cos(angle)*w).addScaledVector(normal,Math.sin(angle)*w*.49)
+    p.push(v.x,v.y,v.z);uv.push(t,seed+.077*Math.cos(angle))
+    const k=i*m+j,l=i*m+(j+1)%m
+    if(i)idx.push(k-m,l-m,k,k,l-m,l)
    }
   }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(p,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   g.setIndex(idx)
-  add(g,'Hair',(x,y,f,i)=>new C(col).multiplyScalar(i%3===1?1.16:.81),bone)
+  add(g,'Hair',(x,y,f,i)=>{
+   const u=Math.floor(i/m)/n
+   const sheen=.55+.65*ramp(0,.31,u)+.29*Math.sin(u*7)-.22*ramp(.76,1,u)
+   return new C(col).multiplyScalar(sheen*(.92+.27*Math.sin((i%m)*2*Math.PI/m)))
+  },(x,y,f,i)=>{
+   const t=Math.floor(i/m)/n,end=ramp(.26,.95,t)
+   if(typeof links==='string')return {[links]:1-end,[links+'Tip']:end}
+   const [a,b,v]=links
+   return {[a]:(1-v)*(1-end),[b]:v*(1-end),[a+'Tip']:(1-v)*end,[b+'Tip']:v*end}
+  })
  }
  function rings(rows,n,mat,col,bone){
   const p=[],idx=[],uv=[]
@@ -196,6 +259,16 @@ export function sculpt(surface,part){
   g.setIndex(idx)
   add(g,mat,col,bone)
  }
+ // Broaden the poll into the ear bases, define the temporal hollow and cheek.
+ const skin=surface.attributes.position
+ for(let i=0;i<skin.count;i++){
+  const x=skin.getX(i),y=skin.getY(i),f=-skin.getZ(i)
+  if(f<.84||y<1.37)continue
+  const poll=gauss((f-1.058)/.112)*ramp(1.65,1.788,y)
+  const temple=gauss((f-1.189)/.054)*gauss((y-1.72)/.071)
+  const cheek=gauss((f-1.153)/.077)*gauss((y-1.55)/.091)
+  skin.setXYZ(i,x*(1+.14*poll-.038*temple+.071*cheek),y+.021*poll,-f)
+ }
  add(surface,'Hide',coat,weight)
  for(const s of [-1,1]){
   const k=s<0?'L':'R'
@@ -205,20 +278,7 @@ export function sculpt(surface,part){
      [x,.08,f-.011,.055,.063],[x,.104,f-.023,.052,.058],[x,.111,f-.023,.041,.038]],
     14,'Horn',(a,b,c,i)=>new C(b<.01?0x201a1a:b>.09?0x463228:0x635244).multiplyScalar(.84+.24*Math.sin(i*8.1)),id+'Hoof')
   }
-  const ear='Ear'+k
-  rings([[s*.086,1.769,1.052,.036,.032],[s*.086,1.815,1.058,.046,.041],
-    [s*.1,1.859,1.073,.05,.037],[s*.112,1.914,1.087,.047,.031],
-    [s*.121,1.965,1.103,.033,.023],[s*.129,2.004,1.125,.014,.013],
-    [s*.132,2.016,1.14,.002,.002]],16,'Hide',(x,y,f,i)=>{
-     const color=new C(0xb46b38).lerp(new C(0x2a1714),ramp(1.821,2.01,y))
-     return color.lerp(new C(0x26181a),ramp(.046,.008,Math.abs(x)-.067)*.4)
-    },ear)
-  oval([s*.109,1.914,1.111],[.036,.088,.013],'Hide',0x52302a,ear,-.24)
-  for(let j=0;j<10;j++){
-   const t=j/10
-   path([[s*(.071+t*.063),1.87,1.11],[s*(.074+t*.061),1.916+random()*.04,1.13]],
-    .002,'Hair',0xe0b381,ear,2,3,1,.03)
-  }
+  pinna(s,'Ear'+k)
   // Orbit, eyelid margins, limbal ring, pupil and a tiny corneal highlight.
   const eye='Eye'+k,nose='Nostril'+k
   oval([s*.145,1.71,1.257],[.015,.018,.034],'Glass',0x291617,eye,0,.24*s,12,7)
@@ -239,34 +299,52 @@ export function sculpt(surface,part){
    path([[s*.078,1.31+t*.037,1.486],[s*(.113+.03*random()),1.286+t*.04,1.528+random()*.044]],.00078,'Hair',0x987b61,'Jaw',2,3,1,.06)
   }
  }
- // Flow from the whorl between the ears to the withers.
- path([[0,1.8,1.062],[0,1.81,.971],[0,1.716,.764],[0,1.568,.513],[0,1.453,.332]],.072,'Hair',0x261916,(x,y,f)=>weight(x,y,f,-1),14,8,1.27,.18)
- const locks=[0x24191a,0x271917,0x39231f,0x241715,0x392624,0x51352b]
- for(let i=0;i<93;i++){
-  const t=i/93, f=1.078-.745*t
-  const y=1.834-.377*t+.023*Math.sin(t*6.1)
-  const s=random()<.82?1:-1
-  const w=s*(.142+.145*t)*(.58+random()*.46)
-  const r=.018+random()*.02,a=random()*.042
-  const links=(x,y,f,j)=>{
-   const v=ramp(.11,.62,t),u=ramp(.58,.98,t)
-   return {ManeA:1-v,ManeB:v*(1-u),ManeC:u*v}
+ // The dark undercoat closes the part. A shorter overlapping layer breaks
+ // the contour of the longer swept locks, especially from the rider's side.
+ path([[0,1.78,1.09],[-.01,1.778,.971],[-.01,1.677,.764],[-.019,1.551,.513],[-.018,1.432,.332]],
+  .078,'Hair',0x281a19,(x,y,f)=>weight(x,y,f,-1),15,10,.64,.57)
+ const locks=[0x38211e,0x28191b,0x472b24,0x2c1b1d,0x543227,0x714532]
+ for(let i=0;i<43;i++){
+  const t=i/43,f=1.062-.726*t
+  const y=1.819-.366*t+.021*Math.sin(t*6.1)-.023*ramp(.48,.91,t)
+  const s=i%5===1||i%11===3?-1:1
+  const w=s*(.115+.078*t)*(.89+random()*.22)
+  const r=.037+random()*.013,a=.023+.032*random()
+  const flow=.038*Math.sin(i*1.54)+.036*t
+  const links=t<.48?['ManeA','ManeB',ramp(.06,.48,t)]:['ManeB','ManeC',ramp(.48,.94,t)]
+  const parting=-.012+.013*Math.sin(t*13)+.005*Math.sin(i*1.87)
+  const pts=[[parting-s*.016,y-.041,f],[parting-s*.009,y+a*.7,f-.035],[parting+w*.18,y+a,f-.083-flow*.4],
+   [w*.68,y+a*.43-.029,f-.143-flow],[w*.96,y-.088,f-.182-flow],
+   [w*1.04,y-.17-random()*.109,f-.196-flow-random()*.064]]
+  lock(pts,r,locks[i%5],links)
+  if(i%3===0){
+   lock([[parting,y,f],[parting-.006*s,y+a+.007,f-.061],
+    [parting+w*.27,y+a+.008,f-.126],[w*.56,y-.012,f-.181],
+    [w*.78,y-.095,f-.215]],.009+random()*.006,locks[i%4===0?5:4],links,7,4)
   }
-  const pts=[[0,y-.046,f],[w*.18,y+.044+a,f-.046],[w*.71,y+.023+a,f-.122],
-    [w,y-.071,f-.158-random()*.044],[w*1.05,y-.14-random()*.17,f-.236-random()*.084]]
-  lock(pts,r,locks[i%6],links)
-  if(i%2===0)lock(pts.map(([x,y,f])=>[x+s*.008,y+r*.5,f-.014]),.003,i%6?0x684332:0x8b6146,links,8)
  }
- for(let i=0;i<14;i++){
-  const x=random()*.109-.054
-  path([[x*.34,1.797,1.09],[x,1.836,1.141],[x+.024,1.80,1.237],[x-.02,1.739-random()*.068,1.355]],.009+random()*.008,'Hair',locks[i%5],'Forelock',6,4,1,.013)
+ // Tousled forelock with a raised, off-centre cowlick between the ears.
+ for(let i=0;i<9;i++){
+  const x=(i-4)*.014
+  lock([[x*.39,1.805,1.032],[x*.67-.016,1.867+.026*random(),1.084],
+   [x+.012,1.876,1.163],[x+.037,1.813,1.236],[x+.019,1.744-random()*.069,1.344]],
+   .017+random()*.011,locks[i%6],'Forelock',7,5)
  }
+ for(let i=0;i<5;i++){
+  const x=(i-2)*.016
+  lock([[x,1.833,1.127],[x-.013,1.905+.016*Math.cos(i*2),1.084],
+   [x+.025,1.895+.012*Math.sin(i*4),1.012],[x+.047,1.854-.013*i,.913]],
+   .021,locks[(i+3)%6],'Forelock',8,4)
+ }
+ // Keep the original tail independent of the number of mane and ear hairs.
+ seed=3189313564
+ const tailColors=[0x24191a,0x271917,0x39231f,0x241715,0x392624]
  for(let i=0;i<33;i++){
   const x=random()*.226-.113,a=random()*.18
   const hair=(x,y)=>({Tail:ramp(.68,1.02,y),Switch:ramp(1.02,.68,y)})
   path([[x*.39,1.277,-.738],[x*.74,1.34,-.953],[x,1.137,-.989-a*.34],
     [x*.84+.035,.722,-1.014-a*.55],[x*1.34-.02,.285+random()*.33,-1.086-a]],
-   .021+random()*.023,'Hair',locks[i%5],hair,8,4,1,.086)
+   .021+random()*.023,'Hair',tailColors[i%5],hair,8,4,1,.086)
  }
  // Oiled leather headstall, rolled edges, brass conchos and curb rings.
  for(const s of [-1,1]){
@@ -275,7 +353,7 @@ export function sculpt(surface,part){
    path(points,r,'Leather',brown,'Skull',13,6)
    path(points.map(([x,y,f])=>[x+s*r*.84,y+.003,f-.003]),.00175,'Leather',thread,'Skull',13,3)
   }
-  strap([[0,1.809,.994],[s*.104,1.781,.988],[s*.142,1.733,1.066],[s*.16,1.635,1.136],[s*.157,1.536,1.211],[s*.111,1.413,1.36],[s*.114,1.334,1.455]],.017)
+  strap([[0,1.839,.989],[s*.091,1.815,.978],[s*.142,1.777,1.004],[s*.156,1.731,1.069],[s*.16,1.635,1.136],[s*.157,1.536,1.211],[s*.111,1.413,1.36],[s*.114,1.334,1.455]],.017)
   strap([[s*.139,1.736,1.067],[s*.13,1.762,1.18],[s*.096,1.79,1.239],[s*.059,1.795,1.248],[0,1.799,1.254]],.013)
   strap([[0,1.512,1.469],[s*.074,1.479,1.445],[s*.104,1.416,1.397],[s*.091,1.364,1.337],[0,1.318,1.305]],.014)
   strap([[s*.136,1.716,1.05],[s*.144,1.631,1.06],[s*.134,1.487,1.109],[s*.104,1.421,1.165],[0,1.407,1.191]],.009)
@@ -284,8 +362,8 @@ export function sculpt(surface,part){
   }
   oval([s*.149,1.744,1.075],[.007,.019,.019],'Brass',gold,'Skull')
   // Brass rosettes at the poll catch the light in the saddle view.
-  oval([s*.121,1.762,.988],[.009,.022,.022],'Brass',gold,'Skull',0,0,9,6)
-  oval([s*.123,1.761,.979],[.012,.013,.012],'Leather',0x8d3119,'Skull',0,0,7,5)
+  oval([s*.133,1.79,.981],[.024,.024,.01],'Brass',gold,'Skull',0,-s*.51,9,6)
+  oval([s*.138,1.79,.973],[.014,.014,.009],'Leather',0x8d3119,'Skull',0,-s*.51,7,5)
   for(let j=0;j<7;j++)oval([s*.17,1.635+j*.012,1.14-j*.008],[.003,.002,.002],'Brass',thread,'Skull',0,0,5,3)
  }
  // Contoured wool pad and saddle skirts wrap around the barrel.

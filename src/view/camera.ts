@@ -44,7 +44,10 @@ export class RiderCamera {
   const landing=(this.comfort?0:1)*h.landing*Math.sin((.36-h.landing)*14)*.065
   const tuck=h.duck*h.duck*(3-2*h.duck)
   const reach=tuck*(this.comfort?0:.16)
-  cam.position.set(h.x+reach*Math.sin(h.yaw),this.height+2.35-this.low*.23+this.bob-landing-tuck*(.47-.16*this.low),h.z-reach*Math.cos(h.yaw))
+  // On an uphill duck the smoothed eye height can lag behind the saddle.
+  // Keep the grips visible over the mane, including in the lower seat.
+  const eye=this.height+2.35-this.low*.23+this.bob-landing-tuck*(.47-.16*this.low)
+  cam.position.set(h.x+reach*Math.sin(h.yaw),Math.max(eye,h.y+1.89-.012*this.low),h.z-reach*Math.cos(h.yaw))
   const arch=!this.comfort&&h.river?clamp((-h.z-81)/19,0,1)*Math.max(0,Math.cos(h.yaw+this.yaw))*.41:0
   cam.rotation.set(-.128+arch+this.pitch+motion*.0055*Math.sin(phase-.9),-h.yaw-this.yaw,0,'YXZ')
   if(h.rear){

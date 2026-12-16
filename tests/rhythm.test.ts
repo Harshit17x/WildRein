@@ -92,19 +92,23 @@ test('touch check and release are frame independent, sustained braking and recov
 function race(route:number,delay:number){
  selectCourse(route)
  const r=new Sprint(4),e=r.player,h=e.h
- let last=0,start=-500,sprintTicks=0,peak=0
+ let last=0,start=-500,sprintTicks=0,peak=0,drained=0
  while(!r.result&&r.tick<15000){
   const o=nextEffort(e)
   const cue=o&&(o.s-e.s)/Math.max(1,h.speed)<.49
   if(e.clears>last){start=h.tick+delay;last=e.clears}
   const sprint=h.tick>=start&&h.tick<start+40
+  const prevStamina=h.stamina
   r.step({drive:1,sprint,sprintTap:h.tick===start,jump:!!cue&&!o.duck&&h.grounded&&!h.gather,duck:!!cue&&o.duck})
-  if(h.sprinting)sprintTicks++
+  if(h.sprinting){
+   sprintTicks++
+   drained+=Math.max(0,prevStamina-h.stamina)
+  }
   peak=Math.max(peak,h.speed)
   assert.ok(h.stamina>=0&&h.stamina<=100&&peak<=18.061)
  }
  assert.ok(r.result)
- return {seconds:r.result.ticks/60,clears:e.clears,efforts:obstacles.length,misses:e.misses,resets:e.resets,sprintTicks,stamina:h.stamina,peak}
+ return {seconds:r.result.ticks/60,clears:e.clears,efforts:obstacles.length,misses:e.misses,resets:e.resets,sprintTicks,stamina:h.stamina,drained,peak}
 }
 for(const id of [0,1,2])test('well ridden exits beat late changes on course '+id,()=>{
  const aligned=race(id,25),late=race(id,93)
@@ -115,5 +119,43 @@ for(const id of [0,1,2])test('well ridden exits beat late changes on course '+id
   assert.equal(row.sprintTicks,40*row.efforts)
  }
  assert.ok(aligned.seconds<late.seconds-.12*aligned.efforts)
- assert.ok(aligned.stamina>late.stamina+3*aligned.efforts)
+ assert.ok(late.drained>aligned.drained+3*aligned.efforts)
+})
+test('precision obstacle timing restores stamina tiered by accuracy and clears exhaustion',()=>{
+ const make=(low:boolean,age:number,stamina=20,exhausted=false,breed=0)=>{
+  const h=horse()
+  h.speed=12.5;h.tick=200;h.stamina=stamina;h.exhausted=exhausted;h.breed=breed
+  if(low)h.foldTick=200-age
+  else h.launchTick=200-age
+  return {h,hit:clearance(h,low)}
+ }
+ const perfJump=make(false,24,20)
+ assert.equal(perfJump.hit.tier,'perfect')
+ assert.equal(perfJump.hit.gain,25)
+ assert.equal(perfJump.h.stamina,45)
+ assert.ok(perfJump.h.rallyTicks>0)
+
+ const cleanJump=make(false,13,20)
+ assert.equal(cleanJump.hit.tier,'clean')
+ assert.equal(cleanJump.hit.gain,10)
+ assert.equal(cleanJump.h.stamina,30)
+
+ const sloppyJump=make(false,42,20)
+ assert.equal(sloppyJump.hit.tier,'none')
+ assert.equal(sloppyJump.hit.gain,0)
+ assert.equal(sloppyJump.h.stamina,20)
+
+ const perfDuck=make(true,18,10,true,1)
+ assert.equal(perfDuck.hit.tier,'perfect')
+ assert.equal(Math.round(perfDuck.hit.gain),28)
+ assert.equal(perfDuck.h.exhausted,false)
+ assert.equal(perfDuck.h.exitUntil,0)
+
+ const cleanDuck=make(true,34,10)
+ assert.equal(cleanDuck.hit.tier,'clean')
+ assert.equal(cleanDuck.hit.gain,10)
+
+ const earlyDuck=make(true,45,10)
+ assert.equal(earlyDuck.hit.tier,'none')
+ assert.equal(earlyDuck.hit.gain,0)
 })

@@ -18,11 +18,15 @@ export class Actions {
  release(key:string,source='keyboard'){(source==='touch'?this.touch:this.keys).delete(key)}
  clear(startingRace=false){
   const w=startingRace&&this.keys.has('KeyW'),up=startingRace&&this.keys.has('ArrowUp')
+  const sl=startingRace&&this.keys.has('ShiftLeft'),sr=startingRace&&this.keys.has('ShiftRight'),f=startingRace&&this.keys.has('KeyF')
   this.touch.clear();this.taps.clear();this.keys.clear()
   this.stickX=this.stickY=0;this.pulling=false;this.lastTick=-1
   // The field may finish loading while the rider is already asking to go.
   if(w)this.keys.add('KeyW')
   if(up)this.keys.add('ArrowUp')
+  if(sl)this.keys.add('ShiftLeft')
+  if(sr)this.keys.add('ShiftRight')
+  if(f)this.keys.add('KeyF')
  }
  readCommand(tick:number){
   if(this.lastTick===tick)return this.command

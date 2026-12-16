@@ -1,14 +1,14 @@
 {
-  "total": 2925466,
-  "transferEstimate": 2266664,
-  "horse": 915374,
-  "offline": 3581236,
-  "sha256": "831f2468841f1bf6222be3234f7ee69ce651a3429b3df20a91f4798bbbee0275",
+  "total": 3396573,
+  "transferEstimate": 2582872,
+  "horse": 939522,
+  "offline": 4059943,
+  "sha256": "9910e4ba98ca7cfe2e42161ffac5624fb7e237cd3179e722047284487ce0ffa0",
   "files": [
     {
       "name": "index.html",
-      "bytes": 2281,
-      "encoded": 1425
+      "bytes": 2355,
+      "encoded": 1458
     },
     {
       "name": "packs/valley/alpine.webp",
@@ -22,8 +22,8 @@
     },
     {
       "name": "packs/valley/field.bin",
-      "bytes": 98104,
-      "encoded": 98104
+      "bytes": 96768,
+      "encoded": 96768
     },
     {
       "name": "packs/valley/flora.webp",
@@ -77,18 +77,18 @@
     },
     {
       "name": "packs/mustang/sienna.glb.gz",
-      "bytes": 915374,
-      "encoded": 915374
+      "bytes": 939522,
+      "encoded": 939522
     },
     {
-      "name": "assets/index-CLsskEjb.js",
-      "bytes": 916197,
-      "encoded": 280476
+      "name": "assets/index-BFU0JVzj.js",
+      "bytes": 1170727,
+      "encoded": 458489
     },
     {
-      "name": "assets/index-XuymyYz-.css",
-      "bytes": 26838,
-      "encoded": 7502
+      "name": "assets/index-CwI2exZ2.css",
+      "bytes": 220529,
+      "encoded": 122852
     }
   ]
 }

@@ -202,7 +202,7 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
  let angle=2.06,marks=0,pet=-100,last=0
  cam.position.set(0,1.44,3.42);cam.lookAt(focus)
  sky.position.copy(cam.position)
- function frame(renderer:T.WebGLRenderer,now:number,area:DOMRect,spin:boolean,quiet:boolean){
+ function frame(renderer:T.WebGLRenderer,now:number,area:DOMRect,spin:boolean,quiet:boolean,safe=false){
   const dt=Math.min(.05,(now-last)*.001);last=now
   if(spin)angle+=dt*.34
   clock.value+=dt
@@ -214,6 +214,7 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   show.motion.b.Skull.rotation.x-=nod*.52
   show.motion.b.Skull.rotation.y+=nod*.37
   show.root.updateMatrixWorld(true);shade.rotation.y=-angle
+  dress.step(t,!quiet&&!safe)
   const w=innerWidth,ht=innerHeight
   cam.aspect=w/ht
   const usable=Math.max(1,Math.min(area.height*.88,area.width*.63))
@@ -223,6 +224,8 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   renderer.render(scene,cam)
  }
  return {frame,rotate:(dx:number)=>angle+=dx,pet:()=>{pet=clock.value},show,
+  fit:(outfit:number,dye:number,safe=false)=>{if(!safe)dress.fit(outfit,dye,clock.value)},
+  cancelFit:()=>dress.cancel(),
   apply:(p:Profile,id:number,dye:number,outfit:number)=>{marks=p.bonds[id].length
    banner.visible=!!p.challenge
    bells.forEach((bell,i)=>bell.visible=p.seals.includes(i+1))

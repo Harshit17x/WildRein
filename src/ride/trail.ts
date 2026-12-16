@@ -65,7 +65,7 @@ export class Trail {
   else if(index>=join&&index<end-220)turn='↰  Follow the trail left'
   else if(index>=end-38)turn='Finish under the arch'
   else if(Math.abs(delta)>.32)turn=delta<0?'↰  Steer left':'↱  Steer right'
-  return {turn,name:names[leg],distance,lost:gap>11}
+  return {turn,name:names[leg],distance,lost:gap>11,delta}
  }
  guide(h:RideState,c:RideCommand){
   if(c.steer||!c.drive||c.drive<0||h.speed<.5||!h.grounded)return c

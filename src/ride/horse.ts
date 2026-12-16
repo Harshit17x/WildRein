@@ -18,7 +18,7 @@ export function horse(x=0,z=0,yaw=0){
  return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,braking:0,vy:0,grounded:true,
   breed:0,rear:0,tick:0,river:false,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
   reinTicks:0,balance:0,balanceLock:0,launchTick:-100,foldTick:-100,exitUntil:0,exitLow:false,askTick:-100,pushTicks:0,
-  backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,
+  backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,rallyTicks:0,lastClear:'' as ''|'none'|'clean'|'perfect',lastGain:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
   landing:0,refusal:0,landTick:-100,lastBeat:-100,distance:0,surface:materialAt(x,z)}
 }
@@ -86,24 +86,30 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  const traction=grass?.81:h.racing&&ground.material==='water'?.69:1
  const forwardX=Math.sin(h.yaw),forwardZ=-Math.cos(h.yaw)
  const incline=-(forwardX*ground.normal.x+forwardZ*ground.normal.z)
+ h.rallyTicks=Math.max(0,h.rallyTicks-1)
  const wasSprinting=h.sprinting
- h.sprinting=!!cmd.sprint&&drive>=0&&h.speed>=5&&!h.exhausted
+ h.sprinting=!!cmd.sprint&&drive>=0&&!h.exhausted&&h.stamina>0&&(drive>0||h.speed>=-.1)
  cadence(h,cmd,drive,wasSprinting)
  if(h.sprinting){
   h.stamina=Math.max(0,h.stamina-spec.drain*dt*(h.breed===2?1.12:1)*(h.pushTicks?.35:1))
   h.drainDelay=1
-  const contact=beats.gallop[3][0]
-  const stride=Math.round(h.cycle-contact)
-  const offset=Math.abs(h.cycle-contact-stride)*strideLength(h.speed,'gallop')/h.speed
-  if(!wasSprinting&&cmd.sprintTap&&h.gait==='gallop'&&stride>h.bonusStride&&offset<=.08&&h.grounded){
-   h.bonusStride=stride
-   h.stamina=Math.min(100,h.stamina+.8)
-   emit(h,out,'perfect')
+  if(h.speed>.5){
+   const contact=beats.gallop[3][0]
+   const stride=Math.round(h.cycle-contact)
+   const offset=Math.abs(h.cycle-contact-stride)*strideLength(h.speed,'gallop')/h.speed
+   if(!wasSprinting&&cmd.sprintTap&&h.gait==='gallop'&&stride>h.bonusStride&&offset<=.08&&h.grounded){
+    h.bonusStride=stride
+    h.stamina=Math.min(100,h.stamina+.8)
+    emit(h,out,'perfect')
+   }
   }
   if(h.stamina===0){h.sprinting=false;h.exhausted=true}
  }else{
   h.drainDelay=Math.max(0,h.drainDelay-dt)
-  if(h.drainDelay===0 && h.speed<=9.75)h.stamina=Math.min(100,h.stamina+spec.recover*dt*(h.breed===1?1.12:1))
+  if(h.drainDelay===0){
+   const pace=h.speed<=9.75?1:!cmd.sprint&&h.speed<=12.6?.3:0
+   if(pace>0)h.stamina=Math.min(100,h.stamina+spec.recover*pace*dt*(h.breed===1?1.12:1))
+  }
   if(h.stamina>=25)h.exhausted=false
  }
  if(h.grounded){

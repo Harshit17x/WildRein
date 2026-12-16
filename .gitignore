@@ -17,3 +17,8 @@ assets-src/mustang/surface.*
 *.pem
 review/P03/iterations/
 review/P04/iterations/
+
+tempfold/
+review/Polish/horse-head.mp4
+review/Polish/rein-actions.mp4
+review/Polish/riding-hands.mp4

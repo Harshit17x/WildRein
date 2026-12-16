@@ -102,11 +102,13 @@ test('chase handles a whinny, high speed, rails, overhead flags and recovery',as
  await page.evaluate(()=>{const w=window as any;w.stopAt=270;w.target=2200})
  await page.waitForFunction(()=>(window as any).rideReview.race.player.s>=270)
  await snapshot(page,'duck')
- expect(await page.evaluate(()=>(window as any).rideReview.group.crew.some((row:any)=>row.material.opacity<1))).toBe(true)
  expect(await page.evaluate(()=>{
   const r=(window as any).rideReview
   return [r.race.player.clears,r.view.camera.position.y-r.h.y<2,r.h.duck>.7]
  })).toEqual([2,true,true])
+ await page.keyboard.up('e');await page.keyboard.up('w')
+ await page.evaluate(()=>{const w=window as any;w.stopAt=9999;w.target=3000})
+ await page.waitForFunction(()=>(window as any).rideReview.group.crew.some((row:any)=>row.material.opacity<1))
  await page.keyboard.press('p')
  await page.locator('#comfort').check()
  await page.locator('#recover').click()

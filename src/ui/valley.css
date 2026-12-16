@@ -1,0 +1,533 @@
+/* Wildrein • Emerald Valley visual design & motion layer
+   Fonts: Fraunces & DM Sans licensed under the SIL Open Font License 1.1 (see src/ui/assets/*-OFL.txt). */
+@font-face{font-family:Bridle;src:url(./assets/fraunces-700.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Field;src:url(./assets/dm-sans-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Field;src:url(./assets/dm-sans-700.woff) format("woff");font-weight:700;font-display:swap}
+:root{
+ --wr-title:Bridle,Georgia,serif;--wr-body:Field,system-ui,sans-serif;
+ --cream:#fff2d4;--gold:#ffda86;--ink:#12332e;--bronze:#af793e;
+ --edge:clamp(16px,2.35vw,38px);
+ --try:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--base:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));
+ --lhs:max(var(--edge),var(--safe-area-inset-left,env(safe-area-inset-left,0px)));
+ --rhs:max(var(--edge),var(--safe-area-inset-right,env(safe-area-inset-right,0px)));
+ --topY:max(var(--edge),var(--try));--lowY:max(var(--edge),var(--base));
+ --pine:linear-gradient(166deg,#285449 0%,#173e37 35%,#102e2b 100%);
+ --oak:linear-gradient(175deg,#86502f,#60321f 60%,#49251a);
+ --grain:repeating-linear-gradient(115deg,#fff2cb05 0 1px,transparent 1px 4px);
+ --metal:linear-gradient(170deg,#ffeba3 0%,#ffcc69 53%,#e59b41);
+ --recess:inset 0 2px 4px #1c080450,0 1px #ffedba35;
+ --rim:inset 0 1px #fffbd15c,inset 0 -3px #080e0c36,0 0 0 1.5px #492c1e,0 3px 0 1px #3c241a,0 6px 10px #120b0654;
+ --surface:0 2px 0 #412d22b3,0 5px 12px #1312084a,inset 0 1px #ffe6a323;
+ --ease:cubic-bezier(.18,.8,.2,1);
+ font-family:var(--wr-body);color:var(--cream)
+}
+#saddling{background:radial-gradient(ellipse at 50% 40%,#315e4d,#102f2c 72%)}
+#saddling strong{font:700 clamp(46px,8vw,78px)/1.1 var(--wr-title);letter-spacing:-.045em}
+#saddling span,#game small,#game .caps,#game kbd,#game .kicker,#game #sBreed,#game #books h3{font-family:var(--wr-body)}
+#saddling svg{animation:wr-crest .65s var(--ease) both}
+#game :is(h1,.title,#speed,#place,#resultTitle,#finishTime,#plate b,#races strong){font-family:var(--wr-title);font-weight:700;letter-spacing:-.025em}
+#game .caps{font-weight:700;letter-spacing:.145em}
+button{touch-action:manipulation;transition:translate .16s var(--ease),scale .16s var(--ease),border-color .12s ease;-webkit-tap-highlight-color:transparent}
+#game :is(button,input,select):focus-visible{outline:3px solid #fff8da;outline-offset:3px;box-shadow:0 0 0 6px #18271f}
+#game button:active:enabled{translate:0 2px;scale:.985;transition-duration:55ms}
+#game #touch button{touch-action:none}
+#game button:disabled{cursor:default}
+#game :is(#shade,header,aside,#tips,#sprintHud,#notes){pointer-events:none}
+#shade{background:linear-gradient(#241c1240,transparent 23%),linear-gradient(0deg,#1f120f59,transparent 22%)}
+/* System fallback & save states (solid readable backing until state clears) */
+#game>p[role="alert"]{
+ position:relative;max-width:min(520px,90vw);margin:clamp(32px,14vh,120px) auto 18px;
+ padding:24px 26px 22px 84px;background:var(--grain),var(--pine);
+ border:1.5px solid #e5b876;border-radius:15px;box-shadow:inset 0 0 0 4px #112a25,inset 0 0 0 5px #d8b77677,0 13px 35px #1f110a70;
+ font:700 20px/1.35 var(--wr-title);color:var(--cream)
+}
+#game>p[role="alert"]::before{
+ content:"";position:absolute;left:18px;top:50%;transform:translateY(-50%);
+ width:48px;height:48px;border-radius:50%;border:2px solid #ffd580;
+ background:url(./assets/shoe.svg) center 79%/74% auto no-repeat,var(--oak);
+ box-shadow:inset 0 0 0 2px #643920,0 0 0 1.5px #4e2d1a
+}
+#game>#retryLoad{display:block;margin:0 auto;padding:11px 24px}
+#game #saveState{
+ top:var(--topY);bottom:auto;left:50%;transform:translateX(-50%);z-index:20;
+ background:#5f251b;color:var(--cream);border:1.5px solid #ffda86;border-radius:10px;
+ box-shadow:0 4px 16px #120b0685;padding:9px 16px;font:700 14px/1.3 var(--wr-body);
+ max-width:min(90vw,460px);text-align:center
+}
+/* Destination badge & transparent top-middle waypoint readout. No continuous motion on the trail. */
+header{top:var(--topY);left:var(--lhs);background:linear-gradient(90deg,#112f2bf5 65%,#102d29ce);padding:6px 18px 6px 0;gap:11px;border:1px solid #f9dc9270;border-radius:32px 12px 12px 32px;box-shadow:var(--surface);min-height:57px}
+header .caps{font-size:11px;line-height:1.15;display:block;margin-bottom:3px}
+header .title{font-size:clamp(19px,1.6vw,25px);line-height:1.15}
+#waypoint{
+ position:absolute;top:var(--topY);left:50%;transform:translateX(-50%);min-height:44px;
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:4px 6px;
+ background:transparent;border:0;box-shadow:none;pointer-events:none;z-index:4
+}
+#navArrow{
+ display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;
+ filter:drop-shadow(0 1px 2px rgba(8,22,19,.95)) drop-shadow(0 2px 6px rgba(8,22,19,.7));
+ transition:transform .14s var(--ease)
+}
+#navArrow[hidden],#game.racing #waypoint,.racing #waypoint,#game.stabled #waypoint,.stabled #waypoint,#waypoint[hidden],#waypoint:has(#distance:empty){display:none}
+#distance{
+ font:700 20px/1 var(--wr-body);color:var(--cream);padding-left:0;letter-spacing:.01em;white-space:nowrap;
+ text-shadow:0 1px 2px rgba(8,22,19,.95),0 2px 8px rgba(8,22,19,.78),0 0 14px rgba(8,22,19,.45)
+}
+#game #rejoin{
+ top:calc(var(--topY) + 114px);left:var(--lhs);transform:none;
+ min-height:36px;padding:6px 14px;font-size:14px;border-radius:8px;z-index:4
+}
+.mark{transform:none;width:54px;height:54px;flex-shrink:0;margin:-6px 0 -6px -1px;background:url(./assets/shoe.svg) center 79%/74% auto no-repeat,var(--oak);border:2px solid #ffd580;box-shadow:inset 0 0 0 2px #643920,inset 0 0 0 3px #ffdf8f78,0 0 0 1.5px #4e2d1a;border-radius:50%;filter:none}
+.mark svg,nav svg,#raceEntry svg,#quest svg,#visit svg,#valleyMap svg,.reserve svg{display:none}
+nav{right:var(--rhs);top:var(--topY);gap:11px}
+nav button,#game #touch button,#game #barn #exitBarn{border-radius:50%;background:var(--grain),var(--pine);border:1.5px solid #f0c580;box-shadow:var(--rim);color:var(--cream)}
+nav button::before,#touch button::before{content:"";width:23px;height:23px;background:var(--pic) center/contain no-repeat}
+#mute{--pic:url(./assets/volume.svg)} #mute.off{--pic:url(./assets/silent.svg)} #view{--pic:url(./assets/camera.svg)} #pause{--pic:url(./assets/pause.svg)}
+/* One family of bridle tags. Keep [hidden] and gameplay mode selectors intact. */
+#game :is(#raceEntry,#quest,#visit,#valleyMap){
+ background:var(--grain),var(--oak);color:var(--cream);text-shadow:0 2px 2px #301609b3;
+ border:1.5px solid #dda864;border-radius:28px 11px 11px 28px;box-shadow:var(--rim);
+ height:50px;padding:0 11px 0 4px;gap:8px;white-space:nowrap;font:700 17px/1.1 var(--wr-title);letter-spacing:-.25px
+}
+#game :is(#raceEntry,#quest,#visit,#valleyMap) span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#game :is(#raceEntry,#quest,#visit,#valleyMap)::before{
+ content:"";width:40px;height:40px;flex:none;border-radius:50%;border:1px solid #ffd692;
+ background:var(--pic) center/75% no-repeat,radial-gradient(circle at 50% 30%,var(--dye),#102621);
+ box-shadow:inset 0 1px 5px #16090194,0 1px 1px #ffe5a159,0 0 0 1px #3d2012;z-index:1
+}
+#game :is(#raceEntry,#quest,#visit,#valleyMap)::after{
+ content:"";position:absolute;inset:4px 4px 5px 22px;border:1px dashed #ffc58470;border-left:0;
+ border-radius:0 7px 7px 0;pointer-events:none
+}
+#raceEntry{--pic:url(./assets/sail.svg);--dye:#694431}
+#quest{--pic:url(./assets/bell.svg);--dye:#306a72}
+#visit{--pic:url(./assets/stable.svg);--dye:#577355}
+#valleyMap{--pic:url(./assets/map.svg);--dye:#356a60}
+html:not(.touch) :is(#quest,#raceEntry){width:237px;left:var(--lhs)}
+html:not(.touch) :is(#visit,#valleyMap){width:192px;right:var(--rhs)}
+html:not(.touch) #raceEntry{top:calc(var(--topY) + 73px)}
+html:not(.touch) #quest{top:calc(var(--topY) + 135px)}
+html:not(.touch) #visit{top:calc(var(--topY) + 62px)}
+html:not(.touch) #valleyMap{top:calc(var(--topY) + 124px)}
+#game kbd{border-radius:5px;line-height:1;min-width:21px;text-align:center;padding:4px 5px;border:1px solid #fff0c3;font-size:12px;background:linear-gradient(#fff3d4,#eed4a1);color:#35261b;font-weight:700;text-shadow:none;box-shadow:0 2px #ad7e4d,0 3px 3px #130b0877}
+#game button kbd{margin-left:auto;flex-shrink:0;max-width:68px;overflow:hidden;text-overflow:ellipsis;min-width:24px;border:1px solid #e6b57a9c;background:#351e15;color:#ffdf9e;box-shadow:var(--recess);font-size:13px}
+html:not(.touch) #valleyMap kbd{display:inline-block}
+@media(hover:hover){
+ #game button:enabled:hover{translate:0 -1px;border-color:#fff7cb}
+ #game :is(#raceEntry,#quest,#visit,#valleyMap):hover:enabled{background:var(--grain),linear-gradient(170deg,#91532e,#66341c 72%);box-shadow:var(--rim),0 0 13px #ffe1986b}
+ #game #quest:hover::before{animation:wr-bell 490ms var(--ease)}
+ #game #raceEntry:hover::before{animation:wr-crest .32s var(--ease)}
+ #game :is(#visit,#valleyMap):hover::before{animation:wr-nod .34s var(--ease)}
+ #game nav button:hover{background:var(--oak)}
+}
+#game :is(#raceEntry,#quest,#visit,#valleyMap):active:enabled{box-shadow:var(--recess),0 0 0 1px #2f1d13,0 1px #3c241a}
+#game #raceEntry:disabled{filter:saturate(.45)}
+/* Stamina instrument */
+#rideStats{left:var(--lhs);bottom:var(--lowY);width:204px;border:1px solid #e4b86f;border-radius:12px;padding:8px 13px 12px;background:var(--grain),var(--pine);box-shadow:var(--surface);--energy:#ffd477}
+#speed{font-size:34px;min-width:22px}
+#game :is(#clock,#speed,#best,#percent,#distance,#standings){font-variant-numeric:tabular-nums}
+#game .pace small{font-size:13px}
+#game #gait{font-size:11px;letter-spacing:.085em}
+.reserve{gap:6px;margin:5px 0 6px}
+.reserve::before{content:"";width:17px;height:17px;background:url(./assets/heart.svg) center/contain}
+#stamina{height:9px;box-shadow:0 0 0 1px #ddbb806e,0 -1px 2px #0008;border-radius:9px;background-color:#071c1a}
+#fill{position:relative;z-index:1;background:linear-gradient(#fff9,#fff0 56%,#8a40042e),var(--energy);border-radius:9px}
+#stamina::after{z-index:2;background:repeating-linear-gradient(to right,transparent 0 calc(20% - 2px),#0d2622d9 calc(20% - 2px) 20%)}
+#rideStats[data-state=low],#rideStats[data-state=spent]{--energy:#ffa27d}
+#rideStats[data-state=low] #fill{background:repeating-linear-gradient(125deg,transparent 0 5px,#6738205c 5px 8px),var(--energy)}
+#rideStats[data-state=spent] #stamina{background:repeating-linear-gradient(125deg,#60392a 0 4px,#2d211d 4px 8px)}
+#rideStats[data-state=bright] .meter{animation:wr-spark .36s var(--ease)}
+#rideStats[data-state=spent] #reserveLabel{position:absolute;clip-path:inset(50%)}
+#tips,#toast,#direction,#soundText,#raceCue,#coach,#listen,#reward,#trailNote,#pursuit{
+ background:linear-gradient(150deg,#1d413bf7,#102e2bfd);border:1px solid #dcb477c7;color:var(--cream);
+ box-shadow:var(--surface);border-radius:9px;font:700 15px/1.3 var(--wr-body);text-shadow:none
+}
+#tips{bottom:var(--lowY);padding:9px 13px 11px;font-size:14px;gap:6px;flex-wrap:nowrap;max-width:unset;transition:opacity .24s ease}
+#toast,#raceCue{padding:11px 20px;font-size:18px;border-radius:20px;white-space:normal;max-width:65vw;text-align:center;width:max-content;justify-content:center}
+#toast.ready,#raceCue.ready,#game #touch button.ready{background:var(--metal);color:#302415;border-color:#fff5bd;box-shadow:var(--rim),0 0 16px #ffd4677d;text-shadow:none;animation:wr-signal .26s var(--ease)}
+#game #touch button.ready::before{filter:brightness(.20)}
+#toast.ready::before,#raceCue.ready::before{content:"";display:inline-block;width:9px;height:9px;background:#68401b;transform:rotate(45deg);margin:0 5px 1px 0}
+#direction,#listen{top:calc(var(--topY) + 70px);left:var(--lhs)}
+#listen{top:calc(var(--topY) + 72px);border-color:#b5e3d4;display:inline-flex;align-items:center;gap:9px}
+#listen::before{content:none}
+#listen::after{
+ content:"";flex:none;width:18px;height:18px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffda86' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4a2 2 0 1 1 4 0'/%3E%3Cpath d='M6 17c1.6-1.4 2-3.2 2-6a4 4 0 0 1 8 0c0 2.8.4 4.6 2 6H6Z'/%3E%3Cpath d='M10 17a2 2 0 0 0 4 0'/%3E%3Cpath d='M8.5 14h7' stroke-opacity='.55'/%3E%3C/svg%3E") center/contain no-repeat
+}
+#listenNote{
+ position:absolute;left:var(--lhs);top:calc(var(--topY) + 60px);
+ pointer-events:none;font:700 18px/1 var(--wr-body);color:#ffe49f;
+ text-shadow:0 1px 6px #102e2b;opacity:0;z-index:4
+}
+html:not(.touch) #game.riding #listenNote{top:calc(var(--topY) + 110px)}
+html.touch #game #listenNote{left:50%;top:auto;bottom:calc(var(--tb) + 138px)}
+.quiet #listenNote,.still #listenNote{display:none}
+@media(prefers-reduced-motion:reduce){#listenNote{display:none}}
+#game #listen:empty,#game #direction:empty,#game #soundText:empty,#game #toast:empty,#game #raceCue:empty,#game #pursuit:empty,#game #coach:empty{display:none}
+@media(min-width:720px){
+ html:not(.touch) #game.chase :is(#toast,#raceCue){bottom:auto;top:max(13%,calc(var(--topY) + 52px))}
+}
+#toast:empty,#raceCue:empty{display:none}
+/* Panels • tack, settings and the route book */
+#game dialog,#books,#notes{
+ color:var(--cream);background:var(--grain),radial-gradient(ellipse at 0 0,#295649,#153932 51%,#102e2b 100%);
+ border:1.5px solid #e5b876;border-radius:15px;box-shadow:inset 0 0 0 4px #112a25,inset 0 0 0 5px #d8b77677,0 13px 35px #1f110a61
+}
+#game dialog::backdrop{background:#0c1e1cb0;backdrop-filter:none;-webkit-backdrop-filter:none}
+#game dialog[open]{animation:wr-page .25s var(--ease)}
+#game #notes{background:var(--grain),linear-gradient(150deg,#21525a,#122e34);box-shadow:var(--surface);border-color:#a4d6c7;left:var(--lhs);top:calc(var(--topY) + 71px)}
+#game #notes p{font:400 16px/1.35 var(--wr-body);color:var(--cream)}
+#notes svg circle{stroke:#f9cb83;fill:#0b2b32}
+#notes svg path{transition:opacity .18s}
+#sprintHud{top:var(--topY);left:var(--lhs)}
+#standing{border:1px solid #e9bb7b;box-shadow:var(--surface);background:var(--grain),var(--pine);border-radius:11px;padding:8px 12px;gap:12px}
+#standing>div:first-child{padding-right:11px;border-right:1px solid #ffd38a6b}
+#standing #leg{font-size:11px;letter-spacing:.06em}
+#clock{font-size:18px;font-weight:bold}
+#ribbon{height:5px;border-radius:3px;box-shadow:0 0 0 1px #ffe5a38c;background:#0c2d27d9;margin:12px 5px}
+#ribbon em{width:8px;height:8px;box-shadow:0 0 0 1px #533317}
+#ribbon #progress{background:var(--metal)}
+#pursuit{padding:6px 10px;border-left:4px solid var(--gold);max-width:100%;white-space:normal;font-size:14px}
+#release{font:700 clamp(46px,7vw,82px)/1 var(--wr-title);color:#fff2c5;-webkit-text-stroke:1px #75432c;text-shadow:0 4px #69321d,0 7px 17px #35130c80}
+#game #release:not(:empty){animation:wr-start .32s var(--ease)}
+#game :where(dialog,#barn,#trailNote) button:where(:not(.swatches button)),#game :where(#rejoin,#find,#retryLoad){
+ font-family:var(--wr-body);font-weight:700;background:var(--grain),var(--pine);border:1px solid #dab57894;color:var(--cream);border-radius:8px;box-shadow:inset 0 1px #ffeebe2e,0 2px #0e251f
+}
+#game :is(#resume,#rideNow,#again,#rejoin,#homeRace,#retryLoad),#game :is(#find,#takeSeal):enabled,#game #races [data-race]{
+ background:var(--metal);color:#332317;box-shadow:inset 0 1px #fff1bb,0 3px 0 #9b5326,0 4px 0 1px #3c2619,0 6px 9px #100e0e33;
+ border:1px solid #ffdf94;border-radius:9px;font-weight:700;min-height:44px;text-shadow:0 1px #ffe4a6;font-size:16px
+}
+#game #rejoin{min-height:36px;padding:6px 14px;font-size:14px;border-radius:8px}
+#game #books #rideNow{font:700 19px var(--wr-title);letter-spacing:-.015em;min-height:48px}
+#game :is(#books,#settings,#podium,#atlas,#home) button:hover:enabled{border-color:#fff0ba;filter:brightness(1.13)}
+#game :is(#books,#settings,#podium,#atlas,#home) button:active:enabled{box-shadow:var(--recess)}
+#game :is(#pages,#sTabs){background:#0a2724;border:1px solid #dda85f66;box-shadow:var(--recess);padding:3px;gap:3px;border-radius:10px}
+#game :is(#pages,#sTabs) button{box-shadow:none;border:1px solid transparent;background:transparent;font:700 14px/1.2 var(--wr-body);border-radius:7px;padding:10px 4px;color:#efe3c9}
+#game :is(#pages,#sTabs) [aria-pressed=true]{background:var(--oak);color:#ffe6ad;border-color:#e9bd76;box-shadow:inset 0 1px #ffe8b840,0 2px 3px #0d1411}
+#game #books{position:relative;border-radius:0;border:0;border-right:3px solid #9a6538;box-shadow:inset -1px 0 #ffda91,6px 0 18px #29130955}
+#books::after{content:"";position:absolute;inset:0 6px 0 auto;border-left:1px dashed #fbd79075;pointer-events:none}
+#books .kicker svg{display:none}
+#books .kicker::before{content:"";background:url(./assets/stable.svg) center/contain;width:23px;height:23px}
+#game #books h1{margin:7px 0 12px;font-size:clamp(30px,3.1vw,49px)}
+#purse{font-weight:700;padding:7px 0;border-block:1px solid #f1d29342}
+#game #books h3{margin:8px 0 4px}
+#game #books #cuffs{height:52px}
+#game #books #sTabs{margin:10px 0 8px}
+#game #books :is(button[data-horse],button[data-suit]){
+ border-radius:9px;padding:8px 10px;border:1px solid #d6b67b47;background:#0a272280;box-shadow:none;font:700 17px/1.15 var(--wr-title);letter-spacing:-.015em;min-height:45px;margin:4px 0
+}
+#game #books :is(button[data-horse],button[data-suit])[aria-pressed=true]{
+ border-color:#ffcf79;box-shadow:inset 3px 0 #fbc476;background:linear-gradient(105deg,#76472d,#56311f)
+}
+#game #books [data-horse] i{
+ width:29px;height:29px;border:0;border-radius:0;mask:url(./assets/pony.svg) center/contain no-repeat;-webkit-mask:url(./assets/pony.svg) center/contain no-repeat
+}
+#game #books [data-horse="0"] i{background:#ffa876!important}
+#game #books [data-horse="2"] i{background:#b8b0ca!important}
+#game #books button small{font:700 12px/1.1 var(--wr-body);color:#ffe3ae;letter-spacing:.01em}
+#game #books button[aria-pressed=true] small{color:#fff2c8}
+#game #books :is(#rename button,.apply){color:#ffdf98;min-height:39px}
+#game #horseName{font:700 16px var(--wr-body);background:#0f2b27;box-shadow:var(--recess);border:1px solid #d9af7088;border-radius:7px;padding:9px}
+#books .trust{height:7px;box-shadow:var(--recess);border-radius:5px;overflow:visible}
+#books .trust i{height:100%;background:var(--metal);border-radius:5px}
+.wr-bond-stitch{
+ position:absolute;top:0;bottom:0;border-radius:4px;transform-origin:left;pointer-events:none;z-index:2;
+ background:linear-gradient(90deg,#ffda86,#fff3c1 72%,var(--tack,#ffda86));
+ box-shadow:0 0 8px #ffe49c99
+}
+.wr-bond-knot{
+ position:absolute;top:50%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);
+ border:1.5px solid #ffda86;background:var(--tack,#ffda86);box-shadow:0 0 6px #ffda8688;
+ pointer-events:none;z-index:3
+}
+#books .swatches button{min-height:42px;border-radius:8px;box-shadow:inset 0 2px #fffffe38,inset 0 -4px #0002,0 2px #10201a}
+#books .swatches button[aria-pressed=true]{background-image:url(./assets/tick.svg);border:2px solid #fff3cf;outline:2px solid #c58a4a}
+#books .swatches button[aria-pressed=true]::before{content:"";display:block;width:21px;height:21px;margin:auto;border-radius:50%;background:#132d29 url(./assets/tick.svg) center/74% no-repeat}
+#game #plate{text-shadow:0 2px 4px #170900,0 4px 16px #190902}
+#game #plate b{color:#fff0ce;line-height:1.05}
+#game #barn #exitBarn,#game #atlas #fold{width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1;padding:0;box-shadow:var(--rim);background:var(--oak);border-color:#e1ac64}
+#orbitTools button{min-height:44px;min-width:44px}
+#barn{background:linear-gradient(transparent 65%,#210e05da),linear-gradient(90deg,#27120744,transparent 65%)}
+#game :is(#settings,#atlas,#podium,#home) h1{color:#fff1cc;letter-spacing:-.035em}
+#game #settings select{background:#0d2824;border:1px solid #c79f67;color:var(--cream);font:700 14px/1.4 var(--wr-body);padding:5px 9px;color-scheme:dark}
+#settings label{font-weight:700}
+#game #settings input[type=checkbox]{appearance:none;width:21px;height:21px;border:1px solid #bf9b65;border-radius:5px;box-shadow:var(--recess);background:#0a2420;flex-shrink:0}
+#game #settings input[type=checkbox]:checked{background:url(./assets/tick.svg) center/84% no-repeat,#86502f;border-color:#ffe1a0}
+#game #settings #keyList button[aria-pressed=true]{background:var(--metal);color:var(--ink)}
+#game #settings #free,#game #settings #quitQuest{color:#ffb89b}
+#game #atlas #vista{border:1px solid color-mix(in srgb,var(--accent,#ffda86) 64%,transparent);box-shadow:inset 0 0 0 1px #081917,0 10px 26px #07141188}
+#game #atlas #vistaName{font-family:var(--wr-title);font-weight:700;letter-spacing:-.025em}
+#game #races article{border:1px solid #ffd49254;border-left:3px solid var(--accent);border-radius:9px;background:#0c2825;padding:9px 10px;gap:8px;transition:border-color .14s ease,background-color .14s ease}
+#game #races article.active,#game #races article:hover{border-color:var(--accent);background:#133933}
+#game #races .courseTrack,#game #atlas #vistaMap svg{background:radial-gradient(ellipse at top,#38645777,transparent 74%),#13312b;border-radius:6px}
+#game #atlas polyline{stroke-linejoin:round;stroke-linecap:round}
+#game #races strong{font-size:19px}
+#game #races [data-race]{margin-top:0}
+#game #races [data-tour]{border:1px solid var(--accent);min-height:40px}
+#game #atlas button:disabled,#game #barn .apply:disabled{background:#122d27;color:#c6c9b6;opacity:1;box-shadow:none;border-color:#a0ac9269}
+#game #posts button:disabled::before{content:"";display:inline-block;width:15px;height:15px;background:url(./assets/lock.svg) center/contain;margin-right:5px;vertical-align:-2px}
+#standings .you{color:#fff0c8;background:#8a542d9e;box-shadow:inset 3px 0 #ffce77}
+#standings li{padding-inline:9px}
+#standings li>*{min-width:0;overflow-wrap:anywhere}
+#game #score,#game #best{white-space:normal}
+#game #settings :focus-visible,#game #books :focus-visible,#game #atlas :focus-visible{outline:2px solid #ffeaad;outline-offset:-3px}
+/* Short and narrow game frames */
+#game #tips kbd:not(:first-child){margin-left:7px}
+#game #tips kbd+kbd{margin-left:-3px!important}
+#game #tips kbd{padding-inline:6px}
+#game #tips{gap:7px}
+#game .title,#game #plate,#game #best{overflow-wrap:anywhere}
+@media(max-width:1040px),(max-height:640px){
+ #game #books h1{font-size:28px;margin:2px 0 5px}
+ #game #books :is(button[data-horse],button[data-suit]){font-size:15px;padding:5px 8px;min-height:36px;gap:7px}
+ #game #books [data-horse] i{width:23px;height:23px}
+ #game #books #rideNow{font-size:17px;min-height:43px}
+ #game #books #purse{padding:4px 0;font-size:13px}
+ #game #sTabs{margin:6px 0}
+ #game :is(#sTabs,#pages) button{font-size:13px;padding:7px 3px}
+ #game #horseName,#game #books #rename button{padding:7px;min-height:34px}
+ #game #rideStats{padding:6px 10px 10px;width:162px}
+ #game #speed{font-size:27px}
+ #game #gait{font-size:10px}
+ #game .reserve{font-size:12px;margin:3px 0 5px}
+ #game #tips{font-size:13px;gap:4px;padding:8px 9px 10px}
+ #game #tips kbd{padding:4px 4px;min-width:19px}
+ #game #tips kbd:not(:first-child){margin-left:5px}
+ #game #atlas{padding:11px 15px}
+ #game #atlas h1{margin:0;font-size:23px}
+ #game #atlas #contract{font-size:12px;padding:0}
+ #game #races article{gap:5px;padding:6px 8px}
+ #game #races strong{font-size:16px}
+ #game #races [data-race],#game #races [data-tour],#game #posts button{padding:5px 6px;min-height:36px;font-size:13px}
+ #game :is(#card,#posts){margin-top:5px}
+ #game #card>svg{max-height:32px}
+ #game #standing{padding:6px 9px}
+ #game #place{font-size:31px}
+ #game #standing #leg{letter-spacing:0}
+ #game #clock{font-size:15px}
+ #game #pursuit,#game #coach{font-size:13px}
+ #game #toast,#game #raceCue{font-size:16px;padding:9px 14px}
+}
+@media(max-width:940px){
+ html:not(.touch) #game #tips{font-size:12px;padding-inline:7px;gap:4px}
+ html:not(.touch) #game #tips kbd:not(:first-child){margin-left:4px}
+}
+@media(min-width:701px) and (max-width:940px){
+ html:not(.touch) #game #tips{left:calc(var(--lhs) + 201px);transform:none}
+}
+@media(max-width:700px){
+ html:not(.touch) #game #tips{bottom:calc(var(--lowY) + 95px);max-width:96vw;flex-wrap:wrap}
+}
+@media(max-width:560px){
+ #game #sTabs button,#game #pages button{font-size:12px}
+ #game #atlas{padding:12px}
+ #game #atlas h1{font-size:22px}
+ #game #races strong{font-size:15.5px;white-space:normal}
+ #game #posts button{min-height:44px}
+ #game #best,#game #score{white-space:normal;line-height:1.3}
+ #game #standings li{padding:6px 2px;font-size:13px}
+}
+@media(max-height:600px){
+ #game #podium{padding:12px 16px}
+ #game #podium .finishLine h1{font-size:28px;margin:5px 0}
+ #game #podium #best,#game #podium #tableLabel{margin:6px 0}
+ #game #podium #standings li{padding-block:3px}
+ #game #settings footer button{min-height:38px}
+}
+@media(max-aspect-ratio:1){
+ #game #books{border-right:0;border-top:2px solid #d8a968}
+ #books::after{inset:5px 0 auto 0;border-left:none;border-top:1px dashed #ffd9946b}
+}
+html.touch{--tg:max(12px,var(--try));--tb:max(14px,var(--base))}
+html.touch #game header{top:var(--tg);padding:7px 11px;min-height:44px;border-radius:10px}
+html.touch #game nav{top:var(--tg);gap:8px}
+html.touch #game nav button{width:44px;height:44px}
+html.touch #game :is(#raceEntry,#quest,#valleyMap,#visit){height:44px;min-height:44px;font-size:15px;padding:0 11px 0 4px;gap:7px}
+html.touch #game :is(#raceEntry,#quest,#valleyMap,#visit)::before{width:33px;height:33px}
+html.touch #game :is(#raceEntry,#quest,#valleyMap){width:177px;right:var(--rhs)}
+html.touch #game #visit{bottom:var(--tb)}
+html.touch #game #raceEntry{top:calc(var(--tg) + 57px)}
+html.touch #game #quest{top:calc(var(--tg) + 112px)}
+html.touch #game #valleyMap:not([hidden]){top:calc(var(--tg) + 167px)}
+html.touch #game.touring #valleyMap:not([hidden]){top:calc(var(--tg) + 57px)}
+html.touch #game #rideStats{top:calc(var(--tg) + 61px);bottom:auto}
+html.touch #game #sprintHud{top:var(--tg)}
+html.touch #game.racing #rideStats{top:calc(var(--tg) + 130px)}
+html.touch #game #touch{bottom:var(--tb);left:var(--lhs);right:var(--rhs)}
+html.touch #game #stick{left:0;width:106px;height:106px;border:2px solid #ffe8aaac;box-shadow:inset 0 0 0 5px #142b2899,0 1px 4px #251d16a0;background:radial-gradient(#132c27d4,#0c252150)}
+#stick::after{position:absolute;inset:8px;content:"";border:1px dashed #ffe7a7bd;border-radius:50%}
+html.touch #game #stick span{width:47px;height:47px;box-shadow:var(--rim);background:url(./assets/shoe.svg) center/64% no-repeat,var(--oak);border:2px solid #ffe298;z-index:1}
+html.touch #game #touch button{display:flex;justify-content:center;flex-direction:column;gap:1px;align-items:center;width:70px;height:70px;font-size:14px;font-weight:700;padding:0}
+html.touch #game #jump{right:0;bottom:0;--pic:url(./assets/jump.svg)}
+html.touch #game #duck{right:82px;bottom:0;--pic:url(./assets/duck.svg)}
+html.touch #game #touch #sprint{right:5px;bottom:82px;width:61px;height:61px;--pic:url(./assets/sprint.svg);font-size:13px}
+html.touch #game #notes{top:calc(var(--tg) + 60px);left:auto;right:var(--rhs)}
+html.touch #game #notes p{font-size:14px}
+html.touch #game :is(#direction,#listen){top:auto;left:50%;bottom:calc(var(--tb) + 60px);transform:translateX(-50%);width:max-content;max-width:46vw;font-size:14px;padding:6px 9px}
+html.touch #game :is(#raceCue,#toast){font-size:15px;bottom:auto;top:calc(var(--tg) + 48px);max-width:43vw;padding:8px 12px}
+html.touch #game #waypoint{top:var(--tg);min-height:44px}
+html.touch #game #distance{font-size:17px}
+html.touch #game #navArrow{width:18px;height:18px}
+html.touch #game #rejoin{top:calc(var(--tg) + 148px);left:var(--lhs);transform:none;min-height:36px;padding:4px 12px;font-size:13px}
+html.touch #game.racing #raceCue{left:auto;right:var(--rhs);top:calc(var(--tg) + 57px);transform:none;max-width:43vw}
+html.touch #game :is(#coach,#trailNote){max-width:48vw;font-size:13px;white-space:normal}
+html.touch #game #trailNote button{min-height:44px}
+html.touch #game #find{bottom:calc(var(--tb) + 6px);max-width:48vw}
+@media(max-height:395px){
+ html.touch #game :is(#raceEntry,#quest,#valleyMap){width:168px;font-size:14px}
+ html.touch #game #valleyMap:not([hidden]){right:calc(var(--rhs) + 80px)}
+ html.touch #game.touring #valleyMap:not([hidden]){right:var(--rhs)}
+ html.touch #game #stick{width:90px;height:90px}
+ html.touch #game #touch button{width:60px;height:60px;font-size:13px}
+ html.touch #game #duck{right:72px}
+ html.touch #game #touch #sprint{right:0;bottom:72px;width:54px;height:54px;font-size:12px}
+ html.touch #game #touch button::before{width:20px;height:20px}
+ html.touch #game #rideStats{width:150px;padding:4px 8px 8px}
+ html.touch #game #rideStats #speed{font-size:22px}
+ html.touch #game #rideStats .pace small{font-size:11px}
+ html.touch #game :is(#raceCue,#toast){top:calc(var(--tg) + 63px);max-width:39vw;font-size:14px}
+ html.touch #game #ribbon{margin:8px 3px}
+}
+@media(max-width:680px){
+ html.touch #game :is(#raceCue,#toast){top:calc(var(--tg) + 67px);max-width:41vw;font-size:14px}
+}
+@media(max-width:520px){
+ html.touch #game #touch button{width:62px;height:62px}
+ html.touch #game #duck{right:72px}
+ html.touch #game #touch #sprint{right:1px;bottom:73px}
+ html.touch #game #stick{width:87px;height:87px}
+ html.touch #game #rideStats{top:calc(var(--tg) + 74px);width:145px;padding:6px 8px 9px}
+ html.touch #game :is(#raceEntry,#quest,#valleyMap){width:163px;font-size:14px}
+ html.touch #game #notes{width:47vw;padding:7px 9px}
+ html.touch #game :is(#toast,#raceCue),html.touch #game.racing #raceCue{top:27%;max-width:86vw;left:50%;right:auto;transform:translateX(-50%)}
+ html.touch #game :is(#find,#trailNote,#direction,#listen){max-width:85vw;bottom:30%;white-space:normal}
+ html.touch #game #visit{bottom:calc(var(--tb) + 99px)}
+ html.touch #game #sprintHud{width:49vw}
+ html.touch #game #standing{gap:5px;padding:6px}
+ html.touch #game #standing>div:first-child{padding-right:5px}
+ html.touch #game #place{font-size:23px}
+ html.touch #game #standing #leg{font-size:10px;white-space:normal}
+ html.touch #game.racing #rideStats{top:calc(var(--tg) + 142px)}
+}
+/* One-off motion. Timing-critical words are fully opaque from the first frame. */
+@keyframes wr-page{0%{opacity:.55;translate:0 9px;scale:.984}100%{opacity:1;translate:0;scale:1}}
+@keyframes wr-crest{0%{scale:.84;rotate:-6deg}62%{scale:1.05;rotate:2deg}100%{scale:1;rotate:0deg}}
+@keyframes wr-nod{0%{rotate:0deg}38%{rotate:-9deg}72%{rotate:3deg}100%{rotate:0deg}}
+@keyframes wr-bell{0%,100%{rotate:0deg}24%{rotate:13deg}48%{rotate:-10deg}68%{rotate:5deg}85%{rotate:-2deg}}
+@keyframes wr-spark{0%,100%{scale:1}45%{scale:1 1.22}}
+@keyframes wr-signal{0%{scale:1}36%{scale:1.042}100%{scale:1}}
+@keyframes wr-start{0%{scale:1.18}58%{scale:.97}100%{scale:1}}
+@keyframes wr-rail{from{translate:-10px 0;opacity:.55}to{translate:0;opacity:1}}
+@keyframes wr-place{from{translate:0 4px}to{translate:0}}
+@keyframes wr-glint{from{transform:translateX(-120%) skewX(-22deg)}to{transform:translateX(440%) skewX(-22deg)}}
+@keyframes wr-line{from{scale:0 1}to{scale:1 1}}
+@keyframes wr-ink{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#barn:not([hidden]) #books{animation:wr-rail .31s var(--ease)}
+#game :is(#sBody .choices,#stitch,#cuffs,#notes:not([hidden])){animation:wr-page .22s var(--ease)}
+#game #sBody :is([data-horse],[data-suit])[aria-pressed=true] i{animation:wr-nod .32s var(--ease)}
+#game #sBody .trust{animation:wr-line .38s var(--ease);transform-origin:left}
+#game #atlas[open] #races article{animation:wr-place .24s var(--ease) backwards}
+#game #atlas[open] #races article:nth-child(2){animation-delay:30ms}
+#game #atlas[open] #races article:nth-child(3){animation-delay:60ms}
+#game #atlas[open] .courseTrack .trackLine{stroke-dasharray:100 100;animation:wr-ink .36s ease-out both}
+#game #atlas[open] #vistaMap .trackLine{stroke-dasharray:100 100;animation:wr-ink .22s ease-out both}
+#game #standings li{animation:wr-place .24s var(--ease) backwards}
+#game #standings li:nth-child(even){animation-delay:45ms}
+#game :is(#rideNow,#again,#homeRace,#resume){position:relative;overflow:hidden;isolation:isolate}
+#game :is(#rideNow,#again,#homeRace,#resume)::after{content:"";position:absolute;pointer-events:none;inset:-15% auto -15% 0;width:31%;background:linear-gradient(90deg,transparent,#fff8ce75,transparent);transform:translateX(-120%);animation:wr-glint .56s .17s ease-out both}
+#game :is(#raceEntry,#quest,#visit,#valleyMap){animation:wr-place .24s var(--ease)}
+#game #sprintHud #release,#game #raceCue{pointer-events:none}
+#game #plate b{animation:wr-place .3s var(--ease)}
+#game #game-ui-motion{pointer-events:none}
+html.still #game *,html.still #game *::after,html.still #game *::before{animation:none!important;transition:none!important}
+html.still #game button:enabled:is(:active,:hover){translate:none!important;scale:none!important}
+@media(prefers-reduced-motion:reduce){
+ #game *,#game *::after,#game *::before{animation:none!important;transition:none!important}
+ #game button:enabled:is(:active,:hover){translate:none!important;scale:none!important}
+}
+#game #notes svg{overflow:visible}
+#game #notes g:has(path[opacity="1"]) circle{stroke:#ffe59e;fill:#91572b;stroke-width:1.8}
+#game #notes g:has(path[opacity="1"]) path{stroke:#fff0bd}
+#game #books #sBody{padding-right:5px}
+#game #books button[data-horse] small{display:flex;align-items:center;gap:4px}
+#game #books button[data-horse] small[data-wr-state=locked]::before{content:"";display:block;background:url(./assets/lock.svg) center/contain no-repeat;width:13px;height:13px}
+#game #books button[data-horse] small[data-wr-state=riding]::before{content:"";display:block;background:url(./assets/tick.svg) center/contain no-repeat;width:14px;height:14px}
+#game #guideLine[hidden],#game [hidden]#dwellLabel,#game #free[hidden]{display:none}
+#game #sprintHud #standing #place{display:inline-block}
+#game #notes{overflow:visible}
+#game .wr-stitch{position:absolute;inset:-12px -15px;z-index:5;pointer-events:none;width:calc(100% + 30px);height:calc(100% + 24px);overflow:visible}
+#game #notes svg.wr-stitch{height:calc(100% + 24px);margin:0}
+#game #notes .wr-stitch path{stroke:none;transition:none}
+#game #tips kbd + kbd{margin-left:-2px!important}
+html.touch #game #tips{display:none}
+@media(max-width:950px){
+ #game #books .kicker{display:none}
+ #game #books h1{font-size:26px}
+}
+@media(max-width:820px),(max-height:490px){
+ #game #books :is(button[data-horse],button[data-suit]){font-size:14px}
+ #game #books .kicker{display:none}
+}
+@media(max-width:375px){
+ html.touch #game #rideStats{width:130px}
+ html.touch #game :is(#quest,#raceEntry,#valleyMap){width:148px;font-size:13px;gap:4px}
+ html.touch #game :is(#quest,#raceEntry,#valleyMap)::before{width:29px;height:29px}
+}
+/* Reserve space for the sketch reward and the next action at the same time. */
+#game.seeking #reward{bottom:calc(15% + 62px);width:max-content;max-width:80vw;padding:6px 13px}
+html.touch #game.seeking #reward{bottom:calc(var(--tb) + 64px);font-size:13px;max-width:48vw;text-align:center}
+@media(max-width:520px){html.touch #game.seeking #reward{bottom:calc(30% + 68px);max-width:80vw}}
+html:not(.touch) #game.riding #listen:not(:empty){top:calc(var(--topY) + 122px)}
+html.touch #game #listen:not(:empty){bottom:calc(var(--tb) + 111px)}
+@media(max-height:390px){html.touch #game #listen:not(:empty){bottom:calc(var(--tb) + 92px)}}
+#game #podium svg.wr-stitch{inset:2px;max-width:calc(100% - 4px);height:calc(100% - 4px)}
+#game #podium .finishLine{gap:10px}
+#game #races .courseStat{min-height:36px;display:flex;align-items:center;justify-content:center}
+#game #races [data-race]{margin-top:0}
+#game #races article small:first-of-type{margin-top:0}
+#game #rideStats #speed{font-family:var(--wr-body);font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+#game #sBody .trust{position:relative;background-color:#0b2420;box-shadow:0 0 0 1px #ddbb805c}
+#game #sBody .trust::after{content:"";background:linear-gradient(90deg,transparent calc(14.285% - 1px),#d1ba8b 14.285% calc(14.285% + 1px),transparent calc(14.285% + 1px) calc(35.71% - 1px),#d1ba8b 35.71% calc(35.71% + 1px),transparent calc(35.71% + 1px) calc(64.285% - 1px),#d1ba8b 64.285% calc(64.285% + 1px),transparent calc(64.285% + 1px));position:absolute;inset:0;pointer-events:none}
+#game #books .trust i{display:block}
+#game #books #sBody .swatches [aria-pressed=true]::before{animation:wr-seal .24s var(--ease)}
+#game #barn #sTabs button[aria-pressed=true],#game #pages button[aria-pressed=true]{position:relative}
+#game #barn #sTabs button[aria-pressed=true]::after,#game #pages button[aria-pressed=true]::after{content:"";position:absolute;left:20%;width:60%;height:2px;bottom:0;background:linear-gradient(90deg,transparent,#ffe096,transparent);animation:wr-line .23s var(--ease)}
+#game #podium .finishHead{display:flex;align-items:center;gap:12px;min-width:0}
+#game #podium #resultBadge{position:relative;display:inline-flex;align-items:center;justify-content:center;width:54px;height:62px;flex-shrink:0}
+#game #podium #resultBadge::before{content:"";display:block;width:48px;height:58px;background:url(./assets/rosette.svg) center/contain no-repeat;animation:wr-award .52s var(--ease)}
+#game #podium #resultBadge .wr-laurel{position:absolute;inset:-4px -11px;width:calc(100% + 22px);height:calc(100% + 8px);pointer-events:none;overflow:visible}
+#game #home #homeTitle{display:flex;align-items:center;justify-content:center;gap:12px}
+#game #home #homeTitle::before{content:"";display:inline-block;width:48px;height:58px;background:url(./assets/rosette.svg) center/contain no-repeat;animation:wr-award .52s var(--ease);flex-shrink:0}
+@keyframes wr-seal{0%{scale:1.55;opacity:.25}65%{scale:.94;opacity:1}100%{scale:1;opacity:1}}
+@keyframes wr-award{0%{rotate:-12deg;scale:.58;opacity:.4}52%{scale:1.09;rotate:4deg;opacity:1}78%{scale:.975;rotate:-2deg}100%{scale:1;rotate:0}}
+@media(max-height:610px),(max-width:590px){
+ #game #podium #resultBadge{width:36px;height:42px}
+ #game #podium #resultBadge::before,#game #home #homeTitle::before{width:32px;height:39px}
+ #game #podium #resultTitle,#game #home #homeTitle{font-size:26px;gap:6px}
+ #game #finishTime{font-size:20px}
+}
+#game #books #rideNow:focus-visible,#game #settings #resume:focus-visible,#game #atlas [data-race]:focus-visible{outline:2px solid #532d19;outline-offset:-4px}
+@media(max-width:950px){html.touch #game #books :is(button[data-horse],button[data-suit]),html.touch #game :is(#sTabs,#pages) button,html.touch #game #atlas #races button,html.touch #game #posts button,html.touch #game #settings footer button{min-height:44px}}
+@media(max-width:520px){
+ html.touch #game header{max-width:calc(100% - 190px);padding:6px 10px 6px 6px}
+ html.touch #game header .title{font-size:16px;white-space:normal}
+ html.touch #game header .caps{font-size:9px}
+ html.touch #game #waypoint{top:calc(var(--tg) + 48px);min-height:28px}
+ html.touch #game #distance{font-size:15px;padding-left:0}
+ html.touch #game #rideStats{top:calc(var(--tg) + 82px)}
+ html.touch #game #rejoin{top:calc(var(--tg) + 160px)}
+ html.touch #game.racing #rideStats{top:calc(var(--tg) + 143px)}
+}
+@media(min-width:521px) and (max-width:760px){
+ html.touch #game #toast,html.touch #game #raceCue{top:calc(var(--tg) + 65px);width:max-content;max-width:36vw}
+}
+@media(max-width:600px){#game #races .courseStat{min-height:22px}}
+/* Compensate for the scaled HUD in tight frames. */
+@media(min-width:1041px) and (max-width:1140px){
+ html.large:not(.touch) #game #tips{left:auto;right:var(--rhs);transform:none}
+}
+@media(min-width:521px) and (max-width:740px){
+ html.touch.large #game #rideStats{padding:4px 6px;width:145px}
+}
+#game #atlas #races .courseStat{min-height:36px}
+@media(max-width:520px){html.touch.large #game #rideStats{padding:4px 6px;width:130px}}

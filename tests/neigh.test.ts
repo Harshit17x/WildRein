@@ -86,6 +86,12 @@ test('loading the field preserves forward keys but discards action taps',()=>{
   a.release(code)
   assert.equal(a.readCommand(2).drive,0)
  }
+ for(const code of ['ShiftLeft','ShiftRight','KeyF']){
+  a.press(code);a.clear(true)
+  assert.equal(a.readCommand(3).sprint,true)
+  a.release(code)
+  assert.equal(a.readCommand(4).sprint,false)
+ }
  a.press('KeyW');a.clear()
  assert.equal(a.readCommand(1).drive,0)
 })

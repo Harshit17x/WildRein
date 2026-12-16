@@ -18,6 +18,7 @@ import {wake} from './view/wake.ts'
 import {hoofDust} from './view/hoofDust.ts'
 import { RiderCamera } from './view/camera.ts'
 import { RideSound } from './audio/ride.ts'
+import { panRelativeToCamera } from './audio/synth.ts'
 import {mapped,options,usesTouch,keyName} from './ui/options.ts'
 import { $,hud } from './ui/ride.ts'
 
@@ -25,15 +26,16 @@ import {Save} from './progress/save.ts'
 import {settle,bond} from './progress/rewards.ts'
 import {stable} from './ui/stable/index.ts'
 import {barn} from './view/barn.ts'
-import {livery} from './view/livery.ts'
+import {livery,reinTrim} from './view/livery.ts'
 import {silks} from './view/silks.ts'
 import {journey} from './discovery/journey.ts'
 import {atlas} from './ui/atlas.ts'
-import {route,selectCourse,contracts} from './race/course.ts'
+import {route,selectCourse,contracts,lap,laps} from './race/course.ts'
 import {Sprint} from './race/race.ts'
 import {field,fieldIndices} from './view/field.ts'
 import {track} from './view/sprint.ts'
 import {sprintHud} from './ui/sprint.ts'
+import './ui/valley.css'
 
 const portalBuild=import.meta.env.MODE==='basic'
 const game=$('game')
@@ -75,7 +77,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const environment=valley(scene,maps),effects=obstacles(scene)
  const dust=hoofDust(maps,asset.grain)
  const mare=debug&&location.search.includes('proxy')?undefined:mount(scene,asset)
- const drawHorse=mare?.draw??proxy(scene)
+ const drawHorse:ReturnType<typeof mount>['draw']=mare?.draw??proxy(scene)
  const audio=new RideSound()
  portal?.bindMute(value=>audio.platformMute(value))
  // Collapse same-turn menu transfers into one edge, e.g. home to map.
@@ -141,7 +143,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  function resume(){
   if(gl.isContextLost()||!session.resume())return
   focusPause=false;changed()
-  clear();menu.close();audio.setMute(audio.muted,false);audio.unlock()
+  clear();menu.close();audio.setMute(audio.muted,false);audio.unlock();audio.cue('uiSoft')
  }
  const store=portal?.store??new Save()
  const dress=mare?livery(mare):undefined
@@ -149,11 +151,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   clear();Object.assign(prev,h);changed()
   if(on){
    if(document.pointerLockElement)document.exitPointerLock()
-   audio.unlock(true)
+   audio.unlock(true);audio.cue('barnOpen')
    if(store.p.seals.includes(10))audio.chime(0,true)
-  }else view.reset()
+  }else{audio.cue('barnClose');view.reset()}
  })
- let raceNumber=0
+ let raceNumber=0,lastSplitCount=1,hadLapBell=false,flyTriggered=false
+ const passCooldown=new Int32Array(6)
  const mystery=journey(asset,game,h,mare,scene,maps,audio,store,yard.tell,()=>{
   clear();Object.assign(prev,h);view.reset();ui.reset();trail.reset();lookout.reset();effects.reset();dust.reset()
  })
@@ -181,9 +184,16 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    }
   }else void enter(id,tour)
  },on=>{
-  clear();audio.setMute(audio.muted,on);changed()
+  clear();audio.setMute(audio.muted,on,on);changed()
   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
- },()=>audio.chime(0))
+ },()=>{audio.unlock();audio.cue('sketch');audio.cue('waxSeal');audio.chime(0)},kind=>{
+  audio.unlock()
+  if(kind==='open')audio.cue('mapOpen')
+  else if(kind==='close')audio.cue('mapClose')
+  else if(kind==='travel')audio.cue('travel')
+  else if(kind==='post')audio.cue('post')
+  else if(kind==='sketch')audio.cue('sketch')
+ })
  function showMap(){
   if(!loading&&!session.paused&&!yard.active&&!mystery.on&&!ui.home.open&&!panel.podium.open&&(!race||race.tour))map.open()
  }
@@ -208,7 +218,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   Object.assign(prev,h);stage.scene.add(mare!.root)
   panel.mode(true);ui.reset();view.reset();clear(!tour);effects.reset();dust.reset()
   environment.plants.budget.seek(0,0)
-  audio.setMute(audio.muted,false);audio.unlock();if(!tour)audio.startTone(false)
+  audio.setMute(audio.muted,false);audio.unlock();audio.resetEdges()
+  lastSplitCount=1;hadLapBell=false;flyTriggered=false;passCooldown.fill(0)
+  if(!tour)audio.startTone(false)
   entry.blur()
  }
  async function enter(id=0,tour=false){
@@ -234,8 +246,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   audio.stopCall();trackside(false)
   map.mode(false);race=undefined;scene.add(mare!.root)
   Object.assign(h,returnPoint);Object.assign(prev,h)
-  panel.mode(false);clear();ui.reset();view.reset();dust.reset()
-  audio.setMute(audio.muted,false)
+  panel.mode(false);clear();ui.reset();view.reset();dust.reset();audio.resetEdges()
+  audio.setMute(audio.muted,false);audio.cue('saddle')
   if(session.paused)resume()
  }
  entry.onclick=()=>void enter()
@@ -245,7 +257,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  panel.podium.oncancel=e=>{e.preventDefault();leave()}
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
  function reset(recover=false){
-  dust.reset()
+  dust.reset();audio.resetEdges()
   if(mystery.on){mystery.recover();return}
   if(race){
    if(recover){race.recover();view.reset();clear();Object.assign(prev,h)}
@@ -268,6 +280,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   view.reset()
   const label=['Head camera','Body camera','Chase camera'][mode]
   if(!session.paused){
+   audio.unlock();audio.cue('camera')
    if(race)panel.message(label,race.tick)
    else ui.say(label)
   }
@@ -277,17 +290,17 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   audio.setMute(!audio.muted)
   $('mute').classList.toggle('off',audio.muted)
   $('mute').setAttribute('aria-label',audio.muted?'Enable audio':'Mute audio')
-  if(!audio.muted)audio.unlock()
+  if(!audio.muted){audio.unlock();audio.cue('uiSoft')}
  }
  function depart(choice:string){
   ui.home.close();game.classList.remove('riding')
-  reset();audio.setMute(audio.muted,false);changed()
+  reset();audio.setMute(audio.muted,false);audio.unlock();audio.cue('ui');changed()
   if(choice==='homeRace')void enter()
   if(choice==='homeMap')showMap()
   if(choice==='homeStable')visit()
  }
  for(const id of ['homeAgain','homeMap','homeRace','homeStable'])$(id).onclick=()=>depart(id)
- $('rejoin').onclick=()=>reset(true)
+ $('rejoin').onclick=()=>{audio.unlock();audio.cue('saddle');reset(true)}
  $('recover').onclick=()=>{if(yard.active)yard.close();reset(true);resume()}
  $('pause').onclick=()=>pause()
  $('resume').onclick=resume
@@ -465,28 +478,42 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(race.player.delay===84)dust.reset()
    dust.burst(h,race.events[0],rideTime(1))
    if(t%60===0&&t<=0)audio.startTone(t===0)
+   if(t===1&&race.call.strong&&!flyTriggered){flyTriggered=true;audio.cue('fly')}
+   if(laps>1&&!hadLapBell&&race.player.s>=lap){hadLapBell=true;audio.cue('finalLap')}
+   if(race.player.splits.length>lastSplitCount){
+    lastSplitCount=race.player.splits.length
+    if(!isFinite(race.player.time)&&!(laps>1&&race.player.s>=lap&&race.player.splits.length===1))audio.cue('split')
+   }
    for(let i=1;i<=5;i++){
     const other=race.pack[i]
     if(!other.delay&&Math.abs(other.s-race.player.s)<38)dust.burst(other.h,race.events[i],rideTime(1),true)
-    for(const hit of race.events[i])if(hit.type==='hoof'||hit.type==='land')audio.rival(h,other.h,hit)
+    for(const hit of race.events[i])if(hit.type==='hoof'||hit.type==='land'||hit.type==='takeoff'||hit.type==='brush'||hit.type==='splash'||hit.type==='refuse')audio.rival(h,other.h,hit,view.yaw)
+    if(!race.tour&&!other.delay&&Math.abs(other.s-race.player.s)<2.2&&Math.abs(other.d-race.player.d)<3.5&&Math.abs(h.speed-other.h.speed)>1.8&&t>passCooldown[i]){
+     passCooldown[i]=t+90
+     audio.overtake(panRelativeToCamera(other.h.x-h.x,other.h.z-h.z,h.yaw+view.yaw))
+    }
    }
    for(const hit of race.events[0]){
     if(hit.type==='neigh'){
      void audio.neigh(h.breed)
      ui.sound(store.p.names[h.breed]+' neighs')
     }
-    audio.event(hit)
+    audio.event(hit,h,view.yaw)
     if(hit.type==='splash'||hit.type==='brush')ui.sound(hit.type==='splash'?'Water splashes':'Branches rustle')
-    if(hit.type==='clear')panel.message('Clean  ·  '+hit.foot,t)
+    if(hit.type==='clear'){
+     const tag=h.lastClear==='perfect'?'Perfect':h.lastClear==='clean'?'Clean':'Cleared'
+     const boost=h.lastGain>0?'  ·  +'+h.lastGain+'% stamina':''
+     panel.message(tag+'  ·  '+hit.foot+boost,t)
+    }
     if(hit.type==='brush')panel.message('Clipped  ·  '+hit.foot,t)
    }
-   if(race.player.delay===84){view.reset();Object.assign(prev,h)}
+   if(race.player.delay===84){view.reset();Object.assign(prev,h);audio.resetEdges()}
    return
   }
   if(mystery.river){
    stepHorse(h,command,mystery.ford,events)
    dust.burst(h,events,rideTime(1))
-   for(const e of events)audio.event(e)
+   for(const e of events)audio.event(e,h,view.yaw)
    events.length=0;mystery.tick();return
   }
   stepHorse(h,!mystery.on&&check('assist').checked?trail.guide(h,command):command,world,events)
@@ -496,6 +523,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   const lastStage=trail.next
   const milestone=mystery.on?'':trail.advance(h,prev)
   if(lastStage!==trail.next||trail.complete){
+   if(!trail.complete&&lastStage!==trail.next)audio.cue('bond')
    store.change(p=>{
     bond(p,trail.complete?5:lastStage)
     if(!mystery.on&&trail.next===3){p.ground='mill';p.posts|=2}
@@ -507,10 +535,15 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(e.type==='splash'||e.type==='brush')ui.sound(e.type==='splash'?'Water splashes':'Branches rustle')
    const before=trail.clean
    trail.credit(e,h)
-   if(trail.clean!==before)store.change(p=>bond(p,6+(trail.next>=3?4:0)+['pool','oak','rail','canvas'].indexOf(e.foot)))
+   if(trail.clean!==before){audio.cue('bond');store.change(p=>bond(p,6+(trail.next>=3?4:0)+['pool','oak','rail','canvas'].indexOf(e.foot)))}
    effects.burst(e,h)
-   audio.event(e)
-   if(e.type==='clear')ui.say((e.foot==='pool'||e.foot==='rail'?'Clean jump':'Clean duck')+'   ·   '+trail.clean+'/8',1.25)
+   audio.event(e,h,view.yaw)
+   if(e.type==='clear'){
+    const kind=e.foot==='pool'||e.foot==='rail'?'jump':'duck'
+    const label=h.lastClear==='perfect'?'Perfect '+kind:'Clean '+kind
+    const gain=h.lastGain>0?'   ·   +'+h.lastGain+'% stamina':''
+    ui.say(label+gain+'   ·   '+trail.clean+'/8',1.35)
+   }
    if(e.type==='splash')ui.say('Splash   ·   Jump to keep speed',1.7)
    if(e.type==='brush')ui.say('Brushed   ·   Duck a little earlier',1.7)
    if(debug)record.push(e)
@@ -523,7 +556,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(document.pointerLockElement)document.exitPointerLock()
    $('homeScore').textContent=Math.round(trailLength)+' m route   ·   '+trail.clean+' / 8 clean passes'
    $('destination').textContent='Stable Rise'
-   audio.setMute(audio.muted,true)
+   audio.finish(1,true)
+   audio.setMute(audio.muted,true,true)
    ui.home.showModal()
   }
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
@@ -534,12 +568,18 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  renderer.setAnimationLoop(now=>{
   if(gl.isContextLost()||session.paused||panel.podium.open||map.book.open||ui.home.open)return
   renderer.info.reset()
-  if(yard.active){yard.frame(renderer,now);audio.stable();return}
+  if(yard.active){yard.frame(renderer,now,quality.value==='safe');audio.stable();return}
   const elapsed=last?(now-last)*.001:0
   last=now
   const alpha=clock.advance(elapsed,simulate)
   Object.assign(frame,h)
   for(const k of keys)frame[k]=prev[k]+(h[k]-prev[k])*alpha
+  // These values start new animation clocks. Blending from zero would
+  // briefly show the apex on takeoff and replay the entire landing backwards.
+  if(h.grounded!==prev.grounded){
+   frame.vy=h.vy
+   frame.landing=h.landing
+  }
   if(h.rear)frame.rear=prev.rear+(h.rear-prev.rear)*alpha
   const time=rideTime(alpha)
   ui.instruments(h)
@@ -568,13 +608,14 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(external&&mare)playerSilks??=silks(mare.root,mare.motion.b,0)
   if(chase&&mare)effects3p??=wake(mare.root)
   trackside(external)
-  drawHorse(frame,time,view.comfort?.26:1,external?0:view.low)
+  drawHorse(frame,time,view.comfort?.26:1,external?0:view.low,true,view.fov)
   if(external&&playerSilks){
-   playerSilks.dress(store.p.outfit)
-   playerSilks(frame,time,race?.pack,race?.player,false)
+   const {outfit,dye,mount:breed}=store.p
+   playerSilks.dress(outfit,reinTrim(outfit,dye,breed))
+   playerSilks(frame,time,race?.pack,race?.player,false,view.comfort?.26:1)
   }
   effects3p?.(frame,chase,!view.comfort&&quality.value!=='safe',view.yaw)
-  audio.update(h)
+  audio.update(h,view.mode,view.yaw)
   const activeScene=race&&stage?stage.scene:mystery.river?mystery.scene!:scene
   dust.draw(activeScene,time)
   renderer.render(activeScene,view.camera)
@@ -587,7 +628,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    })
    const unlock=(store.p.owned.length>old.owned.length?' · '+store.p.names[store.p.owned.at(-1)!]+' unlocked':'')+(store.p.challenge&&!old.challenge?' · Mara beaten':'')
    yard.warning()
-   panel.settle(race,old.best[route],store.p.xp,store.p.names[store.p.mount],unlock);clear();audio.setMute(audio.muted,true)
+   audio.finish(result.place,race.tour)
+   panel.settle(race,old.best[route],store.p.xp,store.p.names[store.p.mount],unlock,old.medals[route],store.p.sequence);clear();audio.setMute(audio.muted,true,true)
    changed()
   }
   if(first){
