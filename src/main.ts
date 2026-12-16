@@ -43,10 +43,27 @@ import {horses,rank,ranks,levels} from './progress/profile.ts'
 import {nextCourses} from './progress/performance.ts'
 
 import {yieldToBrowser} from './app/yield.ts'
-async function prepareValley(){
- const scene=new T.Scene(),{maps,ready}=landscape()
- const [environment]=await Promise.all([valley(scene,maps),ready])
- return {scene,maps,environment}
+// Submit shader work while the CPU is building the rest of the scene.
+// A missing parallel extension uses the existing on-demand renderer path.
+function warmPrograms(renderer:T.WebGLRenderer,objects:T.Object3D,camera:T.Camera,target:T.Scene){
+ if(renderer.extensions.has('KHR_parallel_shader_compile')&&!renderer.getContext().isContextLost())
+  return renderer.compileAsync(objects,camera,target)
+}
+async function prepareValley(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,horse:ReturnType<typeof mareAsset>){
+ const scene=new T.Scene()
+ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFShadowMap
+ const {maps,ready}=landscape(texture=>{
+  if(!gl.isContextLost())renderer.initTexture(texture)
+ })
+ const camera=new T.PerspectiveCamera()
+ let landShaders:ReturnType<typeof warmPrograms>
+ const building=valley(scene,maps,()=>{landShaders=warmPrograms(renderer,scene,camera,scene)})
+ const coat=horse.then(asset=>warmPrograms(renderer,asset.scene,camera,scene))
+ const [environment]=await Promise.all([building,ready,coat])
+ await landShaders
+ return {scene,maps,environment,renderer}
 }
 const portalBuild=import.meta.env.MODE==='basic'
 const game=$('game')
@@ -64,7 +81,8 @@ else {
  const inspect=!portalBuild&&(location.hash==='#study'||document.body.hasAttribute('data-study'))
  const connection=portalBuild?connect():undefined
  performance.mark('saddling')
- Promise.all([mareAsset(),inspect?undefined:prepareValley(),connection]).then(([asset,prepared,portal])=>{
+ const horseAsset=mareAsset()
+ Promise.all([horseAsset,inspect?undefined:prepareValley(canvas,gl,horseAsset),connection]).then(([asset,prepared,portal])=>{
   performance.mark('valley-ready')
   game.replaceChildren()
   if(!prepared)study(game,canvas,gl,asset)
@@ -81,11 +99,8 @@ else {
  })
 }
 
-function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,{maps,scene,environment}:Awaited<ReturnType<typeof prepareValley>>,portal?:Portal){
+function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,{maps,scene,environment,renderer}:Awaited<ReturnType<typeof prepareValley>>,portal?:Portal){
  const debug=!portalBuild&&new URLSearchParams(location.search).has('review')
- const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
- renderer.shadowMap.enabled=true
- renderer.shadowMap.type=T.PCFShadowMap
  const view=new RiderCamera(),effects=obstacles(scene)
  const dust=hoofDust(maps,asset.grain)
  const mare=debug&&location.search.includes('proxy')?undefined:mount(scene,asset)
@@ -226,10 +241,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(!race)Object.assign(returnPoint,h)
   audio.stopCall()
   trackside(false)
-  if(!tour){
-   playerSilks??=silks(mare!.root,mare!.motion.b,0)
-   audio.prepareCall()
-  }
+  if(!tour)audio.prepareCall()
   race=new Sprint(startSeed++,tour)
   group?.reference(!tour&&store.p.book.ghost?store.p.book.traces[route]:'')
   crew.visible=!tour;stage.scene.add(crew)
@@ -260,11 +272,21 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    await new Promise<void>(done=>requestAnimationFrame(()=>done()))
    await yieldToBrowser()
    if(request!==loadId)return
-   if(!tour&&!group)group=await field(crew,asset,await prepareIndices())
-   if(request!==loadId)return
    selectCourse(id)
-   stage=stages.get(id)??await track(maps)
+   // Use the index download window for track construction. Always settle
+   // both jobs before another course can replace the shared route table.
+   async function prepareField(){
+    if(tour||group)return
+    const data=await prepareIndices()
+    if(request!==loadId)return
+    group=await field(crew,asset,data)
+    if(request===loadId)await warmPrograms(renderer,crew,view.camera,scene)
+   }
+   const jobs=await Promise.allSettled([stages.get(id)??track(maps),prepareField()])
+   if(jobs[0].status==='rejected')throw jobs[0].reason
+   stage=jobs[0].value
    stages.set(id,stage)
+   if(jobs[1].status==='rejected')throw jobs[1].reason
    if(request!==loadId||session.paused||mystery.on||ui.home.open)return
    launch(tour)
    performance.mark('grid-ready')

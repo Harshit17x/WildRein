@@ -3,14 +3,17 @@ const path='./packs/valley/'
 const data=document.getElementById('valley-data')
 const encoded:Record<string,string>=data?JSON.parse(data.textContent!):{}
 // Materials also use these maps as shader uniforms. Keep a valid sampler on decode failure.
-export function landscape(){
+export function landscape(upload?:(texture:T.Texture)=>void){
  const loader=new T.TextureLoader()
  const pending:Promise<void>[]=[]
  function fetchMap(name:string){
   const file=name+'.webp'
   let done!:()=>void
   pending.push(new Promise<void>(resolve=>{done=resolve}))
-  const texture:T.Texture=loader.load(encoded[file]?'data:image/webp;base64,'+encoded[file]:path+file,done,undefined,()=>{
+  const texture:T.Texture=loader.load(encoded[file]?'data:image/webp;base64,'+encoded[file]:path+file,loaded=>{
+   // Upload each decoded map separately while the remaining scene is built.
+   try{upload?.(loaded)}finally{done()}
+  },undefined,()=>{
    const tile=document.createElement('canvas')
    tile.width=tile.height=1
    const ctx=tile.getContext('2d')!
