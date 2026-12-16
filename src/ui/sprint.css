@@ -12,7 +12,7 @@
 #standing span{font-weight:600;color:#ffe6a1}
 #leg{letter-spacing:.13em}
 #clock{font-size:19px;letter-spacing:.04em}
-#ribbon{position:relative;margin:12px 0;height:3px;background:#1a2b25aa;box-shadow:0 2px 5px #29140533}
+#ribbon{position:relative;margin:8px 0;height:3px;background:#1a2b25aa;box-shadow:0 2px 5px #29140533}
 #ribbon i{display:block;width:100%;height:100%;background:var(--gold);transform-origin:left}
 #ribbon em{position:absolute;width:6px;height:6px;background:#ffe3a1;transform:rotate(45deg);top:-1.5px}
 #pursuit{display:inline-block;color:#fff8dc;font-size:14px;font-weight:600;white-space:pre;background:#142620b5;border-left:2px solid var(--gold);padding:4px 10px}
@@ -40,7 +40,7 @@
 :where(html.touch){
  #raceEntry{top:74px;left:auto;right:var(--edge);font-size:15px;padding:6px 12px;min-height:48px}
  #raceEntry kbd{display:none}
- .racing aside{top:147px}
+ .racing aside{top:158px}
  #coach{bottom:5%;font-size:12px;white-space:normal;max-width:45vw}
  #raceCue{bottom:auto;top:22%;font-size:13px;padding:7px 12px}
  #release{font-size:47px}

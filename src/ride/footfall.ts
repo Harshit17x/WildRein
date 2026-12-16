@@ -24,5 +24,6 @@ export function sampleFoot(foot:Foot,gait:Gait,speed:number,lead:number,cycle:nu
  // Continue travelling aft at breakover, fold under the body, reach beyond the plant.
  const stretch=length*(1-duty)*.026
  const f=span*(smooth(t)-.5)-stretch*Math.sin(2*Math.PI*t)-arc*arc*(fore?.075:.027)
- return {f:sign*f,y:lift*arc**1.28*(1+.3*Math.cos(Math.PI*t)),fold:arc*arc*(1+.42*Math.cos(Math.PI*t)),planted:false,load:0}
+ const foldBias=fore&&gait==='gallop'?.22:.42
+ return {f:sign*f,y:lift*arc**1.28*(1+.3*Math.cos(Math.PI*t)),fold:arc*arc*(1+foldBias*Math.cos(Math.PI*t)),planted:false,load:0}
 }

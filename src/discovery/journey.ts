@@ -149,7 +149,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   if(near&&Math.abs(angle(h,near))<1.74&&ticks-(heard.get(near.id)??-900)>720){
    heard.set(near.id,ticks)
    const pan=Math.sin(angle(h,near))
-   ear=(pan>0?1:-1)*(ticks+42)
+   ear=(pan>0?-1:1)*(ticks+42)
    journal.log.push({kind:'ear',id:near.id},{kind:'caption',id:near.id})
    audio.chime(pan)
   }

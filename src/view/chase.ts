@@ -1,9 +1,9 @@
 import type {PerspectiveCamera} from 'three'
-import {clamp,ease,overhead,world,obstacles as valley} from '../world/surface.ts'
-import {obstacles,wrap} from '../race/course.ts'
+import {clamp,ease,overhead,world,terrain,obstacles as valley} from '../world/surface.ts'
+import {courseHeight,obstacles,wrap} from '../race/course.ts'
 import type {RideState} from '../ride/horse.ts'
 
-import {buildings} from '../discovery/ford.ts'
+import {buildings,ground} from '../discovery/ford.ts'
 
 const tall=valley.filter(o=>o.kind==='trunk')
 const river=buildings.map(([x,z,w,d])=>({x1:x-w,x2:x+w,z1:z-d,z2:z+d,kind:'trunk' as const}))
@@ -47,7 +47,7 @@ export class Chase {
   const impact=comfort?0:h.landing*.33*Math.sin((.36-h.landing)*19)
   const shiver=comfort?0:Math.max(h.brushed,h.refusal)*.037*Math.sin(h.tick*.87)
   const bounce=pace&&h.grounded?pace*(.031*Math.sin(phase-.72)+.009*Math.sin(2*phase)):0
-  const side=(.92+.22*this.bank*pace+.025*pace*Math.sin(phase)+shiver)*Math.min(1,cam.aspect)
+  const side=(.92+.24*(1-room)+.22*this.bank*pace+.025*pace*Math.sin(phase)+shiver)*Math.min(1,cam.aspect)
   const dx=c*side-s*reach,dz=s*side+c*reach
   // Compress against solid scenery, then let the arm extend smoothly on exit.
   const hit=racing?null:world.sweep(h,{x:h.x+dx,z:h.z+dz},.24,true,h.river?river:tall)
@@ -55,8 +55,11 @@ export class Chase {
   this.arm=Math.min(limit,this.arm+(limit-this.arm)*blend(4))
   const lift=(1-this.arm)*3.1
   const rise=clamp(1.47*scale-pitch*3,-.8,3.25)
-  const y=this.height+1.77+rise*room+lift+bounce-impact
-  cam.position.set(h.x+dx*this.arm,y,h.z+dz*this.arm)
+  const cx=h.x+dx*this.arm,cz=h.z+dz*this.arm
+  const groundY=racing?courseHeight(cx,cz):h.river?ground(cx,cz):terrain(cx,cz)
+  const baseY=this.height+1.63+.14*room+rise*room+lift+bounce-impact
+  const y=Math.max(baseY,groundY+.45)
+  cam.position.set(cx,y,cz)
   const aim=this.height+1.65+.35*(h.y-this.height)+.045*pace
   const tilt=Math.atan2(aim-y+bounce*.68-impact*.5,reach*this.arm)
   cam.rotation.set(tilt,-heading+side*.044,-.019*this.bank*pace+shiver*.32,'YXZ')

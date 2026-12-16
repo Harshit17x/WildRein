@@ -106,8 +106,11 @@ export function animator(model:T.Object3D){
    a[1].set(x,.859+bob+.049*fold-.103*delta,.413-.49*f-.108*fold)
   }
   if(h.rear){
-   // Rotate the roots with the trunk, but leave the hind soles in track space.
-   a[0].copy(rest[0]).sub(base).applyQuaternion(spine.quaternion).add(spine.position)
+   // Rotate the roots with the parent socket (Withers/Pelvis), keeping hind soles planted.
+   const parent=fore?b.Withers:b.Pelvis
+   inv.multiplyQuaternions(spine.quaternion,parent.quaternion)
+   anchor.copy(parent.position).applyQuaternion(spine.quaternion).add(spine.position)
+   a[0].copy(rest[0]).sub(base).sub(parent.position).applyQuaternion(inv).add(anchor)
    if(fore){
     const t=h.rear
     const curl=smooth((t-.13-s*.016)/.23)*(1-smooth((t-.56-s*.014)/.22))
@@ -122,7 +125,7 @@ export function animator(model:T.Object3D){
     a[3].y+=up-.04*curl;a[3].z+=reach-.21*curl
     fold=1.37*curl+.3*lift
    }else{
-    a[1].set(x,.859-.14*lift-.055*brace,.413+.034*lift-.042*brace)
+    a[1].set(x,.859-.01*lift-.045*brace,.413-.04*lift-.03*brace)
     a[3].y-=.022*brace
    }
   }
@@ -132,7 +135,7 @@ export function animator(model:T.Object3D){
   const d=Math.max(.001,Math.hypot(dy,dz))
   const upper=fore?.3405:.491,lower=.325
   const along=clamp((d*d+upper*upper-lower*lower)/(2*d),0,d)
-  const reach=smooth((delta-.08)*2.9)*(1-smooth(y*4.5))
+  const reach=smooth((delta-.08)*2.9)*(1-smooth(y*5.6))
   const bend=Math.sqrt(Math.max(.00008,upper*upper-along*along))*(fore?1-.84*reach:-1)
   a[2].set(mix(x,side,.46),a[1].y+(dy*along-dz*bend)/d,a[1].z+(dz*along+dy*bend)/d)
   const parent=fore?b.Withers:b.Pelvis
@@ -175,11 +178,11 @@ export function animator(model:T.Object3D){
   lift=t?smooth((t-.118)/.326)*(1-smooth((t-.525)/.312)):0
   brace=t?Math.sin(Math.PI*smooth(t/.28))+.8*Math.sin(Math.PI*smooth((t-.78)/.22)):0
   if(t){
-   spine.rotation.x=.73*lift-.029*brace
-   spine.position.y+=.142*lift-.066*brace
-   spine.position.z+=.34*lift+.05*brace
+   spine.rotation.x=.68*lift-.029*brace
+   spine.position.y+=.21*lift-.066*brace
+   spine.position.z+=.30*lift+.05*brace
   }
-  b.Pelvis.rotation.set(-nod*.42-.24*lift,.023*stride*Math.sin(phase+.35),stride*.035*Math.cos(phase))
+  b.Pelvis.rotation.set(-nod*.42-.44*lift,.023*stride*Math.sin(phase+.35),stride*.035*Math.cos(phase))
   b.Withers.rotation.x=.012*stride*Math.cos(phase*2)
   b.Ribs.scale.set(1+.018*breath,1+.008*breath,1)
   b.Neck.rotation.set(nod-.088*effort-.177*tuck-.123*low+.013*breath+.077*gather-.042*arc+.052*brake,
@@ -191,7 +194,7 @@ export function animator(model:T.Object3D){
   if(t){
    const voice=smooth(t/.24)*(1-smooth((t-.67)/.32))
    const pulse=Math.sin(time*38)*.018
-   b.Neck.rotation.x+=.12*voice-.34*lift
+   b.Neck.rotation.x+=.12*voice-.30*lift
    b.Crest.rotation.x-=.14*lift
    b.Skull.rotation.x+=.18*voice-.24*lift
    b.Skull.rotation.y+=.085*Math.sin(t*7)*voice
@@ -207,10 +210,10 @@ export function animator(model:T.Object3D){
    const s=k==='R'?1:-1
    const listen=Math.max(k==='L'?h.listen:-h.listen,Math.max(0,Math.sin(time*1.52+2*s+Math.sin(time*.78)*.68))**11)
    b['Ear'+k].rotation.set(.36*listen+.66*tuck-.13*effort+.039*Math.sin(time*3.1+s),
-      s*(.11+.97*listen+.23*Math.max(0,s*h.turn)),-s*(.049+.22*listen))
+      s*(.06-1.03*listen-.23*Math.max(0,s*h.turn)),-s*(.049+.22*listen))
    b['Eye'+k].scale.y=1-.966*blink
    const flick=idle*Math.max(0,Math.sin(time*1.83+s*.87+Math.sin(time*.56)))**28
-   b['Ear'+k].rotation.y+=s*flick*.32
+   b['Ear'+k].rotation.y-=s*flick*.32
    b['Nostril'+k].scale.set(1+effort*.12+.04*breath,1+.14*breath+.24*effort,1)
   }
   if(t)for(const k of ['L','R']){
@@ -227,7 +230,7 @@ export function animator(model:T.Object3D){
   b.Tail.rotation.y=-.073*h.turn
   b.Switch.rotation.y+=.12*stride*Math.sin(phase-.96)-.15*h.turn
   if(t){
-   b.Tail.rotation.x-=.92*lift
+   b.Tail.rotation.x-=.72*lift
    b.Switch.rotation.x+=.31*lift
    for(const name of ['Forelock','ManeA','ManeB','ManeC'])b[name].rotation.x-=.34*lift
   }

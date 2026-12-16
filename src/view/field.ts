@@ -12,12 +12,36 @@ import {clamp,ease} from '../world/surface.ts'
 // pattern keeps depth testing intact and doesn't need sorted transparent geometry.
 function cutaway(material:T.Material){
  const compile=material.onBeforeCompile.bind(material)
+ const key=material.customProgramCacheKey.bind(material)
+ material.customProgramCacheKey=()=>`${key()}|cutaway-v1`
  material.onBeforeCompile=(shader,renderer)=>{
   compile(shader,renderer)
   shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
    if(opacity<1. && fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>opacity)discard;
   `)
  }
+}
+
+const _proj=new T.Vector3(),_local=new T.Vector3()
+export function rearEdgeFade(camera:T.Camera,rival:RideState){
+ camera.updateMatrixWorld()
+ const sx=Math.sin(rival.yaw),cz=-Math.cos(rival.yaw)
+ const camDist=Math.hypot(rival.x-camera.position.x,rival.z-camera.position.z)
+ let maxX=0,inFront=false,behindClose=false
+ for(const t of [0,-1.15,1.15]){
+  _proj.set(rival.x+sx*t,rival.y+1.15,rival.z+cz*t)
+  _local.copy(_proj).applyMatrix4(camera.matrixWorldInverse)
+  if(_local.z>= -.25){
+   if(camDist<14)behindClose=true
+   continue
+  }
+  inFront=true
+  _proj.project(camera)
+  maxX=Math.max(maxX,Math.abs(_proj.x))
+ }
+ if(!inFront)return camDist<14?0:1
+ const edge=ease((.78-maxX)/.10)
+ return behindClose?Math.min(edge,ease((camDist-6)/4)):edge
 }
 
 export function coverage(eye:T.Vector3,player:RideState,rival:RideState){
@@ -95,7 +119,7 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
   return {m,mesh,rider,versions,contact,material,low:false,state:{...{} as RideState}}
  })
  let count=0
- const draw=(race:Sprint,alpha:number,safe:boolean,eye?:T.Vector3)=>{
+ const draw=(race:Sprint,alpha:number,safe:boolean,camera?:T.PerspectiveCamera)=>{
   const player=race.player.h,time=(race.tick+181+alpha)/60
   support.visible=!!player.rear
   if(support.visible){
@@ -109,7 +133,11 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    const e=race.pack[i+1],a=e.prev,b=e.h
    const {m,rider,versions,contact,mesh,state}=row
    const r=Math.hypot(b.x-player.x,b.z-player.z)
-   const opacity=eye&&r<16?coverage(eye,player,b):1
+   let opacity=1
+   if(camera){
+    if(player.rear)opacity=Math.min(r<16?coverage(camera.position,player,b):1,rearEdgeFade(camera,b))
+    else if(r<16)opacity=coverage(camera.position,player,b)
+   }
    row.material.opacity=rider.mesh.material.opacity=opacity
    contact.visible=m.root.visible=r<190&&!e.delay&&opacity>.01
    if(!m.root.visible)continue

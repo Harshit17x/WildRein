@@ -89,7 +89,7 @@ export function sprintHud(game:HTMLElement){
   $('pursuit').style.borderColor=t<until||t<1?'':colours[other.id]
   if(e.splits.length>split){
    split=e.splits.length
-   if(split>1&&t-e.splits.at(-1)!<2.1)message(anchors[split-1].name+'  ·  '+stopwatch(e.splits[split-1]),t)
+   if(split>1&&t-e.splits.at(-1)!<30)message(anchors[split-1].name+'  ·  '+stopwatch(e.splits[split-1]),t)
   }
   set('pursuit',r.tour?contracts.events[route]+'  ·  Trail ride':t<1?contracts.events[route]+'   ·   '+(finish/1000).toFixed(2)+' km':t<until?alert:otherName+'   '+(margin<.85?'alongside':(Math.round(margin*10)/10)+' m '+(inFront?'ahead':'behind')))
   set('release',r.tour?'':e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':'')

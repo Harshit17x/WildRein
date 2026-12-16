@@ -6,6 +6,8 @@ import {DirectionalLight,Scene,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {horse} from '../src/ride/horse.ts'
 import {mount} from '../src/view/horse.ts'
+import {RiderCamera} from '../src/view/camera.ts'
+import {rearEdgeFade} from '../src/view/field.ts'
 import {silks} from '../src/view/silks.ts'
 import {Batch} from '../src/view/geometry.ts'
 import {pitchedRoof,voussoirs} from '../src/view/joinery.ts'
@@ -84,4 +86,50 @@ test('all six riders keep reins and boots attached during gallop, jump, duck and
    }
   }
  }
+})
+
+test('horse ears orient outward, rear posture keeps stifles compact and feet planted, scarf drapes at rest, and rear edge rivals fade',async()=>{
+ const raw=gunzipSync(readFileSync('public/packs/mustang/sienna.glb.gz'))
+ const asset=await new GLTFLoader().parseAsync(Uint8Array.from(raw).buffer,'')
+ const m=mount(new Scene(),asset,false),bones=m.motion.b
+ const rider=silks(m.root,bones,0),palette=rider.palette
+ const h=horse(0,0,0)
+ const earForward=(name:string)=>{
+  const o=bones[name].getWorldPosition(new Vector3())
+  return bones[name].localToWorld(new Vector3(0,0,-1)).sub(o)
+ }
+ h.listen=1;m.draw(h,0)
+ assert.ok(earForward('EarL').x< -0.5,'left ear should orient outward left on listen=+1')
+ h.listen=-1;m.draw(h,0)
+ assert.ok(earForward('EarR').x>0.5,'right ear should orient outward right on listen=-1')
+ h.listen=0;m.draw(h,0)
+ const restL=bones.LHHoof.getWorldPosition(new Vector3()).y
+ const restR=bones.RHHoof.getWorldPosition(new Vector3()).y
+ for(const rear of [0.35,0.5,0.7,1.0]){
+  h.rear=rear;m.draw(h,rear)
+  assert.ok(Math.abs(bones.LHHoof.getWorldPosition(new Vector3()).y-restL)<0.015)
+  assert.ok(Math.abs(bones.RHHoof.getWorldPosition(new Vector3()).y-restR)<0.015)
+  assert.ok(bones.LHLower.getWorldPosition(new Vector3()).y>h.y+0.72)
+  assert.ok(bones.LHUpper.getWorldPosition(new Vector3()).y>h.y+0.90)
+ }
+ h.rear=0;h.speed=0;m.draw(h,0);rider(h,0,undefined,undefined,false)
+ const base=(i:number)=>new Vector3(0,0,0).applyMatrix4(palette[i])
+ const tip=(i:number)=>new Vector3(0,1,0).applyMatrix4(palette[i])
+ assert.ok(tip(2).y<base(2).y-0.5,'ponytail should drape down at rest')
+ assert.ok(tip(3).y<base(3).y-0.5,'scarf should drape down at rest')
+ h.speed=14;h.gait='gallop';m.draw(h,1);rider(h,1,undefined,undefined,false)
+ assert.ok(tip(3).z>base(3).z+0.5,'scarf should stream trailing back at gallop')
+ const v=new RiderCamera();v.mode=2;h.rear=1;h.speed=0
+ v.update(h,1)
+ const clearBg=horse(-3.72,2.38,0);clearBg.y=h.y
+ assert.equal(rearEdgeFade(v.camera,clearBg),1)
+ const right=new Vector3(1,0,0).applyQuaternion(v.camera.quaternion)
+ const fwd=new Vector3(0,0,-1).applyQuaternion(v.camera.quaternion)
+ const clipped=Object.assign(horse(),{
+  x:v.camera.position.x+fwd.x*8-right.x*4.4,
+  y:h.y,
+  z:v.camera.position.z+fwd.z*8-right.z*4.4,
+  yaw:0
+ })
+ assert.ok(rearEdgeFade(v.camera,clipped)<0.05)
 })

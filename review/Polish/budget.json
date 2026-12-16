@@ -1,14 +1,14 @@
 {
-  "total": 2919432,
-  "transferEstimate": 2264262,
+  "total": 2925466,
+  "transferEstimate": 2266664,
   "horse": 915374,
-  "offline": 3575202,
-  "sha256": "c328e8fb9cc5f0af4293e7a64fbfccd37b9bb957b0fbfde8b5285ca146b64b48",
+  "offline": 3581236,
+  "sha256": "831f2468841f1bf6222be3234f7ee69ce651a3429b3df20a91f4798bbbee0275",
   "files": [
     {
       "name": "index.html",
       "bytes": 2281,
-      "encoded": 1427
+      "encoded": 1425
     },
     {
       "name": "packs/valley/alpine.webp",
@@ -81,14 +81,14 @@
       "encoded": 915374
     },
     {
-      "name": "assets/index-DMAxaTBg.css",
-      "bytes": 26839,
-      "encoded": 7503
+      "name": "assets/index-CLsskEjb.js",
+      "bytes": 916197,
+      "encoded": 280476
     },
     {
-      "name": "assets/index-x0Kf_b7g.js",
-      "bytes": 910162,
-      "encoded": 278071
+      "name": "assets/index-XuymyYz-.css",
+      "bytes": 26838,
+      "encoded": 7502
     }
   ]
 }

@@ -167,7 +167,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  mystery.restore()
  function visit(){
-  if(!session.paused&&!race&&!loading&&!mystery.on&&!yard.active)yard.open()
+  if(!session.paused&&!race&&!loading&&!mystery.on&&!yard.active&&!ui.home.open&&!panel.podium.open)yard.open()
  }
  $('visit').onclick=visit
  const stages=new Map<number,ReturnType<typeof track>>(),crew=new T.Group()
@@ -185,7 +185,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
  },()=>audio.chime(0))
  function showMap(){
-  if(!loading&&!session.paused&&!yard.active&&!mystery.on&&(!race||race.tour))map.open()
+  if(!loading&&!session.paused&&!yard.active&&!mystery.on&&!ui.home.open&&!panel.podium.open&&(!race||race.tour))map.open()
  }
  $('valleyMap').onclick=showMap
  $('trailExit').onclick=leave
@@ -546,7 +546,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   view.update(frame,elapsed,!!race)
   if(race&&stage){
    stage.update(view.camera.position,race.player.s,time,!renderer.shadowMap.enabled)
-   if(!race.tour)group?.draw(race,alpha,!renderer.shadowMap.enabled,view.mode===2&&!frame.rear?view.camera.position:undefined)
+   if(!race.tour)group?.draw(race,alpha,!renderer.shadowMap.enabled,view.mode===2||frame.rear?view.camera:undefined)
    panel.update(race,duck=>audio.signal(duck))
   }else if(mystery.river){
    mystery.draw(view.camera.position,elapsed)
@@ -568,7 +568,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(external&&mare)playerSilks??=silks(mare.root,mare.motion.b,0)
   if(chase&&mare)effects3p??=wake(mare.root)
   trackside(external)
-  drawHorse(frame,time,view.comfort?.26:1,view.low)
+  drawHorse(frame,time,view.comfort?.26:1,external?0:view.low)
   if(external&&playerSilks){
    playerSilks.dress(store.p.outfit)
    playerSilks(frame,time,race?.pack,race?.player,false)

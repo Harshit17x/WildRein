@@ -216,7 +216,7 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   show.root.updateMatrixWorld(true);shade.rotation.y=-angle
   const w=innerWidth,ht=innerHeight
   cam.aspect=w/ht
-  const usable=Math.min(area.height*.88,area.width*.63)
+  const usable=Math.max(1,Math.min(area.height*.88,area.width*.63))
   glowSize.value=usable*.48
   cam.fov=Math.atan(1.21*ht/(3.46*usable))*360/Math.PI
   cam.setViewOffset(w,ht,w/2-area.left-area.width/2,ht/2-area.top-area.height/2,w,ht)

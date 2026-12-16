@@ -41,7 +41,7 @@ function arch(scene:T.Scene,maps:Maps){
  for(const side of [-1,1]){
   for(let j=0;j<17;j++){
    b.box(x+r*side,y-3.4+j,z,1.66+.19*Math.cos(j*.45),.991,2.84,choose(j+5),0,j*.005)
-   if(!j)b.box(x+r*side,y+4.48,z,1.47,16.68,2.65,dark)
+   if(!j)b.box(x+r*side,y+4.48,z,1.38,16.68,2.54,dark)
   }
   for(const top of [0,2,11.48,12.8])b.box(x+r*side,y+top,z,2.21,.49,3.04,cream)
  }

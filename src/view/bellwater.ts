@@ -14,8 +14,8 @@ function evening(scene:T.Scene,maps:Maps){
  sky.material.fragmentShader=`uniform sampler2D image;varying vec3 ray;
  void main(){
   vec3 d=normalize(ray);
-  float h=asin(d.y),a=atan(d.x,-d.z);
-  vec3 paint=texture2D(image,vec2(a*.3183+.698,.234+h*1.20)).rgb;
+  float h=asin(clamp(d.y,-1.,1.)),a=atan(d.x,-d.z);
+  vec3 paint=texture2D(image,vec2(1.-abs(mod(a*.31830989+.698,2.)-1.),.234+h*1.20)).rgb;
   float v=dot(paint,vec3(.26,.52,.22));
   vec3 peach=vec3(1.,.619,.41),indigo=vec3(.18,.18,.425);
   vec3 grad=mix(peach,indigo,smoothstep(.035,.67,h));
@@ -194,7 +194,7 @@ export function bellwater(maps:Maps){
  scene.add(sun,sun.target,new T.HemisphereLight(0xffecff,0xc8adce,1.63))
  function update(h:RideState,p:T.Vector3,ford:Ford,t:number,answered:boolean){
   time.value=t;sky.position.copy(p);road(ford,h.z);decor(t,answered)
-  follow(p.x,0,p.z)
+  follow(h.x,h.y,h.z)
   if(h.z<1&&h.z> -100&&Math.abs(h.speed)>1&&t-wake.value.z>.44)
    wake.value.set(h.x+(Math.floor(t*2)%2?2.96:-2.96),h.z,t)
  }

@@ -4,8 +4,8 @@ import {Vector3} from 'three'
 import {RiderCamera} from '../src/view/camera.ts'
 import {horse} from '../src/ride/horse.ts'
 import {fresh,valid} from '../src/progress/profile.ts'
-import {overhead,millX,millZ} from '../src/world/surface.ts'
-import {selectCourse,obstacles,point} from '../src/race/course.ts'
+import {overhead,terrain,millX,millZ} from '../src/world/surface.ts'
+import {selectCourse,courseHeight,obstacles,point} from '../src/race/course.ts'
 
 test('head stays default and existing body saves keep their meaning',()=>{
  const v=new RiderCamera(),p=fresh(),h=horse()
@@ -87,6 +87,23 @@ test('chase compresses at the mill and lowers under every duck on all courses',(
    const h=Object.assign(horse(),point(o.s+4,0),{racing:true})
    v.reset();v.update(h,1)
    assert.ok(v.camera.position.y-h.y<1.95)
+  }
+ }
+ selectCourse(0)
+})
+
+test('chase camera never clips underground on steep slopes in valley or courses',()=>{
+ const v=new RiderCamera()
+ v.mode=2
+ const valleyH=horse(-25,-300,Math.PI)
+ v.look(1.5,-.55);v.update(valleyH,1)
+ assert.ok(v.camera.position.y>=terrain(v.camera.position.x,v.camera.position.z)+0.44)
+ for(const id of [0,1,2]){
+  selectCourse(id)
+  const h=Object.assign(horse(),point(250,0),{racing:true})
+  for(const yaw of [-1.5,1.5]){
+   v.reset();v.look(yaw,-.55);v.update(h,1)
+   assert.ok(v.camera.position.y>=courseHeight(v.camera.position.x,v.camera.position.z)+0.44)
   }
  }
  selectCourse(0)

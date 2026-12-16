@@ -1,8 +1,8 @@
 import {raceClay} from './soil.ts'
 import * as T from 'three'
 import {shadowFollow} from './sun.ts'
-import {point,lap as finish,route,local,station,gates,obstacles,anchors} from '../race/course.ts'
-import {Batch,randomSource,meshData} from './geometry.ts'
+import {point,lap as finish,courseRelief,route,local,station,gates,obstacles,anchors} from '../race/course.ts'
+import {Batch,paint,randomSource,meshData} from './geometry.ts'
 import {horizon} from './sky.ts'
 import {mill} from './valley/landmarks.ts'
 import {wind,type Maps} from './valley/assets.ts'
@@ -12,14 +12,8 @@ import {ease} from '../world/surface.ts'
 
 const ivory=0xffedbf,gold=0xf4ae35,timber=0x643b24,slate=0x46414a
 export function surface(s:number,d=0){
- const p=point(s,d),u=Math.abs(d)
- // Blend the off-track relief through the finish seam on both closed circuits.
- const a=local(s),join=route?ease((a-finish+76)/76):0
- const hill=(v:number)=>ease((u-8)/21)*(3.6+3*Math.sin(.039*v+d*.136)+2.8*Math.sin(.073*d+.018*v)+
-  6*ease((v-470)/70)*ease((735-v)/50))+ease((u-24)/62)*(13+9*Math.sin(v*.026)+9*Math.cos(v*.01+.032*d))
- // A level bed across the ford, with smooth transitions back to the hillside.
- const bed=route===2&&d<0?ease((s-354)/38)*ease((734-s)/38)*(1-ease((u-14)/9)):0
- p.y+=(hill(a)*(1-join)+(join?hill(a-finish)*join:0))*(1-bed)
+ const p=point(s,d)
+ p.y+=courseRelief(s,d)
  return p
 }
 function landscape(scene:T.Scene,maps:Maps){
@@ -239,10 +233,16 @@ function furnishings(scene:T.Scene,clock:{value:number}){
   }
  }
  if(route!==2)for(let i=0;i<76;i++){
-  const s=rand()*216,d=11+rand()*23,p=surface(s,d)
+  const s=rand()*216,d=11+rand()*23,p=surface(s,d),by=(p.y+surface(s,d-.9).y)*.5+.56
   const straw=[0xeabd63,0xdb9d46,0xf3c772][i%3]
-  wood.add(new T.CylinderGeometry(.87,.9,1.49,10),straw,p.x,p.y+.71,p.z,1.57,-p.yaw)
-  for(const t of [-1,1])wood.add(new T.CylinderGeometry(.901,.905,.065,12),0xaa6a2c,p.x+t*.48*Math.sin(p.yaw),p.y+.71,p.z-t*.48*Math.cos(p.yaw),1.57,-p.yaw)
+  const bale=paint(new T.CylinderGeometry(.87,.9,1.49,10),straw)
+  const pos=bale.attributes.position,col=bale.attributes.color
+  for(let j=0;j<pos.count;j++){
+   const k=.68+.32*ease((.9-pos.getZ(j))/1.8)
+   col.setXYZ(j,col.getX(j)*k,col.getY(j)*k,col.getZ(j)*k)
+  }
+  wood.add(bale,straw,p.x,by,p.z,1.57,-p.yaw)
+  for(const t of [-1,1])wood.add(new T.CylinderGeometry(.901,.905,.065,12),0xaa6a2c,p.x+t*.48*Math.sin(p.yaw),by,p.z-t*.48*Math.cos(p.yaw),1.57,-p.yaw)
  }
  if(route!==2)for(let i=0;i<168;i++){
   const s=492+rand()*198,k=i%2?1:-1,d=k*(10.5+rand()*9),p=surface(s,d)

@@ -32,10 +32,10 @@ export function wake(root:T.Group){
     vec2 origin=vec2(pan,.33);
     vec2 delta=vec2(side,fract(.791*seed)*2.1-1.05)-origin;
     v=position.xy;
-    float radius=.69+.49*life-v.x*(.05+.16*rnd)*power;
+    float radius=.58+.44*life-v.x*(.05+.16*rnd)*power;
     vec2 p=origin+delta*radius;
     p.y+=v.y*(.004+.007*rnd);
-    alpha=power*life*(1.-life)*(.58+.56*rnd);
+    alpha=power*life*(1.-life)*(1.05+.65*rnd);
     gl_Position=vec4(p,0.,1.);
    }`,
   fragmentShader:`varying vec2 v;varying float alpha;

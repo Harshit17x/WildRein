@@ -155,6 +155,7 @@ function uniform(id:number,low:boolean){
 export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
  const palette=Array.from({length:21},()=>new T.Matrix4())
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ mat.customProgramCacheKey=()=>'silks-v1'
  mat.onBeforeCompile=shader=>{
   shader.uniforms.rig={value:palette}
   shader.vertexShader='attribute float joint;uniform mat4 rig[21];\n'+shader.vertexShader
@@ -188,24 +189,25 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   mesh.geometry=low?far:near
   mesh.castShadow=!low
   inv.copy(root.matrixWorld).invert()
-  const phase=h.cycle*Math.PI*2,speed=clamp(h.speed/12,0,1)
+  const phase=h.cycle*Math.PI*2,absSpeed=Math.abs(h.speed),speed=clamp(absSpeed/12,0,1)
   const dt=last<0||t<last?1:Math.min(.12,t-last)
   last=t
   const air=h.grounded?0:clamp((4.5-h.vy)/9,0,1)
   const release=ease(air/.31)*(1-ease((air-.58)/.42))
   const fold=ease(h.duck)
   const spring=ease(h.gather/5)
+  const shock=h.landing*Math.sin((.36-h.landing)*13)
   const body=clamp(speed*(.57+id*.033)+(h.sprinting?.17:0)+fold*.72+.29*release,0,1)
   const rise=Math.max(0,b.Spine.rotation.x)*(h.rear?1:0)
   const cadence=h.gait==='trot'||h.gait==='walk'?phase*2:phase
   const rhythm=speed*(1-release)
-  const lean=-.07*rise-body*(.90+.39*fold)-.066+.042*rhythm*Math.sin(cadence+.36)+h.braking*.18+.051*spring-.083*release
+  const lean=-.46*rise-body*(.90+.39*fold)-.066+.042*rhythm*Math.sin(cadence+.36)+h.braking*.18+.051*spring-.083*release-.24*shock
   const bank=clamp(-h.turn*.26,-.19,.19)
   const seat=pts[0].setFromMatrixPosition(b.Saddle.matrixWorld).applyMatrix4(inv)
   const bob=.035*Math.sin(cadence-1.1)*rhythm
-  seat.y+=.132+body*.068-bob*.58-.061*fold+.056*release-.014*spring-h.landing*.062
+  seat.y+=.132+body*.068-bob*.58-.061*fold+.056*release-.014*spring-.075*shock+.052*rise
   seat.z-=.078*release
-  seat.z-=.048*rise
+  seat.z+=.018*rise
   seat.z+=.03+.05*body+.026*Math.sin(phase)*speed
   seat.x+=.012*h.lead*Math.cos(phase)*speed
   palette[0].makeRotationFromEuler(tmp.rotation.set(lean,0,bank,'ZXY')).setPosition(seat)
@@ -217,18 +219,18 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
   const blink=Math.max(0,Math.cos(t*1.72+id*1.38+Math.sin(.89*t)*.33))**168
   eyelids.makeScale(1,1-.96*blink,1).setPosition(0,.078*.96*blink,0)
   palette[20].multiplyMatrices(palette[1],eyelids)
-  const tie=vec(2,0,.058,.088).applyMatrix4(palette[1])
-  line(2,tie,vec(3,.04*Math.sin(t*5),-.26+.17*body+.034*Math.sin(phase-.6),.25*body+.13).add(tie),false)
-  const scarf=vec(4,.065,.485,.071).applyMatrix4(palette[0])
-  line(3,scarf,vec(5,.11+.065*Math.sin(t*6),-.19+.23*body+.035*Math.cos(t*14),.11+.31*speed).add(scarf),false)
+  const tie=vec(2,0,.056,.086).applyMatrix4(palette[1])
+  line(2,tie,vec(3,.014*Math.sin(t*2.3)+.032*speed*Math.sin(t*5.5),-.27+.18*speed+.028*rhythm*Math.sin(phase-.6),.05+.25*speed+.04*body).add(tie),false)
+  const scarf=vec(4,.038,.488,.056).applyMatrix4(palette[0])
+  line(3,scarf,vec(5,.025+.016*Math.sin(t*2.1)+.05*speed*Math.sin(t*6.5),-.25+.21*speed+.022*speed*Math.cos(t*13),.035+.29*speed+.04*body).add(scarf),false)
   for(const side of [-1,1]){
    const n=side<0?4:11,suffix=side<0?'L':'R'
    const shoulder=vec(6,side*.181,.434,-.01).applyMatrix4(palette[0])
    const bit=pts[7].setFromMatrixPosition(b['Bit'+suffix].matrixWorld).applyMatrix4(inv)
-   // Keep elbows behind the wrists while the shoulder moves above the saddle.
-   const hand=vec(8,side*.196,1.81+.028*rhythm*Math.sin(phase-.38)-fold*.062+.068*release,
-    -.48-.128*body-.136*release+.04*rhythm*Math.sin(phase+.3)+side*h.turn*.072)
-   hand.z+=rise*.42;hand.y+=rise*.52
+   // Keep elbows behind the wrists while the shoulder moves above the saddle and clears the mane on rear.
+   const hand=vec(8,side*(.196+.058*rise),1.81+.028*rhythm*Math.sin(phase-.38)-fold*.062+.068*release-.045*shock,
+    -.48-.128*body-.136*release+.04*rhythm*Math.sin(phase+.3)+side*h.turn*.072-.035*shock)
+   hand.z+=rise*.28;hand.y+=rise*.36
    elbowAxis.subVectors(hand,shoulder)
    const length=clamp(elbowAxis.length(),.16,.624)
    elbowAxis.normalize()
@@ -241,8 +243,8 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
    const hip=pts[10].copy(seat);hip.x+=side*.119
    const heel=pts[12].setFromMatrixPosition(b['Stirrup'+suffix].matrixWorld).applyMatrix4(inv)
    heel.x+=side*.029;heel.y-=.004;heel.z+=.054
-   const knee=vec(11,side*.368+.5*seat.x,seat.y-.336+.038*body+bob*.38+.081*rise,
-    seat.z-.303-.074*body-.036*rise+.048*release)
+   const knee=vec(11,side*.368+.5*seat.x,seat.y-.336+.038*body+bob*.38+.065*rise-.02*shock,
+    seat.z-.303-.074*body-.02*rise+.048*release)
    line(n,shoulder,elbow);line(n+1,elbow,hand);line(n+2,hip,knee);line(n+3,knee,heel)
    palette[n+4].makeTranslation(heel.x,heel.y,heel.z)
    const rein=pts[14].copy(hand).lerp(bit,.51)

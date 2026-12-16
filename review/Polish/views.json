@@ -3,7 +3,7 @@
     "name": "cottage",
     "draws": 48,
     "triangles": 293722,
-    "geometries": 74
+    "geometries": 75
   },
   {
     "name": "mill",
@@ -79,56 +79,56 @@
   },
   {
     "name": "abbey",
-    "draws": 21,
+    "draws": 20,
     "triangles": 150932,
-    "geometries": 122
+    "geometries": 121
   },
   {
     "name": "rail",
-    "draws": 21,
+    "draws": 20,
     "triangles": 142546,
-    "geometries": 130
+    "geometries": 128
   },
   {
     "name": "linen",
-    "draws": 18,
+    "draws": 17,
     "triangles": 148808,
-    "geometries": 134
+    "geometries": 132
   },
   {
     "name": "festival",
-    "draws": 31,
+    "draws": 30,
     "triangles": 219776,
-    "geometries": 152
+    "geometries": 151
   },
   {
     "name": "loop",
-    "draws": 37,
+    "draws": 36,
     "triangles": 168988,
-    "geometries": 161
+    "geometries": 160
   },
   {
     "name": "willow",
-    "draws": 17,
+    "draws": 16,
     "triangles": 140640,
-    "geometries": 180
+    "geometries": 179
   },
   {
     "name": "village",
-    "draws": 19,
+    "draws": 18,
     "triangles": 147440,
-    "geometries": 186
+    "geometries": 185
   },
   {
     "name": "hamlet",
     "draws": 18,
     "triangles": 237302,
-    "geometries": 197
+    "geometries": 196
   },
   {
     "name": "bell",
-    "draws": 12,
-    "triangles": 208426,
-    "geometries": 197
+    "draws": 18,
+    "triangles": 238314,
+    "geometries": 196
   }
 ]
