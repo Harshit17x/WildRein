@@ -67,7 +67,8 @@ export async function fieldIndices(){
 type Asset=Awaited<ReturnType<typeof mareAsset>>
 const coats=[0,0xb4441e,0x282127,0xe2d5bf,0x743616,0x656b77]
 const manes=[0,0x732e15,0x170f12,0xb99977,0x160e0b,0x25242b]
-export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeof fieldIndices>>){
+import {yieldToBrowser} from '../app/yield.ts'
+export async function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeof fieldIndices>>){
  const sources:T.SkinnedMesh[]=[]
  asset.scene.traverse(o=>{if(o instanceof T.SkinnedMesh)sources.push(o)})
  const all=mergeGeometries(sources.map(o=>o.geometry)),p=all.attributes.position
@@ -78,18 +79,19 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
  const plane=new T.CircleGeometry(1,18).rotateX(-Math.PI*.5)
  const support=new T.Mesh(plane,dust)
  support.visible=false;scene.add(support)
- const crew=riders.slice(1).map(({silk,name},i)=>{
+ function riderAt({silk,name}:typeof riders[number],i:number){
   const id=i+1,m=mount(scene,asset,false)
   m.root.name=name
   const horses:T.SkinnedMesh[]=[]
   m.model.traverse(o=>{if(o instanceof T.SkinnedMesh)horses.push(o)})
   const mesh=horses[0],color=new T.Float32BufferAttribute(new Float32Array(p.count*3),3)
   let k=0
+  const c=new T.Color(),sockColor=new T.Color(0xc7b49a)
   for(const part of horses){
    const group=(part.material as T.Material).name
    for(let j=0;j<part.geometry.attributes.position.count;j++,k++){
     const x=p.getX(k),y=p.getY(k),z=p.getZ(k)
-    const c=new T.Color(original.getX(k),original.getY(k),original.getZ(k))
+    c.setRGB(original.getX(k),original.getY(k),original.getZ(k))
     const brightness=c.r*.54+c.g*.36+c.b*.1
     if(group==='Hide'){
      const grey=id===5?1+.15*Math.cos(y*42+x*8)*Math.sin(z*36)+.09*Math.sin(x*47+y*15):1
@@ -97,7 +99,7 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
      const blaze=id!==3&&y>1.34&&z< -1.195&&Math.abs(x)<.024+.013*Math.sin(y*15+id)
      const pie=id===4&&y>.78&&Math.sin(y*6+x*3)+Math.sin(z*7-y*3)>.69
      c.setHex(sock||blaze||pie?0xf5e6cf:coats[id]).multiplyScalar(clamp(brightness*2.85+.06,.17,1.53)*grey)
-     if(sock)c.lerp(new T.Color(0xc7b49a),.75)
+     if(sock)c.lerp(sockColor,.75)
     }else if(group==='Hair'){
      c.setHex(manes[id]).multiplyScalar(.53+Math.sqrt(brightness)*2.4)
     }else if(group==='Felt')c.setHex(silk).multiplyScalar(.65+brightness)
@@ -118,7 +120,12 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
   const contact=new T.Mesh(plane,dust)
   contact.scale.set(.78,1,1.67);scene.add(contact)
   return {m,mesh,rider,versions,contact,material,low:false,state:{...{} as RideState}}
- })
+ }
+ const crew:ReturnType<typeof riderAt>[]=[]
+ for(let i=1;i<riders.length;i++){
+  await yieldToBrowser()
+  crew.push(riderAt(riders[i],i-1))
+ }
  let pace:ReturnType<typeof paceHorse>|undefined
  function reference(raw:string){
   if(raw)pace??=paceHorse(scene,asset,crew[0].versions[1])

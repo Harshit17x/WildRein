@@ -6,12 +6,15 @@ import {horizon} from './sky.ts'
 import {life} from './valley/life.ts'
 import {grove} from './valley/grove.ts'
 import type {Maps} from './valley/assets.ts'
-export function valley(scene:T.Scene,maps:Maps){
+import {yieldToBrowser} from '../app/yield.ts'
+export async function valley(scene:T.Scene,maps:Maps){
  scene.fog=new T.FogExp2(0x92b4cc,.0031)
  const clock={value:0}
  const sky=horizon(scene,maps)
- ground(scene,maps);river(scene,maps,clock)
+ await ground(scene,maps);river(scene,maps,clock)
+ await yieldToBrowser()
  const {wheel:mill}=landmarks(scene,maps,clock)
+ await yieldToBrowser()
  const plants=grove(scene,maps,clock)
  const atmosphere=life(scene,clock)
  const sun=new T.DirectionalLight(0xffe0aa,2.52)

@@ -1,5 +1,20 @@
 import {test,expect} from '@playwright/test'
 
+test('a blocked worker keeps the first hoof and fills impact banks in slices',async({page})=>{
+ await page.addInitScript(()=>{
+  window.Worker=class {constructor(){throw Error('Worker unavailable')}} as unknown as typeof Worker
+ })
+ await page.goto('./?review')
+ await page.waitForFunction(()=>!!(window as any).rideReview?.frames)
+ const first=await page.evaluate(()=>{
+  const {audio,h}=(window as any).rideReview
+  audio.unlock()
+  audio.event({type:'land',foot:'',surface:'grass',speed:10,tick:3},h,.2)
+  return [audio.banks.size,audio.firstHoof?.length]
+ })
+ expect(first).toEqual([0,1600])
+ await page.waitForFunction(()=>(window as any).rideReview.audio.banks.size===14)
+})
 test('all 14 SFX banks, spatial mixer, stable/race/discovery cues run cleanly in WebAudio',async({page})=>{
  const errors:string[]=[]
  page.on('pageerror',e=>errors.push(e.message))
@@ -10,6 +25,11 @@ test('all 14 SFX banks, spatial mixer, stable/race/discovery cues run cleanly in
  await page.waitForFunction(()=>(window as any).rideReview.audio.context?.state==='running')
  await page.keyboard.up('w')
 
+ // Audio can play during preparation. Check completion separately from activation.
+ await page.waitForFunction(()=>{
+  const banks=(window as any).rideReview.audio.banks
+  return banks.size===14&&[...banks.values()].every(b=>b.length===4)
+ })
  const stats=await page.evaluate(()=>{
   const r=(window as any).rideReview,a=r.audio
   const startPlayed=a.played

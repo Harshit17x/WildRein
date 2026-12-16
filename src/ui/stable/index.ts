@@ -81,10 +81,10 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
     $('rename').onsubmit=e=>{
      e.preventDefault()
      save.change(d=>{d.names[id]=cleanName(input.value,id)})
-     audio.unlock(true);audio.cue('quill')
+     audio.unlock();audio.cue('quill')
      input.value=save.p.names[id];notice.textContent='Name stitched into the ledger.';update()
     }
-    if(id!==p.mount)$('equip').onclick=()=>{room?.cancelFit();audio.unlock(true);audio.cue('saddle');save.change(d=>{d.mount=id});render('Ready to ride.')}
+    if(id!==p.mount)$('equip').onclick=()=>{room?.cancelFit();audio.unlock();audio.cue('saddle');save.change(d=>{d.mount=id});render('Ready to ride.')}
    }
   }else if(tab===1){
    body.innerHTML='<h3>Riding clothes</h3><canvas id="cuffs" width="520" height="210" role="img" aria-label="Glove and rein preview"></canvas>'+
@@ -100,7 +100,7 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
    apply.onclick=()=>{
     const wasOwned=save.p.dyes.includes(dye)
     const changed=save.change(d=>{if(d.xp<outfit*80||!shop(d,dye))return false;d.outfit=outfit})
-    audio.unlock(true)
+    audio.unlock()
     if(changed)audio.cue(wasOwned?'saddle':'coin')
     else audio.cue('uiSoft')
     render(changed?'Tack and cuffs fitted.':'Already wearing this set.')
@@ -134,7 +134,7 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   const b=(e.target as HTMLElement).closest('button')
   if(!b)return
   const d=b.dataset
-  audio.unlock(true)
+  audio.unlock()
   if(b.id==='stableJournal'){close();openJournal();return}
   if(d.tab!==undefined){
    room?.cancelFit()
@@ -151,14 +151,14 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   }
  }
  $('rideNow').onclick=$('exitBarn').onclick=close
- $('turnLeft').onclick=()=>{audio.unlock(true);audio.cue('turn');room?.rotate(-.47)}
- $('turnRight').onclick=()=>{audio.unlock(true);audio.cue('turn');room?.rotate(.47)}
- $('autoSpin').onclick=()=>{audio.unlock(true);audio.cue('uiSoft');spin=!spin;$('autoSpin').textContent=spin?'Stop':'Rotate'}
+ $('turnLeft').onclick=()=>{audio.unlock();audio.cue('turn');room?.rotate(-.47)}
+ $('turnRight').onclick=()=>{audio.unlock();audio.cue('turn');room?.rotate(.47)}
+ $('autoSpin').onclick=()=>{audio.unlock();audio.cue('uiSoft');spin=!spin;$('autoSpin').textContent=spin?'Stop':'Rotate'}
  let nextCall=0
  $('callHorse').onclick=()=>{
   if(performance.now()<nextCall)return
   nextCall=performance.now()+1450
-  audio.unlock(true);audio.cue('pet');audio.chime(0,save.p.seals.includes(10),save.p.bonds[id].length>=9?1+id*.15+.06:1)
+  audio.unlock();audio.cue('pet');audio.chime(0,save.p.seals.includes(10),save.p.bonds[id].length>=9?1+id*.15+.06:1)
   room?.pet()
   if(!document.documentElement.classList.contains('quiet'))notice.textContent=save.p.seals.includes(10)?'♪ Three bells answer':'♪ Two clear notes'
  }

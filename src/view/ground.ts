@@ -6,7 +6,8 @@ import {meshData,randomSource} from './geometry.ts'
 import type {Maps} from './valley/assets.ts'
 const {west,south,width,length}=survey.mask
 export const shadeUV=`vec2 shadowUv(vec3 p){return vec2((p.x+`+(-west).toFixed(1)+`)/`+width.toFixed(1)+`,1.-(-p.z+`+(-south).toFixed(1)+`)/`+length.toFixed(1)+`);}\n`
-export function ground(scene:T.Scene,maps:Maps){
+import {yieldToBrowser} from '../app/yield.ts'
+export async function ground(scene:T.Scene,maps:Maps){
  const material=new T.MeshLambertMaterial({vertexColors:true})
  material.onBeforeCompile=shader=>{
   shader.uniforms.grit={value:maps.grit};shader.uniforms.shadeTex={value:maps.ao}
@@ -58,6 +59,7 @@ export function ground(scene:T.Scene,maps:Maps){
   }
   mesh.name='Resident trail '+id
   mesh.receiveShadow=true;scene.add(mesh)
+  await yieldToBrowser()
  }
 }
 

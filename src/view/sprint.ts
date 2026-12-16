@@ -300,13 +300,18 @@ function furnishings(scene:T.Scene,clock:{value:number}){
  if(route!==2)stone.finish(scene,false,limestone)
  flags.finish(scene,false,waving).name='Race cloth'
 }
-export function track(maps:Maps){
+import {yieldToBrowser} from '../app/yield.ts'
+export async function track(maps:Maps){
  const scene=new T.Scene(),clock={value:0}
  scene.fog=new T.FogExp2(0xadc9cf,.0063)
  const sky=horizon(scene,maps)
+ await yieldToBrowser()
  landscape(scene,maps)
+ await yieldToBrowser()
  const plants=flora(scene,maps,clock)
+ await yieldToBrowser()
  furnishings(scene,clock)
+ await yieldToBrowser()
  regionArt(scene,surface,clock)
  const at=surface(route===2?1290:42,-18)
  const wheel=mill(scene,maps,at.x,at.z,at.y)

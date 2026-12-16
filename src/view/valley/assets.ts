@@ -3,25 +3,32 @@ const path='./packs/valley/'
 const data=document.getElementById('valley-data')
 const encoded:Record<string,string>=data?JSON.parse(data.textContent!):{}
 // Materials also use these maps as shader uniforms. Keep a valid sampler on decode failure.
-function fallback(name:string){
- const rgb:Record<string,number[]>={alpine:[132,182,215],flora:[0,0,0],grit:[128,128,128],ao:[255,255,255]}
- const map=new T.DataTexture(new Uint8Array([...rgb[name],name==='flora'?0:255]),1,1)
- map.name='fallback-'+name
- map.needsUpdate=true
- return map
-}
-export async function landscape(){
+export function landscape(){
  const loader=new T.TextureLoader()
- const [alpine,flora,grit,ao]=await Promise.all(['alpine','flora','grit','ao'].map(name=>{
+ const pending:Promise<void>[]=[]
+ function fetchMap(name:string){
   const file=name+'.webp'
-  return loader.loadAsync(encoded[file]?'data:image/webp;base64,'+encoded[file]:path+file).catch(()=>fallback(name))
- }))
+  let done!:()=>void
+  pending.push(new Promise<void>(resolve=>{done=resolve}))
+  const texture:T.Texture=loader.load(encoded[file]?'data:image/webp;base64,'+encoded[file]:path+file,done,undefined,()=>{
+   const tile=document.createElement('canvas')
+   tile.width=tile.height=1
+   const ctx=tile.getContext('2d')!
+   if(name!=='flora'){
+    ctx.fillStyle=name==='alpine'?'#84afce':name==='grit'?'#808080':'#ffffff'
+    ctx.fillRect(0,0,1,1)
+   }
+   texture.image=tile;texture.needsUpdate=true;done()
+  })
+  return texture
+ }
+ const alpine=fetchMap('alpine'),flora=fetchMap('flora'),grit=fetchMap('grit'),ao=fetchMap('ao')
  alpine.wrapS=T.MirroredRepeatWrapping
  flora.colorSpace=T.SRGBColorSpace
  grit.wrapS=grit.wrapT=T.RepeatWrapping;grit.anisotropy=4
- return {alpine,flora,grit,ao}
+ return {maps:{alpine,flora,grit,ao},ready:Promise.all(pending)}
 }
-export type Maps=Awaited<ReturnType<typeof landscape>>
+export type Maps=ReturnType<typeof landscape>['maps']
 export async function loadCell(id:number,signal:AbortSignal){
  const file='meadow'+id+'.bin'
  if(encoded[file])return Uint8Array.from(atob(encoded[file]),char=>char.charCodeAt(0))

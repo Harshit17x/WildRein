@@ -3,9 +3,11 @@ import type {RideEvent,RideState} from '../ride/horse.ts'
 import {clamp} from '../world/surface.ts'
 import {randomSource} from '../view/geometry.ts'
 import {
- BANK_IDS,type BankId,brushBankFor,distanceCutoff,
- panRelativeToCamera,refuseBankFor,renderImpactSamples,surfaceForZone
+ impactSamples,type Impact,type BankId,brushBankFor,distanceCutoff,
+ panRelativeToCamera,refuseBankFor,surfaceForZone
 } from './synth.ts'
+import {makeAir} from './air.ts'
+import ImpactWorker from './impact.worker.ts?worker&inline'
 import {AmbientEngine} from './world.ts'
 import {FoleyCues} from './foley.ts'
 
@@ -73,7 +75,7 @@ export class RideSound {
  muted=false
  paused=false
  played=0
- private pending?:Generator<void>
+ private firstHoof?:AudioBuffer
 
  private wasDuck=false
  private wasSprint=false
@@ -92,7 +94,7 @@ export class RideSound {
   this.nextSkid=0
  }
 
- unlock(inStable=false){
+ unlock(){
   if(this.muted||this.paused||!window.AudioContext)return
   if(this.context){if(this.context.state!=='running'&&this.context.state!=='closed')void this.context.resume().catch(()=>{});return}
   try{
@@ -115,38 +117,55 @@ export class RideSound {
     bus.connect(name==='bells'?this.bellGate:this.worldGate)
    }
 
-   this.world=new AmbientEngine(ac,this.layers.ambience,this.layers.bells,this.random)
    this.foley=new FoleyCues(ac,this.layers.hooves,this.layers.bells,this.play,this.random)
-   this.pending=this.impacts(ac)
-   if(inStable){
-    const slice=()=>{
-     if(!this.pending)return
-     try{
-      if(this.pending.next().done)this.pending=undefined
-      else setTimeout(slice,4)
-     }catch{this.pending=undefined}
-    }
-    requestAnimationFrame(()=>setTimeout(slice,0))
-   }else{
-    while(!this.pending.next().done){ /* Ready before the first footfall. */ }
-    this.pending=undefined
-   }
+   this.seedHoof(ac)
+   requestAnimationFrame(()=>setTimeout(()=>this.impacts(ac),0))
   }catch{this.context=undefined;this.muted=true}
  }
 
- private *impacts(ac:AudioContext):Generator<void>{
-  for(const name of BANK_IDS){
-   const variants:AudioBuffer[]=[]
-   for(let k=0;k<4;k++){
-    const rate=.93+this.random()*.14
-    const pcm=renderImpactSamples(name,rate,ac.sampleRate,this.random)
-    const buffer=ac.createBuffer(1,pcm.length,ac.sampleRate)
-    buffer.getChannelData(0).set(pcm)
-    variants.push(buffer)
-    yield
-   }
+ private seedHoof(ac:AudioContext){
+  // Keep a soft attack ready from the first gesture even with a cold worker.
+  const first=this.firstHoof=ac.createBuffer(1,1600,16000)
+  const wave=first.getChannelData(0)
+  for(let i=0;i<wave.length;i++){
+   const t=i/16000
+   wave[i]=.32*Math.sin(t*(1020-4200*t))*Math.exp(-65*t)*Math.min(1,i/18)
+  }
+ }
+ private impacts(ac:AudioContext){
+  const ambience=(air:Float32Array[])=>{
+   this.world??=new AmbientEngine(ac,this.layers.ambience,this.layers.bells,this.random,air)
+  }
+  const add=({name,take,pcm}:Impact)=>{
+   const variants=this.banks.get(name)??[]
+   if(variants.length!==take)return
+   const buffer=ac.createBuffer(1,pcm.length,ac.sampleRate)
+   buffer.getChannelData(0).set(pcm)
+   variants.push(buffer)
    this.banks.set(name,variants)
   }
+  const fallback=()=>{
+   if(!this.world)ambience(makeAir(ac.sampleRate))
+   const samples=impactSamples(ac.sampleRate)
+   function slice(){
+    if(ac.state==='closed')return
+    const next=samples.next()
+    if(next.done)return
+    add(next.value)
+    setTimeout(slice,8)
+   }
+   setTimeout(slice,0)
+  }
+  try{
+   const worker=new ImpactWorker()
+   worker.onmessage=({data}:MessageEvent<Impact|Float32Array[]|null>)=>{
+    if(data===null||ac.state==='closed')worker.terminate()
+    else if(Array.isArray(data))ambience(data)
+    else add(data)
+   }
+   worker.onerror=e=>{e.preventDefault();worker.terminate();fallback()}
+   worker.postMessage(ac.sampleRate)
+  }catch{fallback()}
  }
 
  setMute(mute:boolean,paused=this.paused,lingerBells=false){
@@ -178,13 +197,9 @@ export class RideSound {
  private play=(id:BankId,level:number,pan:number,delay=0,rateScale=1,cutoff=0)=>{
   const ac=this.context
   if(!ac||this.paused||this.muted||this.portalMuted||ac.state!=='running')return
-  while(this.pending&&!this.banks.has(id)){
-   if(this.pending.next().done)this.pending=undefined
-  }
-  const bank=this.banks.get(id)
-  if(!bank)return
+  const bank=this.banks.get(id)??this.banks.get('dirt')
   const src=ac.createBufferSource(),amp=ac.createGain(),stereo=ac.createStereoPanner()
-  src.buffer=bank[Math.floor(this.random()*bank.length)]
+  src.buffer=bank?bank[Math.floor(this.random()*bank.length)]:this.firstHoof!
   src.playbackRate.value=(.96+.09*this.random())*rateScale
   amp.gain.value=level;stereo.pan.value=clamp(pan,-.98,.98)
   if(cutoff>0&&cutoff<13500){

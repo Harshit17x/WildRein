@@ -124,7 +124,15 @@ export function mill(scene:T.Scene,maps:Maps,x=millX,z=millZ,y=terrain(x,z)){
  return wheel
 }
 function cottages(scene:T.Scene,maps:Maps){
+ // All cottages share one immutable facade. Only their placement varies.
+ let cottage:T.Mesh|undefined
  for(const [x,s,r,a] of survey.houses){
+  if(cottage){
+   const m=cottage.clone()
+   m.position.set(x,terrain(x,-s),-s);m.scale.setScalar(r);m.rotation.y=a
+   scene.add(m)
+   continue
+  }
   const b=new Batch()
   b.box(0,1.37,0,8,5.44,5.7,0xf2d3a3)
   pitchedRoof(b,0,4.09,0,2.85,4,.78,Math.PI/2,0xdcb987,0x954429,oak)
@@ -159,7 +167,7 @@ function cottages(scene:T.Scene,maps:Maps){
   b.box(-2.3,7.48,-.98,.72,.045,.81,dark)
   b.box(-2.3,5.59,-.98,.9,3.72,1,0xcba57b)
   b.box(-2.3,7.32,-.98,1.07,.29,1.2,0x764334)
-  const m=b.finish(scene,false,grain(maps,true))
+  const m=cottage=b.finish(scene,false,grain(maps,true))
   m.position.set(x,terrain(x,-s),-s);m.scale.setScalar(r);m.rotation.y=a
  }
 }

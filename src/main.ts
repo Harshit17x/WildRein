@@ -8,7 +8,7 @@ import { horse,stepHorse,type RideEvent } from './ride/horse.ts'
 import { Lookout } from './ride/lookout.ts'
 import { Trail,length as trailLength } from './ride/trail.ts'
 import { world } from './world/surface.ts'
-import { landscape,type Maps } from './view/valley/assets.ts'
+import { landscape } from './view/valley/assets.ts'
 import { valley } from './view/valley.ts'
 import { obstacles } from './view/efforts.ts'
 import { mount, mareAsset } from './view/horse.ts'
@@ -41,6 +41,12 @@ import {dayNumber,featured,recordRace,ribbonNews,stamp} from './progress/journal
 import {riders} from './race/opponent.ts'
 import {horses} from './progress/profile.ts'
 
+import {yieldToBrowser} from './app/yield.ts'
+async function prepareValley(){
+ const scene=new T.Scene(),{maps,ready}=landscape()
+ const [environment]=await Promise.all([valley(scene,maps),ready])
+ return {scene,maps,environment}
+}
 const portalBuild=import.meta.env.MODE==='basic'
 const game=$('game')
 const canvas=document.createElement('canvas')
@@ -56,10 +62,12 @@ else {
  window.addEventListener('blur',release)
  const inspect=!portalBuild&&(location.hash==='#study'||document.body.hasAttribute('data-study'))
  const connection=portalBuild?connect():undefined
- Promise.all([mareAsset(),inspect?undefined:landscape(),connection]).then(([asset,maps,portal])=>{
+ performance.mark('saddling')
+ Promise.all([mareAsset(),inspect?undefined:prepareValley(),connection]).then(([asset,prepared,portal])=>{
+  performance.mark('valley-ready')
   game.replaceChildren()
-  if(!maps)study(game,canvas,gl,asset)
-  else start(gl,asset,loadingKeys,maps,portal)
+  if(!prepared)study(game,canvas,gl,asset)
+  else start(gl,asset,loadingKeys,prepared,portal)
  }).catch(error=>{
   void connection?.then(p=>p.loaded())
   console.error(error)
@@ -72,13 +80,12 @@ else {
  })
 }
 
-function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,maps:Maps,portal?:Portal){
+function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,{maps,scene,environment}:Awaited<ReturnType<typeof prepareValley>>,portal?:Portal){
  const debug=!portalBuild&&new URLSearchParams(location.search).has('review')
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
- const scene=new T.Scene(),view=new RiderCamera()
- const environment=valley(scene,maps),effects=obstacles(scene)
+ const view=new RiderCamera(),effects=obstacles(scene)
  const dust=hoofDust(maps,asset.grain)
  const mare=debug&&location.search.includes('proxy')?undefined:mount(scene,asset)
  const drawHorse:ReturnType<typeof mount>['draw']=mare?.draw??proxy(scene)
@@ -104,7 +111,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const trail=new Trail(),lookout=new Lookout()
  const ui=hud(game,trail,duck=>audio.signal(duck))
  const panel=sprintHud(game),entry=$<HTMLButtonElement>('raceEntry')
- let race:Sprint|undefined,stage:ReturnType<typeof track>|undefined,group:ReturnType<typeof field>|undefined
+ let race:Sprint|undefined,stage:Awaited<ReturnType<typeof track>>|undefined,group:Awaited<ReturnType<typeof field>>|undefined
  let effects3p:ReturnType<typeof wake>|undefined
  let playerSilks:ReturnType<typeof silks>|undefined
  function trackside(visible:boolean){
@@ -137,6 +144,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  function pause(reason:'blur'|'hidden'|'menu'|'context'='menu'){
   if((reason==='blur'||reason==='hidden')&&!session.paused&&!map.book.open&&!yard.active&&!panel.podium.open&&!ui.home.open)focusPause=true
+  if(loading)loadId++
   if(map.book.open)map.close()
   if(ui.home.open||panel.podium.open)return
   session.pause(reason);clear();audio.setMute(audio.muted,true)
@@ -155,7 +163,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   clear();Object.assign(prev,h);changed()
   if(on){
    if(document.pointerLockElement)document.exitPointerLock()
-   audio.unlock(true);audio.cue('barnOpen')
+   audio.unlock();audio.cue('barnOpen')
    if(store.p.seals.includes(10))audio.chime(0,true)
   }else{audio.cue('barnClose');view.reset()}
  },()=>map.open(true))
@@ -177,7 +185,15 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(!session.paused&&!race&&!loading&&!mystery.on&&!yard.active&&!ui.home.open&&!panel.podium.open)yard.open()
  }
  $('visit').onclick=visit
- const stages=new Map<number,ReturnType<typeof track>>(),crew=new T.Group()
+ const stages=new Map<number,Awaited<ReturnType<typeof track>>>(),crew=new T.Group()
+ let indices:ReturnType<typeof fieldIndices>|undefined
+ function prepareIndices(){
+  return indices??=fieldIndices().catch(error=>{indices=undefined;throw error})
+ }
+ const mounting=document.createElement('div')
+ mounting.id='mounting';mounting.hidden=true;mounting.setAttribute('role','status')
+ game.append(mounting)
+ let loadId=0
  const map=atlas(game,store,(id,tour,post)=>{
   if(race)leave()
   if(post===0||post===1){
@@ -234,16 +250,28 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(stages.has(id)&&(tour||group)){
    selectCourse(id);stage=stages.get(id);launch(tour);return
   }
-  loading=true;changed();entry.disabled=true;ui.say('Saddling the field…',8)
+  const request=++loadId
+  performance.mark('grid-request')
+  loading=true;changed();entry.disabled=true
+  mounting.textContent=(tour?'Opening ':'Saddling up for ')+contracts.events[id]+'…'
+  mounting.hidden=false
   try{
-   if(!tour&&!group)group=field(crew,asset,await fieldIndices())
+   await new Promise<void>(done=>requestAnimationFrame(()=>done()))
+   await yieldToBrowser()
+   if(request!==loadId)return
+   if(!tour&&!group)group=await field(crew,asset,await prepareIndices())
+   if(request!==loadId)return
    selectCourse(id)
-   stage=stages.get(id)??track(maps)
+   stage=stages.get(id)??await track(maps)
    stages.set(id,stage)
-   if(!session.paused&&!mystery.on&&!ui.home.open)launch(tour)
+   if(request!==loadId||session.paused||mystery.on||ui.home.open)return
+   launch(tour)
+   performance.mark('grid-ready')
   }catch(error){
    console.warn(error);ui.say('Race unavailable  ·  Try again',4)
-  }finally{loading=false;changed();entry.disabled=false}
+  }finally{
+   mounting.hidden=true;loading=false;changed();entry.disabled=false;last=0
+  }
  }
  function leave(){
   if(!race)return
@@ -408,7 +436,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(session.paused)return
   if(race?.tour&&map.near&&code==='KeyE'){if(!e.repeat)map.collect();return}
-  if(!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
+  if(!loading&&!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
   if(mystery.on&&(code==='KeyQ'||code==='KeyE'&&mystery.action)){
    e.preventDefault();if(!e.repeat)mystery.perform(code==='KeyQ');return
   }
@@ -611,9 +639,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(h.distance<16)return 'Follow the gold arrow to the mill and back'
   return usesTouch()?'Tap Jump at the pool':keyName('Space')+' · Jump the pool'
  }
- let applied=-1
+ let applied=-1,warmed=false
  renderer.setAnimationLoop(now=>{
-  if(gl.isContextLost()||session.paused||panel.podium.open||map.book.open||ui.home.open)return
+  if(loading||gl.isContextLost()||session.paused||panel.podium.open||map.book.open||ui.home.open)return
   renderer.info.reset()
   if(yard.active){yard.frame(renderer,now,quality.value==='safe');audio.stable();return}
   const elapsed=last?(now-last)*.001:0
@@ -642,6 +670,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    game.classList.toggle('riding',riding&&!mystery.on)
    entry.hidden=riding
    $('quest').hidden=riding&&(trail.next>1||Math.abs(h.z+83)>18||h.speed>5)
+   if(!warmed&&h.distance>12&&!indices){
+    warmed=true
+    void prepareIndices().catch(()=>{}) // A race request will retry if the network recovers.
+   }
    environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
    effects.update(frame,time)
    ui.update(h,now,lookout.caption(h),guidance())

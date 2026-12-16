@@ -33,20 +33,12 @@ export class AmbientEngine {
  private wasFordDone=false
  private rand:()=>number
 
- constructor(ac:AudioContext,ambienceBus:GainNode,bellsBus:GainNode,rand:()=>number){
+ constructor(ac:AudioContext,ambienceBus:GainNode,bellsBus:GainNode,rand:()=>number,noise:Float32Array[]){
   this.rand=rand
-  const mkLoop=(freq:number,high:number,target:AudioNode,pink=false)=>{
-   const buf=ac.createBuffer(1,3*ac.sampleRate,ac.sampleRate),a=buf.getChannelData(0)
-   let b0=0,b1=0,b2=0
-   for(let i=0;i<a.length;i++){
-    const w=this.rand()*2-1
-    if(pink){
-     b0=.99765*b0+w*.099046
-     b1=.96300*b1+w*.2965164
-     b2=.57000*b2+w*1.0526913
-     a[i]=(b0+b1+b2+w*.1848)*.22
-    }else a[i]=w
-   }
+  const mkLoop=(freq:number,high:number,target:AudioNode,index:number)=>{
+   const samples=noise[index]
+   const buf=ac.createBuffer(1,samples.length,ac.sampleRate)
+   buf.getChannelData(0).set(samples)
    const src=ac.createBufferSource(),low=ac.createBiquadFilter(),cut=ac.createBiquadFilter()
    const amp=ac.createGain(),pan=ac.createStereoPanner()
    src.buffer=buf;src.loop=true
@@ -57,13 +49,13 @@ export class AmbientEngine {
    src.start()
    return {amp,low,pan}
   }
-  const w=mkLoop(600,85,ambienceBus,true)
+  const w=mkLoop(600,85,ambienceBus,0)
   this.wind=w.amp;this.windLow=w.low;this.windPan=w.pan
-  const r=mkLoop(3200,520,ambienceBus,false)
+  const r=mkLoop(3200,520,ambienceBus,1)
   this.river=r.amp;this.riverLow=r.low;this.riverPan=r.pan
-  const b=mkLoop(1650,420,ambienceBus,true)
+  const b=mkLoop(1650,420,ambienceBus,2)
   this.breath=b.amp;this.breathLow=b.low
-  const gr=mkLoop(135,34,ambienceBus,true)
+  const gr=mkLoop(135,34,ambienceBus,3)
   this.rumble=gr.amp
 
   // Faint wind-in-arch bronze resonance when near Bell Arch (no fixed musical loop).

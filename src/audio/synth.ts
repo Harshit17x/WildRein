@@ -1,4 +1,5 @@
-import {clamp,type Surface} from '../world/surface.ts'
+import type {Surface} from '../world/surface.ts'
+const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(v,max))
 
 export type BankId=
  |'dirt'|'grass'|'wood'|'water'|'stone'
@@ -144,18 +145,13 @@ export function renderImpactSamples(name:BankId,rate:number,sr:number,rand:()=>n
  return data
 }
 
-export function buildImpacts(ac:AudioContext,rand:()=>number):Map<BankId,AudioBuffer[]>{
- const banks=new Map<BankId,AudioBuffer[]>()
- for(const name of BANK_IDS){
-  const list:AudioBuffer[]=[]
-  for(let k=0;k<4;k++){
-   const rate=.93+rand()*.14
-   const pcm=renderImpactSamples(name,rate,ac.sampleRate,rand)
-   const buf=ac.createBuffer(1,pcm.length,ac.sampleRate)
-   buf.getChannelData(0).set(pcm)
-   list.push(buf)
-  }
-  banks.set(name,list)
+// One variation of every surface before extra takes. A separate seed keeps effects
+// independent of how much ambient audio has played while this queue is running.
+export type Impact={name:BankId,take:number,pcm:Float32Array}
+export function *impactSamples(sr:number):Generator<Impact>{
+ let seed=372
+ const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+ for(let take=0;take<4;take++)for(const name of BANK_IDS){
+  yield {name,take,pcm:renderImpactSamples(name,.93+rand()*.14,sr,rand)}
  }
- return banks
 }

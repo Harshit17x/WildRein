@@ -6,14 +6,14 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 const channel=process.argv[2]||'chrome'
 const browser=await chromium.launch({channel})
-const root='review/P09.1/'
+const root='review/P09.2/'
 const data={channel,viewport:'1280x720',quality:'balanced',frames:60,samples:[]}
 try{
  const p=await browser.newPage({viewport:{width:1280,height:720},offline:true})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,300))})
- await p.goto(pathToFileURL('output/Wildrein-Phase-9.1.html').href+'?review')
+ await p.goto(pathToFileURL('output/Wildrein-Phase-9.2.html').href+'?review')
  await p.waitForFunction(()=>window.rideReview?.frames>3)
  await p.keyboard.press('p')
  await p.locator('#quality').selectOption(data.quality)
