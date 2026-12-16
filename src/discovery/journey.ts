@@ -14,6 +14,7 @@ import {FRAMES,playOnce,stampSeal,threadStitch} from '../ui/motion.ts'
 
 const drawings=['M-9 5V0a9 9 0 0 1 18 0v5M-6 6h12M0-7V4','M-10-6L9-4M-6-5V6L5 8V-5M-4 3L3 5','M0 8L-10-1Q0-16 10-1ZM0 8L-4-7M0 8L4-7','M-8 5Q-6 4-6-2A6 6 0 0 1 6-2Q6 4 8 5ZM-2 8H2','M-8 0L0-10L8 0L0 10ZM-12 0H12M0-6V6']
 import type {Save} from '../progress/save.ts'
+import {ribbonNews,stamp} from '../progress/journal.ts'
 import {claim,bond} from '../progress/rewards.ts'
 export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:RideState,mare:ReturnType<typeof mount>|undefined,scene:T.Scene,maps:Maps,audio:RideSound,store:Save,award:(s:string)=>void,reset:()=>void){
  const journal=new Journal(),ford=new Ford()
@@ -36,11 +37,12 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   store.change(p=>{
    p.ground=mode==='off'?'rise':mode==='bridge'?'bridge':!journal.tide?'village':h.z< -49.5?'island':'bank'
    if(journal.tide&&mode==='water'&&journal.eligible)p.mount=3
-   for(const id of journal.seals)claim(p,id)
+   for(const id of journal.seals)if(claim(p,id))stamp(p)
   })
   if(store.p.gold>prev.gold){
    const extra=store.p.owned.length>prev.owned.length?' · '+store.p.names[store.p.owned.at(-1)!]+' unlocked':''
-   award('+20 gold · +'+(store.p.xp-prev.xp)+' XP'+extra)
+   const news=ribbonNews(prev,store.p)
+   award('+20 gold · +'+(store.p.xp-prev.xp)+' XP'+extra+(news?' · '+news:''))
   }
  }
  function book(animate=false){

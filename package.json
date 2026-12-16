@@ -11,6 +11,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
+    "test:sdk-preview": "vite build --mode basic --outDir .cache/engagement-site && playwright test --config playwright.development.config.ts",
     "test:basic": "npm run package:basic && playwright test --config playwright.portal.config.ts",
     "test:e2e": "playwright test",
     "trace": "node tools/trace.mjs",

@@ -1,3 +1,4 @@
+import {newBook,validBook} from './journal.ts'
 import type {Access} from '../input/preferences.ts'
 export const horses=[
  {name:'Sienna',breed:'Bay Mustang',trait:'Quick through tight bends. Your first trail partner.',gate:'Ready to ride',coat:'#b2653c'},
@@ -15,7 +16,7 @@ export function cleanName(text:string,id:number){
  return Array.from(text.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,18).join('')||horses[id].name
 }
 export function fresh(){
- return {version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
+ return {book:newBook(),version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
   seals:[] as number[],bonds:horses.map(()=>[] as number[]),medals:[0,0,0],best:[0,0,0],sequence:0,recent:[] as number[],
   access:undefined as Access|undefined,posts:1,sketch:false,challenge:false,ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0}}
 }
@@ -24,7 +25,7 @@ export function valid(p:Profile){
  const n=(v:number,max=999999999)=>Number.isSafeInteger(v)&&v>=0&&v<=max
  const list=(a:number[],max:number)=>Array.isArray(a)&&a.length<=max+1&&a.every(v=>n(v,max))&&new Set(a).size===a.length
  const s=p?.settings
- return !!p&&p.version===2&&n(p.revision)&&n(p.xp)&&n(p.gold)&&n(p.sequence)&&n(p.outfit,Math.min(2,Math.floor(p.xp/80)))&&
+ return !!p&&p.version===2&&(p.book===undefined||validBook(p.book))&&n(p.revision)&&n(p.xp)&&n(p.gold)&&n(p.sequence)&&n(p.outfit,Math.min(2,Math.floor(p.xp/80)))&&
   list(p.owned,3)&&p.owned.includes(0)&&p.owned.includes(p.mount)&&list(p.dyes,3)&&p.dyes.includes(0)&&p.dyes.includes(p.dye)&&
   Array.isArray(p.names)&&p.names.length===4&&p.names.every((v,i)=>typeof v==='string'&&cleanName(v,i)===v)&&
   list(p.seals,10)&&p.seals.every(i=>i>0)&&Array.isArray(p.bonds)&&p.bonds.length===4&&p.bonds.every(b=>list(b,31))&&

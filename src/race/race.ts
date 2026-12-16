@@ -1,3 +1,4 @@
+import {Trace} from './trace.ts'
 import {StartingCall} from './call.ts'
 import {clearance} from '../ride/rhythm.ts'
 import {stepHorse,type RideEvent} from '../ride/horse.ts'
@@ -9,6 +10,8 @@ import {Brain,guide,nextEffort} from './opponent.ts'
 
 export type Result={place:number,order:number[],times:number[],distances:number[],ticks:number,clean:number,xp:number,passes:number}
 export class Sprint {
+ paceGap?:number
+ readonly trace=new Trace()
  readonly call=new StartingCall()
  tour=false
  seed:number
@@ -24,6 +27,7 @@ export class Sprint {
  private positions=new Set<number>()
  constructor(seed:number,tour=false){
   this.tour=tour;if(tour)this.tick=0
+  this.trace.write(0,this.player.s,this.player.d,0,false,false)
   this.seed=seed
   this.brains=this.pack.map(e=>new Brain(e,seed))
   this.order.sort(compare)
@@ -91,6 +95,7 @@ export class Sprint {
    if(r.id)cmd.jump=false
   }
   this.separate()
+  this.trace.write(this.tick,e.s,e.d,e.h.vy,!e.h.grounded,e.h.duck>.45,e.h.cycle,!!e.delay)
   this.order.sort(compare)
   for(const r of this.pack.slice(1)){
    const delta=e.s-r.s

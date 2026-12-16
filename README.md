@@ -1,8 +1,12 @@
 # Wildrein  /  Beyond the Saddle
 
-**Development build · Horses, riders and scenery**
+**Development build · Phase 9.1 · Rider journal**
 
-[Ride offline](output/Wildrein-Polish.html) · [Compare 12 views](review/Polish/index.html) · [Watch a race start](review/Polish/ride.mp4) · [Research and tests](docs/design/scene-polish.md)
+[Ride offline](output/Wildrein-Phase-9.1.html) · [Rider journal](review/P09.1/journal.jpg) · [Phase 9.1 research](docs/design/phase-9.1.md) · [Test report](docs/reports/P09.1.md)
+
+Ride the opening trail or try a race straight away. Finish a race in any place to unlock Alba, then take her to the next course from the results. Open **Valley map → Rider journal** to choose a daily rival challenge, see your best rides or turn on the personal best ghost. A trail finish, completed race or new seal sketch earns a ribbon on each of your first seven riding days. Skipping a day keeps your collection intact.
+
+[Compare 12 views](review/Polish/index.html) · [Watch a race start](review/Polish/ride.mp4) · [Research and tests](docs/design/scene-polish.md)
 
 The game starts in first person. Press **C** or tap the camera button to switch views. Chase shows the horse and rider in motion. Use **X** to recenter.
 
@@ -76,7 +80,7 @@ Progress saves in this browser. For repeat visits use the same local server addr
 
 ## Follow the third bell
 
-Open `output/Wildrein-Polish.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
+Open `output/Wildrein-Phase-9.1.html` in Chrome or Edge with WebGL 2 enabled. The file is self-contained. Use landscape orientation for touch play. Sound starts with a rider input.
 
 Press **N** or select **The third bell**. Ride toward Oak Bridge with **W** and brake with **S**. Within 12 m, slow to a walk and use **E** to sketch the first mark. Use **E** again to ride to Bellwater. Take the other three signs in any order. Follow the brass markers, the direction beside the destination and the horse’s ears. In Bellwater you can use **A / D** to turn while standing still.
 
@@ -127,7 +131,8 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 |---|---|
 | `npm run dev` | Serve sources locally. |
 | `npm run typecheck` and `npm test` | Check types and deterministic logic. |
-| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Polish.html`. Earlier checkpoints stay intact. |
+| `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-9.1.html`. Earlier checkpoints stay intact. |
+| `npm run test:sdk-preview` | Exercise a separate development site with simulated SDK responses without rebuilding the frozen submission. |
 | `npm run package:basic` | Build the SDK variant and verify the reproducible upload ZIP with Python 3. |
 | `npm run test:basic` | Repackage, extract and run Chrome tests with controlled SDK responses. |
 | `node tools/portal/live.mjs` | Test the extracted release with the real SDK on localhost. Requires network access. |

@@ -7,7 +7,7 @@ test('the sprint stays local, pauses, recovers, changes settings and returns to 
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await context.setOffline(true)
- await page.goto(pathToFileURL('output/Wildrein-Polish.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Phase-9.1.html').href+'?review')
  await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.press('g')
  await expect(page.locator('#sprintHud')).toBeVisible()
@@ -86,7 +86,8 @@ test('small touch player can race and jump using the pad with muted audio',async
   }
   const a=await touchPoint('stick',1,-39),b=await touchPoint('jump',2)
   await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]})
-  await expect(page.locator('#raceCue')).toContainText('Jump now',{timeout:24000})
+  // The cue only lasts half a second. Respond on the first visible frame.
+  await page.waitForFunction(()=>document.getElementById('raceCue')?.innerText.includes('Jump now'),null,{polling:'raf',timeout:24000})
   await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a,b]})
   await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[b]})
   await page.waitForFunction(()=>(window as any).rideReview.race.player.clears===1,null,{timeout:5500})

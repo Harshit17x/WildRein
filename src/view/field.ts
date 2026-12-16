@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {mareAsset,mount} from './horse.ts'
+import {paceHorse} from './pace.ts'
 import {riders} from '../race/opponent.ts'
 import {silks} from './silks.ts'
 import type {Sprint} from '../race/race.ts'
@@ -118,6 +119,11 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
   contact.scale.set(.78,1,1.67);scene.add(contact)
   return {m,mesh,rider,versions,contact,material,low:false,state:{...{} as RideState}}
  })
+ let pace:ReturnType<typeof paceHorse>|undefined
+ function reference(raw:string){
+  if(raw)pace??=paceHorse(scene,asset,crew[0].versions[1])
+  pace?.load(raw)
+ }
  let count=0
  const draw=(race:Sprint,alpha:number,safe:boolean,camera?:T.PerspectiveCamera)=>{
   const player=race.player.h,time=(race.tick+181+alpha)/60
@@ -128,6 +134,8 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    support.rotation.set(Math.atan(station(race.player.s).slope),-player.yaw,0,'YXZ')
    support.position.set(player.x-s*.44,player.y+.029,player.z+c*.44)
   }
+  race.paceGap=undefined
+  pace?.draw(race,alpha,safe)
   count++
   for(const [i,row] of crew.entries()){
    const e=race.pack[i+1],a=e.prev,b=e.h
@@ -157,5 +165,5 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    rider(state,time,race.pack,e,far)
   }
  }
- return {draw,crew}
+ return {draw,crew,reference}
 }

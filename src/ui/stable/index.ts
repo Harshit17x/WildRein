@@ -15,7 +15,7 @@ import type {WebGLRenderer} from 'three'
 const emblem=`<svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 10 12 2l11 8M4 8v13h16V8M8 21V11h8v10M8 11l8 10m-8 0 8-10"/></svg>`
 const paths=['M30 98Q45 82 70 79T124 85','M124 85L174 59L121 34L70 79','M124 85L121 34','M174 59L210 90L124 85','M121 34L121 9']
 const route=[[70,79],[124,85],[121,34],[174,59],[121,9]]
-export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof barn>,audio:RideSound,toggle:(active:boolean)=>void){
+export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof barn>,audio:RideSound,toggle:(active:boolean)=>void,openJournal:()=>void){
  game.insertAdjacentHTML('beforeend',`<button id="visit">`+emblem+`<span>Stable</span><kbd>B</kbd></button>
  <button id="saveState" hidden></button><div id="reward" role="status"></div>
  <section id="barn" aria-label="Stable Rise" hidden>
@@ -107,7 +107,7 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
     if(changed)room?.fit(outfit,dye,save.p.settings.quality==='safe')
    }
   }else{
-   body.innerHTML=`<svg viewBox="0 0 240 108" id="stitch" aria-label="Stitched route"><path d="M0 18Q50 52 100 34T240 22" stroke="#6ac7ba" stroke-width="10" opacity=".25" fill="none"/>`+
+   body.innerHTML='<button class="apply" id="stableJournal">Ribbons &amp; daily duel →</button><p>'+p.book.home+' trails home · Best '+p.book.trail+'/8 clean · '+p.book.duels+' duels won</p>'+ `<svg viewBox="0 0 240 108" id="stitch" aria-label="Stitched route"><path d="M0 18Q50 52 100 34T240 22" stroke="#6ac7ba" stroke-width="10" opacity=".25" fill="none"/>`+
    sites.map(({id},i)=>'<path d="'+paths[i]+'" fill="none" stroke="'+(p.seals.includes(id)?'#ffc778':'#769084')+'" stroke-width="2" stroke-dasharray="4 3"/><circle cx="'+route[i][0]+'" cy="'+route[i][1]+'" r="5" fill="'+(p.seals.includes(id)?'#ffd38e':'#4e8277')+'"/>').join('')+'</svg>'+
    sites.map(s=>'<div class="split"><span>'+s.name+'</span><strong>'+(p.seals.includes(s.id)?s.token:'Undiscovered')+'</strong></div>').join('')+
    contracts.finds.map(s=>'<div class="split"><span>'+s.name+'</span><strong>'+(p.seals.includes(s.id)?s.token:'Undiscovered')+'</strong></div>').join('')+
@@ -135,6 +135,7 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   if(!b)return
   const d=b.dataset
   audio.unlock(true)
+  if(b.id==='stableJournal'){close();openJournal();return}
   if(d.tab!==undefined){
    room?.cancelFit()
    tab=+d.tab;id=save.p.mount;dye=save.p.dye;outfit=save.p.outfit;body.scrollTop=0

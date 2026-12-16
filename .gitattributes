@@ -12,6 +12,7 @@ output/Wildrein-Phase-9.html -text -diff
 output/Wildrein-Neigh.html -text -diff
 output/Wildrein-Chase.html -text -diff
 output/Wildrein-Polish.html -text -diff
+output/Wildrein-Phase-9.1.html -text -diff
 *.ogg binary
 *.mp4 binary
 *.zip binary

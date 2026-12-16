@@ -1,0 +1,69 @@
+#game #journalTab,#game #continueRace,#game .challengeArt button{
+ color:#332415;background:var(--metal);border:1px solid #ffe8b8;min-height:42px;padding:9px 16px;font-weight:700;white-space:nowrap
+}
+#game #journalTab{margin-left:auto}
+#atlas.reading #atlasBody,#atlas.reading #contract,#rideBook[hidden]{display:none}
+#rideBook .journalGrid,#rideBook .records{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#rideBook .journalGrid section{padding:18px;border:1px solid #e9c57566;border-radius:13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+#rideBook .challengeArt{background:linear-gradient(0deg,#071f1dfc 2%,#112723c9 54%,#10282239),var(--view) center/cover;text-shadow:0 1px 4px #001a16}
+#rideBook .challengeArt i{display:inline-block;width:11px;height:11px;transform:rotate(45deg);margin-right:9px;border:1px solid #fff8}
+#rideBook h2{font:700 clamp(21px,2.1vw,31px)/1.16 var(--wr-title);margin:5px 0}
+#rideBook p{font-size:14px;line-height:1.35;margin:3px 0 12px;color:#fff4d9}
+#rideBook .challengeArt .caps,#rideBook .collection .caps{display:block}
+#rideBook .collection{background:var(--grain),linear-gradient(135deg,#21463c,#122f2d)}
+#rideBook #worn{margin:8px 0 0;color:var(--gold);font-size:13px}
+#ribbons{width:100%;display:grid;gap:4px;grid-template-columns:repeat(7,1fr)}
+#game #ribbons button{color:var(--thread);background:#112925;padding:5px 2px;border:1px solid #fff2;min-height:44px}
+#game #ribbons button:disabled{opacity:.31;color:#b7c3b7}
+#ribbons svg{height:34px;display:block;margin:auto;max-width:100%}
+#game #rideBook button[aria-pressed=true]{background-color:#325e4e;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+#rideBook .bookRow{display:flex;justify-content:space-between;align-items:center;margin:13px 0 9px;gap:6px}
+#rideBook .bookRow b{font:700 20px var(--wr-title)}
+#rideBook .records{grid-template-columns:repeat(3,minmax(0,1fr))}
+#game #rideBook .records button{display:grid;gap:2px;justify-items:start;text-align:left;border-top:3px solid var(--hue);padding:10px 13px}
+#rideBook .stars{letter-spacing:3px;color:var(--gold)}
+#rideBook small{color:var(--cream);font-size:12px;font-weight:400}
+#rideBook .legend{color:#cae1d3;font-size:13px;margin:9px 0}
+#game #stableJournal{width:100%}
+#rideBook .tomorrow{border-top:1px dashed #f4d18a55;padding-top:10px;color:var(--gold);font-size:14px}
+#game #podium{width:min(536px,95vw)}
+#game #podium footer{display:flex;gap:8px}
+#game #podium footer button{flex:1;width:auto;min-width:0;font-size:14px}
+#game #podium #again{background:var(--pine);color:var(--cream);text-shadow:none;box-shadow:none;border-color:#f3cd8470}
+#game #best{white-space:normal;overflow-wrap:anywhere;margin-bottom:10px}
+#game #standings small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#nextRide{background:#081d1966;border-top:1px solid #f9d79566;border-radius:8px;padding:12px;margin:0 0 10px}
+#nextRide #nextTag{font-size:11px;letter-spacing:.08em;color:var(--gold)}
+#nextDetail{font-size:14px;margin:4px 0 9px;overflow-wrap:anywhere}
+#game #continueRace{display:block;width:100%;white-space:normal;font-size:16px;overflow-wrap:anywhere}
+#trailPrize{color:var(--gold);font-weight:700}
+#homeNext{margin:6px 0 13px}
+#paceGap:not(:empty){display:table;color:#99fff3;background:#0b2626dd;padding:4px 9px;font-size:13px;border-radius:0 0 6px 6px}
+@media(max-height:600px){
+ #game #podium{width:min(635px,96vw);padding:10px 15px}
+ #game #podium #tableLabel{display:none}
+ #game #podium #standings li{font-size:13px;padding:2px 4px}
+ #game #podium #standings{margin:4px 0}
+ #game #podium #best{margin:4px 0;font-size:12px}
+ #game #podium footer{margin:0}
+ #nextRide{display:grid;grid-template-columns:1fr 42%;gap:2px 9px;margin-bottom:6px;padding:7px}
+ #game #continueRace{grid-column:2;grid-row:1/3;font-size:14px;padding:6px}
+ #nextDetail{margin:0;font-size:13px}
+ #rideBook .journalGrid section{padding:11px}
+ #rideBook p{font-size:13px;margin:1px 0 7px}
+ #rideBook .bookRow{margin:7px 0}
+ #rideBook .records button{font-size:13px}
+ #game #rideBook .records button{padding:6px 8px}
+ #rideBook .tomorrow{padding-top:5px;font-size:13px}
+ #rideBook .legend{font-size:12px;margin:5px 0}
+}
+@media(max-width:670px){
+ #game #atlasHead{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;align-items:center}
+ #game #atlasHead h1{font-size:21px}
+ #game #contract{order:3}
+ #game #journalTab{font-size:13px;padding:7px 10px}
+ #rideBook .journalGrid,#rideBook .records{grid-template-columns:1fr}
+ #game #podium footer button{font-size:12px;padding-inline:2px}
+ #nextRide{display:block}
+ #nextDetail{margin-bottom:6px}
+}

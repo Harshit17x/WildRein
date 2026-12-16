@@ -3,8 +3,12 @@ import {execFileSync} from 'node:child_process'
 import {stripTypeScriptTypes} from 'node:module'
 import {RiderCamera} from '../src/view/camera.ts'
 import {horse} from '../src/ride/horse.ts'
-const before=execFileSync('git',['show','898b50e:src/view/camera.ts'],{encoding:'utf8'})
+// The 0ef1683 camera includes the uphill eye-height correction introduced after Chase.
+const revision=process.argv[2]||'0ef1683'
+assert.match(revision,/^[0-9a-f]{7,40}$/)
+const before=execFileSync('git',['show',revision+':src/view/camera.ts'],{encoding:'utf8'})
 const old=stripTypeScriptTypes(before).replace("'three'","'"+import.meta.resolve('three')+"'").replace("'../world/surface.ts'","'"+import.meta.resolve('../src/world/surface.ts')+"'")
+ .replace("'./chase.ts'","'"+import.meta.resolve('../src/view/chase.ts')+"'")
 const baseline=await import('data:text/javascript;base64,'+Buffer.from(old).toString('base64'))
 let frames=0
 for(const mode of [0,1])for(const comfort of [true,false])for(const fps of [30,60,120]){
@@ -26,4 +30,4 @@ for(const mode of [0,1])for(const comfort of [true,false])for(const fps of [30,6
   frames++
  }
 }
-console.log('Exact camera transform and lens parity vs 898b50e across',frames,'frames in Head and Body, Comfort on/off, 30/60/120 Hz.')
+console.log('Exact camera transform and lens parity vs',revision,'across',frames,'frames in Head and Body, Comfort on/off, 30/60/120 Hz.')

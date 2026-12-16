@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Batch} from './geometry.ts'
 import type {mount} from './horse.ts'
 import {tideCoat} from './tide.ts'
+import {thread} from '../progress/journal.ts'
 import {pigments,type Profile} from '../progress/profile.ts'
 
 export const reinTrim=(style:number,dye:number,id:number)=>dye?pigments[dye]:id===1?0xffefd2:[0xb1804e,0xffb744,0xe8dfbd][style]
@@ -33,6 +34,15 @@ export function livery(mare:ReturnType<typeof mount>){
   b.box(x,-.23,z,.024,.014,.066,0xead7a5)
  }
  const trim=b.finish(saddle)
+ // Twin folded ribbons sit just behind the saddle flaps. Both share a draw.
+ for(const side of [-1,1]){
+  for(const v of [-1,1])b.box(side*.429,-.237,.292+v*.047,.016,.25,.073,0xffffff,-v*.21)
+  b.add(new T.CylinderGeometry(.086,.086,.022,14),0xffffff,side*.427,-.107,.292,0,0,Math.PI/2)
+  b.add(new T.CylinderGeometry(.046,.046,.026,8),0xffdc82,side*.437,-.107,.292,0,0,Math.PI/2)
+ }
+ const ribbon=b.finish(saddle,false)
+ ribbon.name='Valley ribbon'
+ const baseThread=ribbon.geometry.attributes.color.array.slice()
  b.add(new T.TorusGeometry(.035,.009,5,14),0xd5824d,.024,.061,0,1.47)
  const clasp=b.finish(mare.motion.b.Forelock)
  const cuffMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})
@@ -118,13 +128,20 @@ export function livery(mare:ReturnType<typeof mount>){
  }
  const apply=(p:Profile,id=p.mount,dye=p.dye,style=p.outfit)=>{
   const n=p.bonds[id].length
-  const key=[id,dye,style,n,p.seals.includes(10)].join('/')
+  const key=[id,dye,style,n,p.seals.includes(10),p.book.ribbon].join('/')
   if(key===previous)return
   previous=key
   for(const item of parts)item.mesh.geometry=item.base
   if(id===3&&!pearl)pearl=tideCoat(mare)
   pearl?.(id===3,p.seals.includes(10))
   const col=new T.Color()
+  ribbon.visible=p.book.ribbon>=0
+  if(ribbon.visible){
+   col.setHex(thread[p.book.ribbon])
+   const attr=ribbon.geometry.attributes.color
+   for(let i=0;i<attr.count;i++)if(baseThread[i*3+2]>.99)attr.setXYZ(i,col.r,col.g,col.b)
+   attr.needsUpdate=true
+  }
   const accent=dye?pigments[dye]:[0x275d58,0xae6934,0x34548c][style]
   for(const {mesh,base,g,c,name} of parts){
    if(name!=='Felt'&&(id===3||id===0))continue

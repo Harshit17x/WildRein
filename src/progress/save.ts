@@ -38,6 +38,7 @@ export class Save{
    this.p={...fresh(),...this.p}
    this.good=structuredClone(this.p)
   }catch{
+   this.p={...fresh(),...this.p}
    this.blocked=true;this.warning='Unrecognized save protected. Temporary ride.'
   }
  }

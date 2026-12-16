@@ -1,0 +1,18 @@
+
+> wildrein@0.1.0 test:e2e
+> playwright test tests/sprint.spec.ts -g small touch --repeat-each=3
+
+
+Running 3 tests using 1 worker
+
+(node:22552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\sprint.spec.ts:74:1 › small touch player can race and jump using the pad with muted audio (19.7s)
+(node:6412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 tests\sprint.spec.ts:74:1 › small touch player can race and jump using the pad with muted audio (19.2s)
+(node:2396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\sprint.spec.ts:74:1 › small touch player can race and jump using the pad with muted audio (19.2s)
+
+  3 passed (1.1m)

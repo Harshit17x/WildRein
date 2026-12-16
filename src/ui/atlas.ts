@@ -8,6 +8,8 @@ import banks from '../../content/valley/two-banks.json' with {type:'json'}
 import sprint from '../../content/valley/sprint.json' with {type:'json'}
 import {contracts,route,finish} from '../race/course.ts'
 import type {Save} from '../progress/save.ts'
+import {journal} from './journal.ts'
+import {featured,dayNumber,ribbonNews,stamp} from '../progress/journal.ts'
 import {claim} from '../progress/rewards.ts'
 import {medal,stopwatch} from './sprint.ts'
 import {$} from './ride.ts'
@@ -77,7 +79,9 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
  <div id="atlasHead">
   <div><div class="caps">Wildrein &nbsp; / &nbsp; Route book</div><h1>Emerald Valley</h1></div>
   <div id="contract"></div>
+  <button id="journalTab" aria-controls="rideBook">Rider journal</button>
  </div>
+ <div id="rideBook" hidden></div>
  <div id="atlasBody">
   <section id="atlasStage" aria-label="Course scenic preview">
    <figure id="vista">
@@ -101,8 +105,7 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
  </dialog>
  <div id="trailNote" hidden><span></span><button id="takeSeal">Sketch</button><button id="trailExit">Leave trail</button></div>`)
  const book=$<HTMLDialogElement>('atlas'),mark=$<HTMLButtonElement>('takeSeal'),note=$('trailNote')
- const today=Math.floor(Date.now()/86400000)%3
- const returning=save.p.sequence>0||save.p.seals.length>0
+ const read=journal(save,vistas)
  let focused=0,until=0,news='',previewed=0
  function preview(i:number){
   previewed=i
@@ -125,10 +128,11 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
    card.setAttribute('aria-current',on?'true':'false')
   }
  }
- function open(){
+ function open(showJournal=false){
   if(book.open)return
   freeze(true)
-  const p=save.p
+  const p=save.p,today=featured().course
+  const returning=p.book.days>0||p.sequence>0||p.seals.length>0
   $('races').innerHTML=names.map((_n,i)=>{
    const finds=contracts.finds.filter(f=>f.route===i)
    const pb=p.best[i]?medal(i,p.best[i])+' · '+stopwatch(p.best[i]):'Five rivals · 50 XP'
@@ -145,9 +149,10 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
   $('contract').textContent=(p.challenge?'Mara beaten · Violet pennant earned':'Beat Mara on Two Banks to win her violet pennant')+'  /  '+p.seals.length+' of 10 seals'
   $('posts').innerHTML=contracts.posts.map((n,i)=>'<button data-post="'+i+'" '+(p.posts&1<<i?'':'disabled')+'>'+n+((p.posts&1<<i)?'':' · Locked')+'</button>').join('')
   $('card').innerHTML=(returning?'<svg viewBox="0 0 140 72" width="112"><path fill="#e7b96c" d="M0 0H140V72H0Z"/><circle fill="#ffeeac" cx="98" cy="28" r="16"/><path fill="#618171" d="M0 60L32 20L65 56L113 38L140 60V72H0"/><path fill="#23453c" d="M0 51L140 66V72H0 M26 60L32 20L46 20L53 60Z"/><path stroke="#fff1c4" stroke-width="5" d="M20 14L59 42M25 48L53 8"/></svg>':'')+
-   '<span>'+(returning?'From the mill · Today’s ride is '+names[today]+'. Try beating your best. ':'Choose Explore for a quiet ride. Slow down beside a brass ring and sketch it. ')+(p.sketch?'Willow sketch · Take the left channel past the flood rail.':'Look for a shallow path at Willow.')+'</span>'
+   '<span>'+(returning?'Today · '+names[today]+' duel in Rider journal. '+(p.book.days<7&&p.book.last<dayNumber()?'Earn a ribbon on your ride. ':''):'Choose Explore for a quiet ride. Slow down beside a brass ring and sketch it. ')+(p.sketch?'Willow sketch · Take the left channel past the flood rail.':'Look for a shallow path at Willow.')+'</span>'
   if(p.sketch)$('card').insertAdjacentHTML('beforeend','<svg width="96" viewBox="0 0 90 54" aria-label="Sketch of the left channel around the rail"><path stroke="#77ccce" stroke-width="13" fill="none" d="M49 52Q-8 30 39 3"/><path d="M49 52Q66 22 39 3" fill="none" stroke="#eacc93" stroke-width="19"/><path d="M31 26H72" stroke="#b63d29" stroke-dasharray="6 3" stroke-width="6"/><path d="M35 48Q1 31 32 10L28 22M32 10L19 11" fill="none" stroke="white" stroke-width="2"/></svg>')
   preview(route)
+  read(showJournal)
   book.showModal()
   cue?.('open')
  }
@@ -173,17 +178,20 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
   }
   if(b.disabled||b.id==='fold')return
   const d=b.dataset
+  if(d.start===undefined&&d.race===undefined&&d.tour===undefined&&d.post===undefined)return
   close()
   cue?.('travel')
   if(d.post!==undefined)pick(+d.post===2?2:0,true,+d.post)
-  else pick(Number(d.race??d.tour),d.tour!==undefined)
+  else pick(Number(d.start??d.race??d.tour),d.tour!==undefined)
  }
  function tell(s:string){news=s;until=performance.now()+2900}
  function collect(){
   if(!focused||mark.disabled||mark.hidden)return
   const f=contracts.finds.find(f=>f.id===focused)!
-  if(save.change(p=>claim(p,f.id))){
-   sound();tell(f.token+' · +20 gold · +40 XP')
+  const before=save.p
+  if(save.change(p=>{if(!claim(p,f.id))return false;stamp(p)})){
+   const news=ribbonNews(before,save.p)
+   sound();tell(f.token+' · +20 gold · +40 XP'+(news?' · '+news:''))
   }
   focused=0;mark.hidden=true
  }

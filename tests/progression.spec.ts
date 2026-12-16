@@ -22,7 +22,9 @@ test('four horses without racing, purchase, three reloads and a second mount rev
   await page.locator('#find').click()
  }
  await stop(page,0,-B)
- await act('mark');await act('path')
+ await act('mark')
+ expect((await profile(page)).book).toMatchObject({days:1,ribbon:0})
+ await act('path')
  for(const [x,z] of [[-56,87],[59,55],[-2,6]]){
   await stop(page,x,z);await act('mark')
  }

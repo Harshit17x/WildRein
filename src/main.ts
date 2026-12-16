@@ -36,6 +36,10 @@ import {field,fieldIndices} from './view/field.ts'
 import {track} from './view/sprint.ts'
 import {sprintHud} from './ui/sprint.ts'
 import './ui/valley.css'
+import './ui/engagement.css'
+import {dayNumber,featured,recordRace,ribbonNews,stamp} from './progress/journal.ts'
+import {riders} from './race/opponent.ts'
+import {horses} from './progress/profile.ts'
 
 const portalBuild=import.meta.env.MODE==='basic'
 const game=$('game')
@@ -154,8 +158,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    audio.unlock(true);audio.cue('barnOpen')
    if(store.p.seals.includes(10))audio.chime(0,true)
   }else{audio.cue('barnClose');view.reset()}
- })
- let raceNumber=0,lastSplitCount=1,hadLapBell=false,flyTriggered=false
+ },()=>map.open(true))
+ let raceDay=dayNumber(),raceNumber=0,lastSplitCount=1,hadLapBell=false,flyTriggered=false
  const passCooldown=new Int32Array(6)
  const mystery=journey(asset,game,h,mare,scene,maps,audio,store,yard.tell,()=>{
   clear();Object.assign(prev,h);view.reset();ui.reset();trail.reset();lookout.reset();effects.reset();dust.reset()
@@ -210,11 +214,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    audio.prepareCall()
   }
   race=new Sprint(startSeed++,tour)
+  group?.reference(!tour&&store.p.book.ghost?store.p.book.traces[route]:'')
   crew.visible=!tour;stage.scene.add(crew)
   map.mode(tour)
-  raceNumber=store.p.sequence+1
+  raceDay=dayNumber();raceNumber=store.p.sequence+1
   race.assisted=$<HTMLInputElement>('assist').checked
-  Object.assign(h,race.player.h);race.player.h=h
+  Object.assign(h,race.player.h);h.breed=store.p.mount;race.player.h=h
   Object.assign(prev,h);stage.scene.add(mare!.root)
   panel.mode(true);ui.reset();view.reset();clear(!tour);effects.reset();dust.reset()
   environment.plants.budget.seek(0,0)
@@ -254,6 +259,29 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  $('free').onclick=leave
  $('again').onclick=()=>launch()
  $('roam').onclick=leave
+ $('resultJournal').onclick=()=>{leave();map.open(true)}
+ function suggestRide(before:typeof store.p){
+  const p=store.p,unlocked=p.owned.find(id=>!before.owned.includes(id))
+  const missing=p.best.indexOf(0)
+  const goal=featured(),day=dayNumber(),rival=riders[goal.rival]
+  const duel=p.book.duel<day
+  const explore=unlocked===undefined&&missing<0&&!p.seals.includes(3)&&!duel
+  const id=missing>=0?missing:duel?goal.course:(route+1)%3
+  const news=ribbonNews(before,p)
+  const title=unlocked!==undefined?'New horse':explore?'The third bell':missing>=0?'Next course':duel?'Today’s duel':'Next ride'
+  $('nextTag').textContent=[title,news, p.book.duel>before.book.duel?'Duel won':''].filter(Boolean).join('  ·  ')
+  $('nextDetail').textContent=unlocked!==undefined?horses[unlocked].trait:explore?'Find the sketch at Oak Bridge and follow the bell.':
+   missing>=0&&!p.owned.includes(2)?'Finish a second course to unlock Flint.':
+   id===goal.course&&duel?'Finish ahead of '+rival.name+' on '+rival.mount+'.':'Try a clean run or beat your best time.'
+  $('continueRace').textContent=explore?'Follow the bell →':unlocked!==undefined?'Ride '+p.names[unlocked]+' · '+contracts.events[id]+' →':'Race '+contracts.events[id]+' →'
+  $('continueRace').onclick=()=>{
+   if(!panel.podium.open)return
+   leave()
+   if(explore){mystery.begin();return}
+   if(unlocked!==undefined)store.change(d=>{d.mount=unlocked})
+   void enter(id)
+  }
+ }
  panel.podium.oncancel=e=>{e.preventDefault();leave()}
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
  function reset(recover=false){
@@ -478,6 +506,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(race.player.delay===84)dust.reset()
    dust.burst(h,race.events[0],rideTime(1))
    if(t%60===0&&t<=0)audio.startTone(t===0)
+   if(t===46&&!race.tour&&route===featured(raceDay).course&&store.p.book.duel<raceDay)panel.message('Today · Beat '+riders[featured(raceDay).rival].name,t)
    if(t===1&&race.call.strong&&!flyTriggered){flyTriggered=true;audio.cue('fly')}
    if(laps>1&&!hadLapBell&&race.player.s>=lap){hadLapBell=true;audio.cue('finalLap')}
    if(race.player.splits.length>lastSplitCount){
@@ -520,14 +549,17 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   dust.burst(h,events,rideTime(1))
   if(mystery.on)mystery.tick()
   if(!mystery.on&&lookout.update(h,view.yaw))audio.chime()
-  const lastStage=trail.next
+  const beforeTrail=store.p,lastStage=trail.next
   const milestone=mystery.on?'':trail.advance(h,prev)
   if(lastStage!==trail.next||trail.complete){
    if(!trail.complete&&lastStage!==trail.next)audio.cue('bond')
    store.change(p=>{
     bond(p,trail.complete?5:lastStage)
     if(!mystery.on&&trail.next===3){p.ground='mill';p.posts|=2}
-    if(!mystery.on&&trail.complete)p.ground='rise'
+    if(!mystery.on&&trail.complete){
+     p.ground='rise';p.book.home++;p.book.trail=Math.max(p.book.trail,trail.clean)
+     stamp(p)
+    }
    })
   }
   if(milestone&&!trail.complete)ui.say(milestone,1.2)
@@ -547,7 +579,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(e.type==='splash')ui.say('Splash   ·   Jump to keep speed',1.7)
    if(e.type==='brush')ui.say('Brushed   ·   Duck a little earlier',1.7)
    if(debug)record.push(e)
-   if(e.type==='refuse')ui.say(e.foot==='jump'?(usesTouch()?'Stopped   ·   Back up or reset in Pause':'Stopped   ·   Back up or press '+keyName('KeyT')+' to retry'):'Easy   ·   Back up or turn away')
+   if(e.type==='refuse')ui.say(e.foot==='jump'?(usesTouch()?'Stopped   ·   Tap Return to trail':'Stopped   ·   Back up or press '+keyName('KeyT')+' to retry'):'Easy   ·   Back up or turn away')
   }
   events.length=0
   if(trail.complete){
@@ -555,6 +587,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    hadLock=false
    if(document.pointerLockElement)document.exitPointerLock()
    $('homeScore').textContent=Math.round(trailLength)+' m route   ·   '+trail.clean+' / 8 clean passes'
+   $('trailPrize').textContent=ribbonNews(beforeTrail,store.p)||'Best trail · '+store.p.book.trail+' / 8 clean'
+   $('homeNext').textContent=store.p.owned.includes(1)?'Five rivals await at Red Sail. Open the valley map for today’s duel.':'Finish your first race in any place to unlock Alba, the Royal White.'
    $('destination').textContent='Stable Rise'
    audio.finish(1,true)
    audio.setMute(audio.muted,true,true)
@@ -564,6 +598,19 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  const diagnostics={store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
+ // Teach only the immediate action. Hazard cues and active messages have priority.
+ function guidance(){
+  if(mystery.on||trail.next||h.distance>38)return ''
+  const {book,sequence,seals}=store.p
+  if(book.days||sequence||seals.length){
+   if(h.distance>1)return ''
+   const next=featured()
+   return book.duel<dayNumber()?'Valley map · Challenge '+riders[next.rival].name+' at '+contracts.events[next.course]:'Valley map · See your ride record'
+  }
+  if(h.distance<2)return usesTouch()?'Push the stick toward Oak Bridge':'Hold '+keyName('KeyW')+' to ride to Oak Bridge'
+  if(h.distance<16)return 'Follow the gold arrow to the mill and back'
+  return usesTouch()?'Tap Jump at the pool':keyName('Space')+' · Jump the pool'
+ }
  let applied=-1
  renderer.setAnimationLoop(now=>{
   if(gl.isContextLost()||session.paused||panel.podium.open||map.book.open||ui.home.open)return
@@ -597,7 +644,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    $('quest').hidden=riding&&(trail.next>1||Math.abs(h.z+83)>18||h.speed>5)
    environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
    effects.update(frame,time)
-   ui.update(h,now,lookout.caption(h))
+   ui.update(h,now,lookout.caption(h),guidance())
    if(mystery.on)mystery.draw(view.camera.position,elapsed)
   }
   if(applied!==store.p.revision){
@@ -624,11 +671,14 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    const result=race.result,old=store.p
    store.change(p=>{
     if(!settle(p,raceNumber,route,result.place,result.ticks))return false
+    recordRace(p,route,result,raceDay)
+    if(!old.best[route]||result.ticks<old.best[route])p.book.traces[route]=race!.trace.encode()
     if(route===contracts.challenge.event&&result.order.indexOf(0)<result.order.indexOf(contracts.challenge.rival))p.challenge=true
    })
    const unlock=(store.p.owned.length>old.owned.length?' · '+store.p.names[store.p.owned.at(-1)!]+' unlocked':'')+(store.p.challenge&&!old.challenge?' · Mara beaten':'')
    yard.warning()
    audio.finish(result.place,race.tour)
+   suggestRide(old)
    panel.settle(race,old.best[route],store.p.xp,store.p.names[store.p.mount],unlock,old.medals[route],store.p.sequence);clear();audio.setMute(audio.muted,true,true)
    changed()
   }

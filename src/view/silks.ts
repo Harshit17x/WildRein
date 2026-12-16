@@ -14,7 +14,7 @@ const hair=[0x4b3122,0x211315,0x4b2417,0xbb6127,0x221914,0x372124]
 const boot=0x261b20,gold=0xebad54
 // Rigid attachments share one dynamic matrix palette per rider. Curved profiles give
 // the torso, helmet and folded clothing independent silhouettes without separate draws.
-function uniform(id:number,low:boolean){
+function uniform(id:number,low:boolean,articulated:boolean){
  const {silk,trim}=riders[id],skin=skins[id],thread=hair[id]
  const geo:T.BufferGeometry[]=[]
  let slot=0
@@ -137,7 +137,7 @@ function uniform(id:number,low:boolean){
   if(!low)sleeve(trim,.073,.072,.52,.58)
   slot++;sleeve(silk,.064,.042);sleeve(trim,.051,.047,.77,.85)
   ball(silk,0,.025,0,.063,.2,.064)
-  if(id!==0)ball(boot,0,.98,0,.049,.168,.052)
+  if(!articulated)ball(boot,0,.98,0,.049,.168,.052)
   slot++;sleeve(pants,.105,.069);ball(pants,0,.114,0,.106,.223,.102);ball(pants,0,.88,0,.075,.185,.077)
   if(!low)sleeve(silk,.093,.09,.27,.32)
   slot++;sleeve(boot,.076,.044);ball(boot,0,.19,0,.076,.18,.074);sleeve(0x563523,.084,.083,.10,.22)
@@ -149,14 +149,14 @@ function uniform(id:number,low:boolean){
    ball(0x593524,0,-.01,-.103,.047,.038,.061)
    part(new T.BoxGeometry(.096,.008,.185),0x774327,0,-.035,-.036,0,.08)
   }
-  if(id===0)continue // Player wears the articulated gloves and continuous reins.
+  if(articulated)continue // Player wears the articulated gloves and continuous reins.
   slot+=2 // skip the leathers and iron already on the mount
   sleeve(0x34201b,.009,.008)
   slot=s<0?18:19;sleeve(0x34201b,.008,.008)
  }
  return mergeGeometries(geo)
 }
-export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
+export function silks(root:T.Group,b:Record<string,T.Bone>,id:number,pace=false){
  const palette=Array.from({length:21},()=>new T.Matrix4())
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  mat.customProgramCacheKey=()=>'silks-v1'
@@ -166,7 +166,8 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
    .replace('#include <beginnormal_vertex>','mat3 limb=mat3(rig[int(joint)]);vec3 objectNormal=normalize(limb*(normal/vec3(1.,max(0.00001,dot(limb[1],limb[1])),1.)));')
    .replace('#include <begin_vertex>','vec3 transformed=(rig[int(joint)]*vec4(position,1.)).xyz;')
  }
- const near=uniform(id,false),far=uniform(id,true)
+ const articulated=id===0&&!pace
+ const far=uniform(id,true,articulated),near=pace?far:uniform(id,false,articulated)
  const mesh=new T.Mesh(near,mat)
  // The visible pose and the sunlight pass use the same limb transforms.
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
@@ -179,7 +180,7 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number){
  mesh.visible=id!==0
  mesh.name=riders[id].name+' • silks';mesh.frustumCulled=false;root.add(mesh)
  const action=reinMotion()
- const hands=id===0?[-1,1].map(side=>{
+ const hands=articulated?[-1,1].map(side=>{
   const link=reinHand(side,true)
   link.dress(0,0xb1804e)
   mesh.add(link.grip,link.ribbon)

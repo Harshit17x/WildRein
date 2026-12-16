@@ -74,12 +74,13 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <dialog id="home" aria-labelledby="homeTitle">
  <div class="caps">Stable Rise &nbsp; / &nbsp; Trail complete</div>
  <h1 id="homeTitle">Welcome home</h1>
- <p id="homeScore"></p>
+ <p id="homeScore"></p><div id="trailPrize"></div><p id="homeNext"></p>
  <button id="homeRace">Race Red Sail Sprint &nbsp; →</button>
  <footer><button id="homeMap">Valley map</button><button id="homeStable">Stable</button><button id="homeAgain">Ride again</button></footer>
  </dialog>`)
  const stats=$('rideStats'),meter=$('stamina'),fill=$('fill'),percent=$('percent'),tired=$('tired')
  const speed=$('speed'),gait=$('gait')
+ let retry=false
  let previous=-1,lastGait='',lastState='',lastListenSign=0,lastListenMsg=''
  function instruments(h:RideState){
   if(captionUntil&&performance.now()>=captionUntil){$('soundText').textContent='';captionUntil=0}
@@ -116,15 +117,17 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  function say(s:string,seconds=2){
   $('toast').textContent=s;until=performance.now()+seconds*1000
  }
- function reset(){$('soundText').textContent='';$('listen').textContent='';lastTime=-1;last='';announced='';lastGait='';lastState='';lastListenSign=0;lastListenMsg='';arrowInit=false;setWaypointArrow(0);say('')}
- function update(h:RideState,now:number,caption=''){
+ function reset(){retry=false;$('soundText').textContent='';$('listen').textContent='';lastTime=-1;last='';announced='';lastGait='';lastState='';lastListenSign=0;lastListenMsg='';arrowInit=false;setWaypointArrow(0);say('')}
+ function update(h:RideState,now:number,caption='',guide=''){
   if(now-lastTime<55)return
   lastTime=now
   const {turn,name,distance,lost,delta}=trail.guidance(h)
   if(last!==name){$('destination').textContent=name;last=name}
   $('distance').textContent=Math.round(distance)+' m'
   setWaypointArrow(distance>=3?delta:null)
-  if($('rejoin').hidden===lost)$('rejoin').hidden=!lost
+  if(h.refusal>0)retry=true
+  else if(Math.abs(h.speed)>1)retry=false
+  $('rejoin').hidden=!(lost||retry)
   if($('direction').textContent!==turn)$('direction').textContent=turn
   $('tips').classList.toggle('away',h.distance>28)
   const cue=approach(h),toast=$('toast')
@@ -150,7 +153,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
    }
   }else{
    if(!h.speed||h.brushed||h.gather)announced=''
-   if(now>=until)toast.textContent=h.exhausted?'Time a jump or duck · Ease sprint':''
+   if(now>=until)toast.textContent=h.exhausted?'Ease sprint to recover':guide
   }
   toast.classList.toggle('ready',!!action)
   $('jump').classList.toggle('ready',action==='jump')
