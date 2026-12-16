@@ -28,6 +28,22 @@ for(const touch of [false,true])test('Split Rail recovery at compact size, touch
    const retry=page.locator(attempt===1?'#rejoin':'#steady')
    await expect(retry).toBeVisible()
    if(attempt===2){
+    const original=page.viewportSize()!
+    for(const [width,height] of [[800,450],[821,462],[907,510],[1077,606],[1080,607],[1216,684],[1280,720],[1366,768],[1536,864],[1920,1080]]){
+     await page.setViewportSize({width,height})
+     const collisions=await page.evaluate(()=>{
+      const panel=document.querySelector('#trailHelp')!.getBoundingClientRect()
+      const issues:string[]=[]
+      if(panel.x<0||panel.y<0||panel.right>innerWidth||panel.bottom>innerHeight)issues.push('panel clipped')
+      for(const el of document.querySelectorAll('header,nav,#rideStats,#stick,#sprint,#jump,#duck,#visit,#quest,#raceEntry,#valleyMap')){
+       const b=el.getBoundingClientRect()
+       if(Math.min(panel.right,b.right)>Math.max(panel.x,b.x)&&Math.min(panel.bottom,b.bottom)>Math.max(panel.y,b.y))issues.push(el.id||el.tagName)
+      }
+      return issues
+     })
+     expect(collisions,width+'px').toEqual([])
+    }
+    await page.setViewportSize(original)
     await page.screenshot({path:'review/P09.2/rail-'+(touch?'touch':'keyboard')+'.jpg',quality:90})
     expect(await page.evaluate(()=>{const t=(window as any).rideReview.trail;return [t.clean,t.next]})).toEqual([0,1])
    }

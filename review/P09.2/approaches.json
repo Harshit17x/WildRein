@@ -1,0 +1,380 @@
+[
+  {
+    "fps": 30,
+    "sprint": false,
+    "lag": 0,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 30,
+    "sprint": false,
+    "lag": 100,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 30,
+    "sprint": false,
+    "lag": 200,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 30,
+    "sprint": false,
+    "lag": 300,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 30,
+    "sprint": false,
+    "lag": 350,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 30,
+    "sprint": false,
+    "lag": 400,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 30,
+    "sprint": false,
+    "lag": 500,
+    "clean": 1,
+    "completed": false,
+    "stopped": true,
+    "seconds": 16.83
+  },
+  {
+    "fps": 30,
+    "sprint": true,
+    "lag": 0,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 58.55
+  },
+  {
+    "fps": 30,
+    "sprint": true,
+    "lag": 100,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.47
+  },
+  {
+    "fps": 30,
+    "sprint": true,
+    "lag": 200,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.15
+  },
+  {
+    "fps": 30,
+    "sprint": true,
+    "lag": 300,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 55.47
+  },
+  {
+    "fps": 30,
+    "sprint": true,
+    "lag": 350,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.07
+  },
+  {
+    "fps": 30,
+    "sprint": true,
+    "lag": 400,
+    "clean": 5,
+    "completed": false,
+    "stopped": true,
+    "seconds": 44.65
+  },
+  {
+    "fps": 30,
+    "sprint": true,
+    "lag": 500,
+    "clean": 1,
+    "completed": false,
+    "stopped": true,
+    "seconds": 14.62
+  },
+  {
+    "fps": 60,
+    "sprint": false,
+    "lag": 0,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 60,
+    "sprint": false,
+    "lag": 100,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 60,
+    "sprint": false,
+    "lag": 200,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 60,
+    "sprint": false,
+    "lag": 300,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 60,
+    "sprint": false,
+    "lag": 350,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 60,
+    "sprint": false,
+    "lag": 400,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 60,
+    "sprint": false,
+    "lag": 500,
+    "clean": 1,
+    "completed": false,
+    "stopped": true,
+    "seconds": 16.85
+  },
+  {
+    "fps": 60,
+    "sprint": true,
+    "lag": 0,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 58.55
+  },
+  {
+    "fps": 60,
+    "sprint": true,
+    "lag": 100,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.45
+  },
+  {
+    "fps": 60,
+    "sprint": true,
+    "lag": 200,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.15
+  },
+  {
+    "fps": 60,
+    "sprint": true,
+    "lag": 300,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 55.1
+  },
+  {
+    "fps": 60,
+    "sprint": true,
+    "lag": 350,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.08
+  },
+  {
+    "fps": 60,
+    "sprint": true,
+    "lag": 400,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.8
+  },
+  {
+    "fps": 60,
+    "sprint": true,
+    "lag": 500,
+    "clean": 1,
+    "completed": false,
+    "stopped": true,
+    "seconds": 14.62
+  },
+  {
+    "fps": 120,
+    "sprint": false,
+    "lag": 0,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 120,
+    "sprint": false,
+    "lag": 100,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 120,
+    "sprint": false,
+    "lag": 200,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 120,
+    "sprint": false,
+    "lag": 300,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 120,
+    "sprint": false,
+    "lag": 350,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 120,
+    "sprint": false,
+    "lag": 400,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 63.97
+  },
+  {
+    "fps": 120,
+    "sprint": false,
+    "lag": 500,
+    "clean": 1,
+    "completed": false,
+    "stopped": true,
+    "seconds": 16.85
+  },
+  {
+    "fps": 120,
+    "sprint": true,
+    "lag": 0,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 58.55
+  },
+  {
+    "fps": 120,
+    "sprint": true,
+    "lag": 100,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.45
+  },
+  {
+    "fps": 120,
+    "sprint": true,
+    "lag": 200,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.15
+  },
+  {
+    "fps": 120,
+    "sprint": true,
+    "lag": 300,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 55.1
+  },
+  {
+    "fps": 120,
+    "sprint": true,
+    "lag": 350,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.08
+  },
+  {
+    "fps": 120,
+    "sprint": true,
+    "lag": 400,
+    "clean": 8,
+    "completed": true,
+    "stopped": false,
+    "seconds": 56.8
+  },
+  {
+    "fps": 120,
+    "sprint": true,
+    "lag": 500,
+    "clean": 1,
+    "completed": false,
+    "stopped": true,
+    "seconds": 14.62
+  }
+]

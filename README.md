@@ -1,10 +1,14 @@
 # Wildrein  /  Beyond the Saddle
 
-**Development build · Phase 9.1 · Rider journal**
+**Development build · Phase 9.2 · The first minute and the next ride**
 
-[Ride offline](output/Wildrein-Phase-9.1.html) · [Rider journal](review/P09.1/journal.jpg) · [Phase 9.1 research](docs/design/phase-9.1.md) · [Test report](docs/reports/P09.1.md)
+[Ride offline](output/Wildrein-Phase-9.2.html) · [Plan](docs/design/phase-9.2.md) · [Test report](docs/reports/P09.2.md) · [Previous build](output/Wildrein-Phase-9.1.html)
 
-Ride the opening trail or try a race straight away. Finish a race in any place to unlock Alba, then take her to the next course from the results. Open **Valley map → Rider journal** to choose a daily rival challenge, see your best rides or turn on the personal best ghost. A trail finish, completed race or new seal sketch earns a ribbon on each of your first seven riding days. Skipping a day keeps your collection intact.
+Watch for the gold cue as you approach an obstacle. If Sienna refuses the Split Rail, choose **Retry jump** to take another run. After a second refusal, **Steady approach** lines you up. You still choose when to jump.
+
+[Split Rail](review/P09.2/rail-keyboard.jpg) · [Welcome home](review/P09.2/finish.jpg) · [Race results](review/P09.2/podium.jpg) · [Rider journal](review/P09.2/journal.jpg)
+
+Ride the opening trail or try a race straight away. Finish a race in any place to unlock Alba. After Red Sail, take her to Two Banks for one lap or Millwheel for two. Open **Valley map → Rider journal** to choose a daily rival challenge, see your best rides or turn on the personal best ghost. A trail finish, completed race or new seal sketch earns a ribbon on each of your first seven riding days. Skipping a day keeps your collection intact.
 
 [Compare 12 views](review/Polish/index.html) · [Watch a race start](review/Polish/ride.mp4) · [Research and tests](docs/design/scene-polish.md)
 

@@ -1,0 +1,19 @@
+
+> wildrein@0.1.0 test:e2e
+> playwright test tests/audio.spec.ts tests/boot.spec.ts tests/neigh.spec.ts tests/valley.spec.ts
+
+
+Running 8 tests using 1 worker
+
+(node:20128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\audio.spec.ts:3:1 › a blocked worker keeps the first hoof and fills impact banks in slices (3.8s)
+  ok 2 tests\audio.spec.ts:18:1 › all 14 SFX banks, spatial mixer, stable/race/discovery cues run cleanly in WebAudio (4.1s)
+  ok 3 tests\boot.spec.ts:2:1 › nested production entry renders once, resizes and stays local (1.8s)
+  ok 4 tests\boot.spec.ts:13:1 › unsupported WebGL is explained (457ms)
+  ok 5 tests\neigh.spec.ts:27:1 › remapped call sounds once, pauses, returns to saddle and resets on a fresh grid (4.0s)
+  ok 6 tests\neigh.spec.ts:79:1 › muted mirrored touch and comfort view on all three grids, no action on a tour (6.9s)
+  ok 7 tests\valley.spec.ts:3:1 › a rejected meadow pack leaves the road, muted lookout and steering usable (9.6s)
+  ok 8 tests\valley.spec.ts:26:1 › local meadow tiles dispose on Safe and repopulate without duplicate meshes (2.7s)
+
+  8 passed (36.3s)

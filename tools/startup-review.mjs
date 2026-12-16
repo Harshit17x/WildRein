@@ -6,15 +6,20 @@ import assert from 'node:assert/strict'
 const server=await preview({base:'/perf92/',preview:{host:'127.0.0.1',port:0}})
 const b=await chromium.launch({channel:'chrome'})
 const runs=Number(process.argv[2]||1),report=[]
+const warm=process.argv[3]==='warm'
 try{
- for(let i=0;i<runs;i++)for(const slow of process.argv[3]==='quick'?[false]:[false,true]){
+ for(let i=0;i<runs;i++)for(const slow of (warm||process.argv[3]==='quick')?[false]:[false,true]){
   const p=await b.newPage({viewport:{width:907,height:510},deviceScaleFactor:1})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,160))})
   const cd=await p.context().newCDPSession(p)
   await cd.send('Network.enable')
-  await cd.send('Network.setCacheDisabled',{cacheDisabled:true})
+  if(warm){
+   await p.goto(server.resolvedUrls.local[0]+'?review')
+   await p.waitForFunction(()=>window.rideReview?.frames>=25)
+   await p.goto('about:blank')
+  }else await cd.send('Network.setCacheDisabled',{cacheDisabled:true})
   if(slow){
    await cd.send('Network.emulateNetworkConditions',{offline:false,latency:80,downloadThroughput:1250000,uploadThroughput:500000})
    await cd.send('Emulation.setCPUThrottlingRate',{rate:4})
@@ -34,6 +39,7 @@ try{
   const opening=await p.evaluate(()=>({
    valley:Math.round(performance.getEntriesByName('valley-ready')[0].startTime),
    ready:Math.round(rideReview.ms),keyToFrame:Math.round(t1),moving:Math.round(performance.now()-t0),
+   cached:performance.getEntriesByType('resource').filter(e=>e.transferSize===0&&e.decodedBodySize>0).length,
    longest:blocks.sort((a,b)=>b[1]-a[1]).slice(0,3)
   }))
   await p.keyboard.up('w')
@@ -47,6 +53,6 @@ try{
   assert.deepEqual(errors,[])
   report.push(row)
   await p.close()
-  await writeFile('review/P09.2/startup.json',JSON.stringify({browser:b.version(),report},null,2)+'\n')
+  await writeFile(warm?'review/P09.2/warm.json':'review/P09.2/startup.json',JSON.stringify({browser:b.version(),report},null,2)+'\n')
  }
 }finally{await b.close();await server.close()}

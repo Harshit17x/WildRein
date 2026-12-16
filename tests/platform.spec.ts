@@ -6,7 +6,10 @@ const events=(page:Page)=>page.evaluate(()=>(window as any).events)
 const requests=new WeakMap<Page,string[]>()
 const failures=new WeakMap<Page,string[]>()
 
-test.beforeEach(({page,baseURL})=>{
+test.beforeEach(async({page,baseURL})=>{
+ // The SDK route registered by each test below takes priority. Never send
+ // candidate traffic to the live portal, even if a URL changes unexpectedly.
+ await page.route(/^https?:/,route=>route.request().url().startsWith(baseURL!)?route.continue():route.abort())
  const errors:string[]=[],external:string[]=[]
  failures.set(page,errors);requests.set(page,external)
  page.on('pageerror',err=>errors.push(err.message))

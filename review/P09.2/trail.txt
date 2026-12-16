@@ -1,0 +1,21 @@
+
+> wildrein@0.1.0 test:e2e
+> playwright test tests/rail.spec.ts tests/opening.spec.ts tests/efforts.spec.ts tests/ui.spec.ts
+
+
+Running 10 tests using 1 worker
+
+(node:19024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\efforts.spec.ts:2:1 › first jump and duck using only the touch controls, with audio muted (21.2s)
+  ok  2 tests\efforts.spec.ts:31:1 › drag to look leaves the pointer free and X recenters it (3.8s)
+  ok  3 tests\opening.spec.ts:3:1 › home crossing freezes the ride, blocks dismissal and offers four deliberate exits (8.9s)
+  ok  4 tests\opening.spec.ts:44:1 › mill post and recovery both face the next gate, assistance is optional (6.8s)
+  ok  5 tests\rail.spec.ts:3:33 › Split Rail recovery at compact size, touch false (11.1s)
+  ok  6 tests\rail.spec.ts:3:33 › Split Rail recovery at compact size, touch true (11.7s)
+  ok  7 tests\ui.spec.ts:3:1 › desktop 907x510, compact 821x462 115% HUD, fonts, key remapping and ready cue (12.2s)
+  ok  8 tests\ui.spec.ts:109:1 › touch layouts at 800x450 and 640x360 with safe-area insets and clear Sprint/Map gap (4.1s)
+  ok  9 tests\ui.spec.ts:152:1 › Stable Rise: preview vs equipped, 18-char names, Pass 01 bond stitch, Pass 03 fitting tack (8.6s)
+  ok 10 tests\ui.spec.ts:203:1 › Third Bell listening note, Valley Map Explore vs Millwheel, Pause, and Pass 04 Podium laurel (26.7s)
+
+  10 passed (2.0m)

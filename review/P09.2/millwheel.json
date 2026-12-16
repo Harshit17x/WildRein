@@ -1,0 +1,218 @@
+[
+  {
+    "breed": 0,
+    "pattern": "alternating",
+    "count": 32,
+    "wins": 12,
+    "clears": 6,
+    "seconds": 182.85,
+    "passes": 6.25
+  },
+  {
+    "breed": 0,
+    "pattern": "rhythm",
+    "count": 32,
+    "wins": 32,
+    "clears": 12,
+    "seconds": 175.88,
+    "passes": 2.44
+  },
+  {
+    "breed": 0,
+    "pattern": "steady",
+    "count": 32,
+    "wins": 32,
+    "clears": 12,
+    "seconds": 178.69,
+    "passes": 2.97
+  },
+  {
+    "breed": 0,
+    "pattern": "missOne",
+    "count": 32,
+    "wins": 30,
+    "clears": 11,
+    "seconds": 179.38,
+    "passes": 3.78
+  },
+  {
+    "breed": 0,
+    "pattern": "clean",
+    "count": 32,
+    "wins": 0,
+    "clears": 12,
+    "seconds": 188.02,
+    "passes": 2.16
+  },
+  {
+    "breed": 0,
+    "pattern": "cruise",
+    "count": 32,
+    "wins": 0,
+    "clears": 0,
+    "seconds": 196.25,
+    "passes": 3.16
+  },
+  {
+    "breed": 1,
+    "pattern": "alternating",
+    "count": 8,
+    "wins": 5,
+    "clears": 6,
+    "seconds": 181.84,
+    "passes": 5.63
+  },
+  {
+    "breed": 1,
+    "pattern": "rhythm",
+    "count": 8,
+    "wins": 8,
+    "clears": 12,
+    "seconds": 174.42,
+    "passes": 2.13
+  },
+  {
+    "breed": 1,
+    "pattern": "steady",
+    "count": 8,
+    "wins": 8,
+    "clears": 12,
+    "seconds": 177.15,
+    "passes": 2.63
+  },
+  {
+    "breed": 1,
+    "pattern": "missOne",
+    "count": 8,
+    "wins": 8,
+    "clears": 11,
+    "seconds": 177.93,
+    "passes": 4
+  },
+  {
+    "breed": 1,
+    "pattern": "clean",
+    "count": 8,
+    "wins": 0,
+    "clears": 12,
+    "seconds": 188.03,
+    "passes": 2.5
+  },
+  {
+    "breed": 1,
+    "pattern": "cruise",
+    "count": 8,
+    "wins": 0,
+    "clears": 0,
+    "seconds": 196.26,
+    "passes": 3.13
+  },
+  {
+    "breed": 2,
+    "pattern": "alternating",
+    "count": 8,
+    "wins": 2,
+    "clears": 6,
+    "seconds": 183.34,
+    "passes": 5.88
+  },
+  {
+    "breed": 2,
+    "pattern": "rhythm",
+    "count": 8,
+    "wins": 8,
+    "clears": 12,
+    "seconds": 176.47,
+    "passes": 2.88
+  },
+  {
+    "breed": 2,
+    "pattern": "steady",
+    "count": 8,
+    "wins": 8,
+    "clears": 12,
+    "seconds": 179.25,
+    "passes": 3.25
+  },
+  {
+    "breed": 2,
+    "pattern": "missOne",
+    "count": 8,
+    "wins": 7,
+    "clears": 11,
+    "seconds": 179.92,
+    "passes": 4.38
+  },
+  {
+    "breed": 2,
+    "pattern": "clean",
+    "count": 8,
+    "wins": 0,
+    "clears": 12,
+    "seconds": 188.02,
+    "passes": 2.25
+  },
+  {
+    "breed": 2,
+    "pattern": "cruise",
+    "count": 8,
+    "wins": 0,
+    "clears": 0,
+    "seconds": 196.25,
+    "passes": 2.63
+  },
+  {
+    "breed": 3,
+    "pattern": "alternating",
+    "count": 8,
+    "wins": 2,
+    "clears": 6,
+    "seconds": 182.85,
+    "passes": 5.75
+  },
+  {
+    "breed": 3,
+    "pattern": "rhythm",
+    "count": 8,
+    "wins": 8,
+    "clears": 12,
+    "seconds": 175.88,
+    "passes": 2.25
+  },
+  {
+    "breed": 3,
+    "pattern": "steady",
+    "count": 8,
+    "wins": 8,
+    "clears": 12,
+    "seconds": 178.69,
+    "passes": 2.75
+  },
+  {
+    "breed": 3,
+    "pattern": "missOne",
+    "count": 8,
+    "wins": 8,
+    "clears": 11,
+    "seconds": 179.38,
+    "passes": 3.5
+  },
+  {
+    "breed": 3,
+    "pattern": "clean",
+    "count": 8,
+    "wins": 0,
+    "clears": 12,
+    "seconds": 188.02,
+    "passes": 2.25
+  },
+  {
+    "breed": 3,
+    "pattern": "cruise",
+    "count": 8,
+    "wins": 0,
+    "clears": 0,
+    "seconds": 196.25,
+    "passes": 2.63
+  }
+]

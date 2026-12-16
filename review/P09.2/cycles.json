@@ -1,0 +1,774 @@
+[
+  {
+    "quality": "auto",
+    "cycles": [
+      {
+        "race": {
+          "geometries": 94,
+          "textures": 19,
+          "shadows": true,
+          "programs": 38,
+          "calls": 62,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "stable": {
+          "geometries": 115,
+          "textures": 22,
+          "shadows": true,
+          "programs": 48,
+          "calls": 21,
+          "median": 16.7,
+          "p95": 33.5
+        },
+        "river": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 55,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 17
+        },
+        "valley": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 55,
+          "calls": 86,
+          "median": 16.7,
+          "p95": 50
+        }
+      },
+      {
+        "race": {
+          "geometries": 126,
+          "textures": 24,
+          "shadows": true,
+          "programs": 55,
+          "calls": 61,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 33.5
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 16.7,
+          "p95": 33.4
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 63,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 17
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 16.8,
+          "p95": 66.5
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 61,
+          "median": 16.7,
+          "p95": 33.1
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 17
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 16.7,
+          "p95": 33.7
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 62,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 33.4
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 16.7,
+          "p95": 33.3
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 61,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 33.5
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 17.1
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 16.7,
+          "p95": 66.7
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 62,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 17
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 33.2,
+          "p95": 83.4
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 63,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 16.7,
+          "p95": 33.1
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 63,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 49.9
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 33.3
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 16.7,
+          "p95": 66.6
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 62,
+          "median": 16.7,
+          "p95": 17.1
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 22,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "river": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 32,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "valley": {
+          "geometries": 130,
+          "textures": 24,
+          "shadows": true,
+          "programs": 56,
+          "calls": 86,
+          "median": 16.7,
+          "p95": 66.8
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "quality": "safe",
+    "cycles": [
+      {
+        "race": {
+          "geometries": 92,
+          "textures": 15,
+          "shadows": false,
+          "programs": 47,
+          "calls": 39,
+          "median": 16.8,
+          "p95": 33.6
+        },
+        "stable": {
+          "geometries": 105,
+          "textures": 18,
+          "shadows": false,
+          "programs": 57,
+          "calls": 14,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "river": {
+          "geometries": 116,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 17
+        },
+        "valley": {
+          "geometries": 116,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.7,
+          "p95": 33.3
+        }
+      },
+      {
+        "race": {
+          "geometries": 116,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 37,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.7,
+          "p95": 66.5
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 39,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.6,
+          "p95": 16.8
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.8,
+          "p95": 49.9
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 37,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 17
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.6,
+          "p95": 33.3
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 38,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.7,
+          "p95": 50.1
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 37,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.7,
+          "p95": 50
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 38,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.7,
+          "p95": 33.3
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 33.3
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.7,
+          "p95": 50.1
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 39,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.7,
+          "p95": 33.4
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.7,
+          "p95": 33.4
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 39,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.7,
+          "p95": 16.9
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.7,
+          "p95": 16.9
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 37,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 15,
+          "median": 16.7,
+          "p95": 17
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 20,
+          "median": 16.6,
+          "p95": 17.1
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 64,
+          "calls": 66,
+          "median": 16.7,
+          "p95": 66.5
+        }
+      }
+    ],
+    "errors": []
+  }
+]

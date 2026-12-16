@@ -1,0 +1,52 @@
+{
+  "viewport": "1280x720",
+  "quality": "balanced",
+  "tick": 385,
+  "frames": 90,
+  "samples": [
+    {
+      "name": "no ghost",
+      "visible": false,
+      "calls": 62,
+      "triangles": 386840,
+      "geometries": 97,
+      "textures": 19,
+      "programs": 37,
+      "medianMs": 16.899999998509884,
+      "p95Ms": 20.399999998509884
+    },
+    {
+      "name": "ghost",
+      "visible": true,
+      "calls": 64,
+      "triangles": 393130,
+      "geometries": 98,
+      "textures": 20,
+      "programs": 39,
+      "medianMs": 18.699999999254942,
+      "p95Ms": 21.300000000745058
+    },
+    {
+      "name": "12 toggles",
+      "visible": true,
+      "calls": 64,
+      "triangles": 393130,
+      "geometries": 98,
+      "textures": 20,
+      "programs": 39,
+      "medianMs": 17.400000002235174,
+      "p95Ms": 22.399999998509884
+    },
+    {
+      "name": "off",
+      "visible": false,
+      "calls": 62,
+      "triangles": 386840,
+      "geometries": 98,
+      "textures": 20,
+      "programs": 39,
+      "medianMs": 17.099999997764826,
+      "p95Ms": 24.100000001490116
+    }
+  ]
+}

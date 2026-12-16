@@ -1,0 +1,20 @@
+
+> wildrein@0.1.0 test:e2e
+> playwright test tests/journal.spec.ts tests/rail.spec.ts tests/sprint.spec.ts
+
+
+Running 9 tests using 1 worker
+
+(node:10756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\journal.spec.ts:23:1 › new rider earns a color, rides Alba in the next event and keeps both across reload (15.1s)
+  ok 2 tests\journal.spec.ts:53:1 › pace horse is optional, survives a reload and stays out of the six-horse field (10.2s)
+  ok 3 tests\journal.spec.ts:91:1 › a midnight finish counts for the duel at the starting gate (6.5s)
+  ok 4 tests\journal.spec.ts:108:1 › touch journal advances on later dates without breaking on skipped days (13.8s)
+  ok 5 tests\rail.spec.ts:3:33 › Split Rail recovery at compact size, touch false (11.5s)
+  ok 6 tests\rail.spec.ts:3:33 › Split Rail recovery at compact size, touch true (11.1s)
+  ok 7 tests\sprint.spec.ts:5:1 › the sprint stays local, pauses, recovers, changes settings and returns to the valley (11.9s)
+  ok 8 tests\sprint.spec.ts:34:1 › single settlement, rematch and exit at the finish (5.2s)
+  ok 9 tests\sprint.spec.ts:74:1 › small touch player can race and jump using the pad with muted audio (19.0s)
+
+  9 passed (1.8m)

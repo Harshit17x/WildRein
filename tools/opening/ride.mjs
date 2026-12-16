@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 const which=process.argv[2]||'chrome'
 const browser=await chromium.launch({channel:which})
-const touch=which==='msedge'
+const touch=which==='msedge'||process.argv.includes('--touch')
 const dir='review/P09.2/',prefix=dir+(touch?'touch-':'')
 try{
  const page=await browser.newPage({offline:true,hasTouch:touch,viewport:touch?{width:800,height:450}:{width:1152,height:648}})
