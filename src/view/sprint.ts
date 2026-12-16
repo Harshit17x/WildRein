@@ -1,3 +1,4 @@
+import {raceClay} from './soil.ts'
 import * as T from 'three'
 import {shadowFollow} from './sun.ts'
 import {point,lap as finish,route,local,station,gates,obstacles,anchors} from '../race/course.ts'
@@ -28,18 +29,7 @@ function landscape(scene:T.Scene,maps:Maps){
   const vary='varying vec3 road; varying vec3 local;\n'
   shader.vertexShader=vary+'attribute vec3 stripe;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nroad=stripe;local=position;')
   shader.fragmentShader=vary+'uniform sampler2D grit;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-   vec3 soil=texture2D(grit,local.xz*.155).rgb;
-   float grain=texture2D(grit,local.xz*.028).g-.65;
-   float d=abs(road.x+.153*sin(.34*road.y)+.11*grain);
-   float margin=1.-smoothstep(-.52,.66,d-road.z+grain*1.72+soil.r-.68);
-   float lane=1.-smoothstep(.18,.59,abs(mod(d+.15,3.)-1.5));
-   vec3 clay=mix(vec3(.45,.22,.117),vec3(.81,.52,.292),.4+.47*lane+grain*.63);
-   float wheel=pow(max(0.,cos(road.x*15.+sin(road.y*.81))),13.);
-   clay*=.47+soil*.82-.034*wheel;
-   float soilPatch=texture2D(grit,local.xz*.064).g;
-   float shade=1.-.28*smoothstep(.52,.85,soilPatch)*smoothstep(2.,6.,d);
-   shade*=1.-.24*smoothstep(5.4,8.,d)*(1.-smoothstep(8.,13.,d));
-   shade*=1.-.16*smoothstep(.3,.9,sin(road.y*.56+road.x*.43))*smoothstep(3.,6.,d);
+   ${raceClay}
    vec3 grass=vColor.rgb*(.92+.18*soil.r+.71*grain);
    float line=min(abs(road.y),abs(road.y-`+finish.toFixed(2)+`));
    vec3 dye=mix(clay,vec3(.92,.78,.54),1.-smoothstep(.06,.18,line));

@@ -51,10 +51,10 @@ export async function mareAsset(){
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.20*fibre+.07*patchF,.24,.89);')
   }
  })
- return {scene,animations}
+ return {scene,animations,grain}
 }
 
-export function mount(parent:T.Scene|T.Group,asset:Awaited<ReturnType<typeof mareAsset>>,saddle=true){
+export function mount(parent:T.Scene|T.Group,asset:Pick<Awaited<ReturnType<typeof mareAsset>>,'scene'>,saddle=true){
  const root=new T.Group(),model=clone(asset.scene)
  parent.add(root);root.add(model)
  // SkeletonUtils deep-clones a skeleton per primitive. Use one palette per horse

@@ -2,7 +2,6 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {mareAsset,mount} from './horse.ts'
 import {riders} from '../race/opponent.ts'
-import {hoofDust} from './hoofDust.ts'
 import {silks} from './silks.ts'
 import type {Sprint} from '../race/race.ts'
 import type {RideState} from '../ride/horse.ts'
@@ -51,7 +50,6 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
  const dust=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:
   'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.115,.053,.014,.59*(1.-smoothstep(.03,1.,dot(v,v))));}'})
- const trail=hoofDust(scene)
  const plane=new T.CircleGeometry(1,18).rotateX(-Math.PI*.5)
  const support=new T.Mesh(plane,dust)
  support.visible=false;scene.add(support)
@@ -106,7 +104,7 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    support.rotation.set(Math.atan(station(race.player.s).slope),-player.yaw,0,'YXZ')
    support.position.set(player.x-s*.44,player.y+.029,player.z+c*.44)
   }
-  count++;trail.draw((race.tick+alpha)/60)
+  count++
   for(const [i,row] of crew.entries()){
    const e=race.pack[i+1],a=e.prev,b=e.h
    const {m,rider,versions,contact,mesh,state}=row
@@ -130,5 +128,5 @@ export function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType<typeo
    rider(state,time,race.pack,e,far)
   }
  }
- return {draw,crew,burst:trail.burst}
+ return {draw,crew}
 }

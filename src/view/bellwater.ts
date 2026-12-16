@@ -1,3 +1,4 @@
+import {shoreClay} from './soil.ts'
 import * as T from 'three'
 import {shadowFollow} from './sun.ts'
 import {Batch,meshData,randomSource} from './geometry.ts'
@@ -82,10 +83,7 @@ function shore(scene:T.Scene,maps:Maps){
   s.uniforms.grit={value:maps.grit}
   s.vertexShader='attribute float edge;varying vec3 loc;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nloc=vec3(position.xz,edge);')
   s.fragmentShader='uniform sampler2D grit;varying vec3 loc;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-   vec3 grain=texture2D(grit,loc.xy*.143).rgb;
-   float stain=texture2D(grit,loc.xy*.034).g-.64;
-   float d=min(loc.z,loc.y*.96)+1.85*stain+.62*(grain.r-.67);
-   vec3 path=vec3(.59,.329,.191)*(.79+.17*cos(d*3.)+.37*stain);
+   ${shoreClay}
    diffuseColor.rgb*=mix(path,vColor.rgb,smoothstep(1.97,3.38,d))*(.23+grain*1.09+stain*.77);
   `)
  }

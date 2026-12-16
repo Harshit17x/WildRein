@@ -24,13 +24,19 @@ export function horse(x=0,z=0,yaw=0){
 }
 export type RideState=ReturnType<typeof horse>
 const move=(a:number,b:number,d:number)=>a+clamp(b-a,-d,d)
+// Bind offsets of the four soles, plus the same stride reach used by the leg solver.
+export function hoofPoint(h:RideState,id:Foot){
+ const fore=id[1]==='F'
+ const d=(fore?.598:-.668)+sampleFoot(id,h.gait,h.speed,h.lead,h.cycle).f
+ const w=(id[0]==='L'?-1:1)*(fore?.175:.185)
+ const s=Math.sin(h.yaw),c=Math.cos(h.yaw)
+ return {x:h.x+s*d+c*w,z:h.z-c*d+s*w}
+}
 function emit(h:RideState,events:RideEvent[],type:RideEvent['type'],foot=''){
  let surface=h.surface
  if(type==='hoof'&&!h.racing&&!h.river){
-  const id=foot.slice(0,2) as Foot,fore=id[1]==='F'
-  const d=(fore?.598:-.668)+sampleFoot(id,h.gait,h.speed,h.lead,h.cycle).f
-  const w=(id[0]==='L'?-1:1)*(fore?.175:.185)
-  surface=materialAt(h.x+Math.sin(h.yaw)*d+Math.cos(h.yaw)*w,h.z-Math.cos(h.yaw)*d+Math.sin(h.yaw)*w)
+  const {x,z}=hoofPoint(h,foot.slice(0,2) as Foot)
+  surface=materialAt(x,z)
  }
  events.push({type,tick:h.tick,foot,surface,speed:h.speed})
 }

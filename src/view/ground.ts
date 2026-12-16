@@ -1,3 +1,4 @@
+import {valleyClay} from './soil.ts'
 import * as T from 'three'
 import {B,F,roadDistance,halfDeck,trailX,trailWidth,ease,terrain} from '../world/surface.ts'
 import {cellIds,columns,bypass,chunk,survey} from '../world/land.ts'
@@ -13,21 +14,9 @@ export function ground(scene:T.Scene,maps:Maps){
   shader.vertexShader=vary+'attribute vec4 track;\n'+shader.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\np=position;road=track;')
   shader.fragmentShader=vary+'uniform sampler2D grit,shadeTex;\n'+shadeUV+shader.fragmentShader.replace('#include <color_fragment>',`
-   vec2 xz=p.xz;
-   vec3 soil=texture2D(grit,xz*.155).rgb;
-   float broad=texture2D(grit,xz*.032).g-.675;
-   float shade=pow(texture2D(shadeTex,shadowUv(p)).r,1.9);
-   float fringe=(soil.r-.66)*.98+broad*1.68;
-   float d=abs(road.x+.145*sin(p.z*.32)+fringe*.29);
-   float main=1.-smoothstep(-.83,.65,d-road.y+fringe);
-   float detour=(1.-smoothstep(1.15,1.99,abs(d-road.z)+fringe))*road.w;
-   float weight=max(main,detour);
-   float lane=(1.-smoothstep(.105,.54,abs(d-1.21-.13*cos(p.z*.72)+fringe*.19)))*main;
-   float bank=1.-smoothstep(10.,13.45,abs(p.z+`+B.toFixed(4)+`));
+   ${valleyClay}
    vec3 field=vColor.rgb*(.89+soil.g*.19+broad*.86);
-   vec3 clay=mix(vec3(.52,.312,.195),vec3(.786,.552,.327),.22+lane*.37+broad*1.14);
-   clay*=.44+soil*.83;
-   clay*=1.-.34*smoothstep(2.1,3.8,d);
+   float bank=1.-smoothstep(10.,13.45,abs(p.z+`+B.toFixed(4)+`));
    vec3 base=mix(field,clay,weight);
    base=mix(base,vec3(.26,.183,.11)*soil,bank);
    diffuseColor.rgb*=base*mix(vec3(.15,.24,.42),vec3(1.),shade);

@@ -15,6 +15,7 @@ import { mount, mareAsset } from './view/horse.ts'
 import { mount as proxy } from './view/proxy.ts'
 import { study } from './view/study.ts'
 import {wake} from './view/wake.ts'
+import {hoofDust} from './view/hoofDust.ts'
 import { RiderCamera } from './view/camera.ts'
 import { RideSound } from './audio/ride.ts'
 import {mapped,options,usesTouch,keyName} from './ui/options.ts'
@@ -72,6 +73,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  renderer.shadowMap.type=T.PCFShadowMap
  const scene=new T.Scene(),view=new RiderCamera()
  const environment=valley(scene,maps),effects=obstacles(scene)
+ const dust=hoofDust(maps,asset.grain)
  const mare=debug&&location.search.includes('proxy')?undefined:mount(scene,asset)
  const drawHorse=mare?.draw??proxy(scene)
  const audio=new RideSound()
@@ -153,7 +155,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  })
  let raceNumber=0
  const mystery=journey(asset,game,h,mare,scene,maps,audio,store,yard.tell,()=>{
-  clear();Object.assign(prev,h);view.reset();ui.reset();trail.reset();lookout.reset();effects.reset()
+  clear();Object.assign(prev,h);view.reset();ui.reset();trail.reset();lookout.reset();effects.reset();dust.reset()
  })
  $('quitQuest').onclick=()=>{mystery.leave();resume()}
  function placeAtMill(){
@@ -204,7 +206,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   race.assisted=$<HTMLInputElement>('assist').checked
   Object.assign(h,race.player.h);race.player.h=h
   Object.assign(prev,h);stage.scene.add(mare!.root)
-  panel.mode(true);ui.reset();view.reset();clear(!tour);effects.reset()
+  panel.mode(true);ui.reset();view.reset();clear(!tour);effects.reset();dust.reset()
   environment.plants.budget.seek(0,0)
   audio.setMute(audio.muted,false);audio.unlock();if(!tour)audio.startTone(false)
   entry.blur()
@@ -232,7 +234,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   audio.stopCall();trackside(false)
   map.mode(false);race=undefined;scene.add(mare!.root)
   Object.assign(h,returnPoint);Object.assign(prev,h)
-  panel.mode(false);clear();ui.reset();view.reset()
+  panel.mode(false);clear();ui.reset();view.reset();dust.reset()
   audio.setMute(audio.muted,false)
   if(session.paused)resume()
  }
@@ -243,6 +245,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  panel.podium.oncancel=e=>{e.preventDefault();leave()}
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
  function reset(recover=false){
+  dust.reset()
   if(mystery.on){mystery.recover();return}
   if(race){
    if(recover){race.recover();view.reset();clear();Object.assign(prev,h)}
@@ -447,6 +450,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   sticking=-1;a.stickX=a.stickY=0;stick.firstElementChild!.removeAttribute('style')
  }
  const samples:unknown[]=[],record:RideEvent[]=[],keys=['x','y','z','yaw','speed','turn','braking','cycle','vy','landing','duck'] as const
+ // Fixed steps write the new pose at alpha 1. Rendering interpolates toward it.
+ const rideTime=(alpha:number)=>((race?race.tick+181:h.tick)+alpha)/60
  function simulate(){
   if(ui.home.open)return
   Object.assign(prev,h)
@@ -456,11 +461,13 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(race.result)return
    race.step(command)
    map.update(race)
-   if(!race.tour)group?.burst(race)
    const t=race.tick
+   if(race.player.delay===84)dust.reset()
+   dust.burst(h,race.events[0],rideTime(1))
    if(t%60===0&&t<=0)audio.startTone(t===0)
    for(let i=1;i<=5;i++){
     const other=race.pack[i]
+    if(!other.delay&&Math.abs(other.s-race.player.s)<38)dust.burst(other.h,race.events[i],rideTime(1),true)
     for(const hit of race.events[i])if(hit.type==='hoof'||hit.type==='land')audio.rival(h,other.h,hit)
    }
    for(const hit of race.events[0]){
@@ -478,10 +485,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(mystery.river){
    stepHorse(h,command,mystery.ford,events)
+   dust.burst(h,events,rideTime(1))
    for(const e of events)audio.event(e)
    events.length=0;mystery.tick();return
   }
   stepHorse(h,!mystery.on&&check('assist').checked?trail.guide(h,command):command,world,events)
+  dust.burst(h,events,rideTime(1))
   if(mystery.on)mystery.tick()
   if(!mystery.on&&lookout.update(h,view.yaw))audio.chime()
   const lastStage=trail.next
@@ -532,7 +541,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   Object.assign(frame,h)
   for(const k of keys)frame[k]=prev[k]+(h[k]-prev[k])*alpha
   if(h.rear)frame.rear=prev.rear+(h.rear-prev.rear)*alpha
-  const time=((race?race.tick+181:h.tick)+alpha)/60
+  const time=rideTime(alpha)
   ui.instruments(h)
   view.update(frame,elapsed,!!race)
   if(race&&stage){
@@ -566,7 +575,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   effects3p?.(frame,chase,!view.comfort&&quality.value!=='safe',view.yaw)
   audio.update(h)
-  renderer.render(race&&stage?stage.scene:mystery.river?mystery.scene!:scene,view.camera)
+  const activeScene=race&&stage?stage.scene:mystery.river?mystery.scene!:scene
+  dust.draw(activeScene,time)
+  renderer.render(activeScene,view.camera)
   if(race?.result){
    if(document.pointerLockElement)document.exitPointerLock()
    const result=race.result,old=store.p
