@@ -16,8 +16,9 @@ export class Actions {
   if(!set.has(key)){this.taps.add(key);set.add(key)}
  }
  release(key:string,source='keyboard'){(source==='touch'?this.touch:this.keys).delete(key)}
- clear(startingRace=false){
-  const w=startingRace&&this.keys.has('KeyW'),up=startingRace&&this.keys.has('ArrowUp')
+ clear(startingRace=false,keepForward=false){
+  const forward=startingRace||keepForward
+  const w=forward&&this.keys.has('KeyW'),up=forward&&this.keys.has('ArrowUp')
   const sl=startingRace&&this.keys.has('ShiftLeft'),sr=startingRace&&this.keys.has('ShiftRight'),f=startingRace&&this.keys.has('KeyF')
   this.touch.clear();this.taps.clear();this.keys.clear()
   this.stickX=this.stickY=0;this.pulling=false;this.lastTick=-1

@@ -137,9 +137,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  quality.onchange=()=>{scale=1;slow=fast=n=seconds=0;resize()}
  resize()
  let drag=-1,px=0,py=0,sticking=-1,moved=false
- function clear(startingRace=false){
+ function clear(startingRace=false,keepForward=false){
   h.reinTicks=0
-  a.clear(startingRace);clock.reset();last=0;drag=sticking=-1
+  a.clear(startingRace,keepForward);clock.reset();last=0;drag=sticking=-1
   $('stick').firstElementChild!.removeAttribute('style')
  }
  function pause(reason:'blur'|'hidden'|'menu'|'context'='menu'){
@@ -312,7 +312,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  panel.podium.oncancel=e=>{e.preventDefault();leave()}
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
- function reset(recover=false){
+ function reset(recover=false,guided=false){
   dust.reset();audio.resetEdges()
   if(mystery.on){mystery.recover();return}
   if(race){
@@ -322,8 +322,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(!recover)store.change(p=>{p.ground='rise'})
   if(!recover||trail.complete){trail.reset();lookout.reset();recover=false}
-  Object.assign(h,recover?trail.recover():horse());Object.assign(prev,h);view.reset()
-  clear();ui.reset();effects.reset();if(recover)lookout.reset()
+  const backAtRail=recover&&trail.stopped&&!session.paused
+  Object.assign(h,recover?trail.recover(guided):horse());Object.assign(prev,h);view.reset()
+  clear(false,backAtRail);ui.reset();effects.reset();if(recover)lookout.reset()
+  if(backAtRail)ui.say(trail.guided?'Steady approach · Jump on gold':usesTouch()?'Push forward · Jump on gold':'Ride forward · Jump on gold',2)
  }
  const selector=$<HTMLSelectElement>('cameraMode')
  function labelView(){
@@ -356,6 +358,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(choice==='homeStable')visit()
  }
  for(const id of ['homeAgain','homeMap','homeRace','homeStable'])$(id).onclick=()=>depart(id)
+ $('steady').onclick=()=>{audio.unlock();audio.cue('saddle');reset(true,true)}
  $('rejoin').onclick=()=>{audio.unlock();audio.cue('saddle');reset(true)}
  $('recover').onclick=()=>{if(yard.active)yard.close();reset(true);resume()}
  $('pause').onclick=()=>pause()
@@ -573,7 +576,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    for(const e of events)audio.event(e,h,view.yaw)
    events.length=0;mystery.tick();return
   }
-  stepHorse(h,!mystery.on&&check('assist').checked?trail.guide(h,command):command,world,events)
+  stepHorse(h,!mystery.on&&(trail.guided||check('assist').checked)?trail.guide(h,command):command,world,events)
   dust.burst(h,events,rideTime(1))
   if(mystery.on)mystery.tick()
   if(!mystery.on&&lookout.update(h,view.yaw))audio.chime()
@@ -607,7 +610,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(e.type==='splash')ui.say('Splash   ·   Jump to keep speed',1.7)
    if(e.type==='brush')ui.say('Brushed   ·   Duck a little earlier',1.7)
    if(debug)record.push(e)
-   if(e.type==='refuse')ui.say(e.foot==='jump'?(usesTouch()?'Stopped   ·   Tap Return to trail':'Stopped   ·   Back up or press '+keyName('KeyT')+' to retry'):'Easy   ·   Back up or turn away')
+   if(e.type==='refuse'&&!trail.stopped)ui.say('Easy   ·   Back up or turn away')
   }
   events.length=0
   if(trail.complete){
@@ -637,7 +640,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(h.distance<2)return usesTouch()?'Push the stick toward Oak Bridge':'Hold '+keyName('KeyW')+' to ride to Oak Bridge'
   if(h.distance<16)return 'Follow the gold arrow to the mill and back'
-  return usesTouch()?'Tap Jump at the pool':keyName('Space')+' · Jump the pool'
+  return 'Rain pool ahead · Watch for gold'
  }
  let applied=-1,warmed=false
  renderer.setAnimationLoop(now=>{

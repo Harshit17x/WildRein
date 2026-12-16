@@ -53,6 +53,23 @@ test('manual steering takes priority, and the descent cue agrees with the next c
  assert.equal(t.guide(h,c),c)
  assert.equal(t.guide(h,{drive:-1}).drive,-1)
 })
+for(const sprint of [false,true])test('gold cues work immediately and at 350ms on both approaches, sprint '+sprint,()=>{
+ for(const lag of [0,6,12,18,21,24,30]){
+  const t=new Trail(),h=horse(),events:RideEvent[]=[],seen=new Set<string>()
+  let tick=-1,duck=false
+  while(!t.complete&&!t.stopped&&h.tick<4800){
+   const c=approach(h),id=t.leg+'/'+c?.id
+   if(c?.now&&!seen.has(id)){tick=h.tick+lag;duck=c.duck;seen.add(id)}
+   const prev={x:h.x,z:h.z}
+   events.length=0
+   stepHorse(h,t.guide(h,{drive:1,sprint,jump:tick===h.tick&&!duck,duck:tick===h.tick&&duck}),world,events)
+   t.advance(h,prev)
+   for(const e of events)t.credit(e,h)
+  }
+  if(lag<=21){assert.equal(t.clean,8);assert.ok(t.complete)}
+  else assert.ok(t.complete||t.stopped&&t.railStops===1)
+ }
+})
 for(const sprint of [false,true])test('assisted return crosses every gate with all eight clean passes, sprint '+sprint,()=>{
  const t=new Trail(),h=horse(),events:RideEvent[]=[],marks=new Set<string>()
  const legs=new Set<number>()

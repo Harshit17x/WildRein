@@ -36,6 +36,25 @@
 #nextRide #nextTag{font-size:11px;letter-spacing:.08em;color:var(--gold)}
 #nextDetail{font-size:14px;margin:4px 0 9px;overflow-wrap:anywhere}
 #game #continueRace{display:block;width:100%;white-space:normal;font-size:16px;overflow-wrap:anywhere}
+#game #trailHelp[data-rail=true]:not([hidden]){
+ position:absolute;z-index:6;left:50%;top:49%;transform:translate(-50%,-50%);width:max-content;
+ max-width:min(470px,65vw);padding:15px 19px 17px;text-align:center;
+ color:#fff6dc;border:1px solid #d8b16a;border-radius:14px;box-shadow:0 5px 18px #27160755,inset 0 0 0 4px #163c36,inset 0 0 0 5px #e8c48960;
+ background:var(--grain),#103932f7;
+}
+#game #trailHelp[data-rail=false]:not([hidden]){display:contents}
+#game #trailHelp[data-rail=false] :is(#retryTitle,#retryMessage){display:none}
+#game #retryTitle{color:var(--gold);font-size:12px;letter-spacing:.11em}
+#game #retryMessage{margin:5px 0 10px;font-size:16px;font-weight:600}
+#game #trailHelp[data-rail=true] :is(#rejoin,#steady):not([hidden]){position:static;transform:none;display:inline-block;min-height:44px;padding:7px 15px;cursor:pointer;font-size:15px;font-weight:700}
+#game #trailHelp #steady{background:#234e45;color:#ffedc6;border:1px solid #e4be75;border-radius:8px;font-weight:700}
+#game.recovering :is(#waypoint,#tips,#direction,#quest,#raceEntry,#valleyMap,#visit,#toast,#listen,#listenNote),
+#game:is(.racing,.stabled,.seeking) #trailHelp{display:none!important}
+@media(max-height:490px){
+ #game #trailHelp[data-rail=true]:not([hidden]){padding:12px 14px;max-width:51vw}
+ #game #retryMessage{font-size:14px}
+ #game #trailHelp[data-rail=true] :is(#rejoin,#steady):not([hidden]){font-size:14px;padding:5px 10px}
+}
 #mounting:not([hidden]){position:absolute;z-index:30;inset:0;display:grid;place-content:center;background:#102f2ca8;color:#fff1ce;font:700 clamp(19px,3vw,30px) Georgia,serif;text-shadow:0 2px 6px #000;pointer-events:none}
 #trailPrize{color:var(--gold);font-weight:700}
 #homeNext{margin:6px 0 13px}

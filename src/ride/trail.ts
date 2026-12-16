@@ -27,11 +27,18 @@ export class Trail {
  next=0
  orchard=0
  complete=false
+ railStops=0
+ stopped=false
+ guided=false
  private clears=new Set<string>()
  get clean(){return this.clears.size}
  get leg(){return this.next<3?this.next:this.next===3?3+this.orchard:this.next+2}
- reset(){this.next=this.orchard=0;this.complete=false;this.clears.clear()}
+ reset(){this.next=this.orchard=0;this.complete=false;this.clears.clear();this.clearRetry()}
+ private clearRetry(){this.railStops=0;this.stopped=this.guided=false}
  credit(e:RideEvent,h:RideState){
+  if(e.type==='refuse'&&e.foot==='jump'&&!this.stopped&&(this.leg===1||this.leg===5)){
+   this.railStops++;this.stopped=true
+  }
   if(this.complete||e.type!=='clear'||h.speed<=0)return
   const leg=this.next>=3?1:0
   if(Math.cos(h.yaw)*(leg?-1:1)<=0)return
@@ -76,11 +83,13 @@ export class Trail {
   const angle=wrap(Math.atan2(dx,ds)-h.yaw)
   const rate=2*h.speed*Math.sin(angle)/Math.max(2,Math.hypot(dx,ds))
   const steer=clamp(rate/Math.min(1.484,8/h.speed),-1,1)
+  if(this.guided)return {...c,steer,drive:Math.min(c.drive,.92),sprint:false}
   const curve=i>=bend-16&&i<join
   const pace=i>=bend+85?8.8:11.6
   return {...c,steer,drive:curve?Math.min(c.drive,pace/12.5):c.drive,sprint:curve?false:c.sprint}
  }
  advance(h:RideState,prev:Pick<RideState,'x'|'z'>){
+  if(this.stopped&&Math.abs(-h.z-F)>2.5)this.stopped=false
   if(this.complete||h.speed<0)return ''
   const leg=this.leg
   const p=loop.points[leg===3?45:96]
@@ -94,6 +103,7 @@ export class Trail {
   const x=prev.x+(h.x-prev.x)*t,z=prev.z+(h.z-prev.z)*t
   const gap=side?Math.abs(z+s):Math.abs(x-(leg===4?p.x:trailX(s)))
   if(gap>gateWidths[leg])return ''
+  this.clearRetry()
   if(leg===7){
    this.complete=true
    h.distance=Math.max(0,h.distance-Math.hypot(h.x-x,h.z-z))
@@ -105,7 +115,9 @@ export class Trail {
   this.next++
   return ''
  }
- recover(){
+ recover(guided=false){
+  this.guided=guided&&this.stopped&&this.railStops>=2
+  this.stopped=false
   const i=[0,Math.round(F)-43,Math.round(F)+24,Math.round(M)+1,bend+49,bend+102,end-Math.round(B)-41,end-Math.round(B)+22][this.leg]
   const p=at(i)
   return horse(p.x,-p.s,face(i))

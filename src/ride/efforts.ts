@@ -50,7 +50,8 @@ export function approach(h:RideState){
   const duck=o.id==='oak'||o.id==='canvas'
   const label={oak:'Low branch',canvas:'Mill canvas',rail:'Split rail',pool:'Rain pool'}[o.id]
   // Leave landing room on the uphill return even if the rider acts on the first tick.
-  const jumpTime=o.id==='pool'?Math.min(.61,.765-pool.depth/h.speed):.59
+  // On the uphill return a fast horse lands sooner relative to the rail.
+  const jumpTime=o.id==='pool'?Math.min(.61,.765-pool.depth/h.speed):h.sprinting||h.speed>13?.63:.67
   const now=distance/h.speed<=(duck?.90:jumpTime)
   return {id:o.id,label,duck,now,distance}
  }

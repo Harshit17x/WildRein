@@ -1,5 +1,5 @@
 import './ride.css'
-import {prefix} from './options.ts'
+import {prefix,usesTouch,keyName} from './options.ts'
 import type {RideState} from '../ride/horse.ts'
 import {approach} from '../ride/efforts.ts'
 import type {Trail} from '../ride/trail.ts'
@@ -30,7 +30,12 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <div id="shade"></div><header><span class="mark">${emblem}</span><div><b class="caps">Emerald Valley</b>
  <div class="title"><span id="destination">Oak Bridge</span></div></div></header>
  <div id="waypoint"><span id="navArrow" aria-hidden="true">${compass}</span><span id="distance">83 m</span></div>
- <div id="direction"></div><button id="rejoin" hidden>Return to trail</button>
+ <div id="direction"></div><div id="trailHelp" hidden>
+  <div class="caps" id="retryTitle"></div>
+  <div id="retryMessage"></div>
+  <button id="rejoin" hidden>Return to trail</button>
+  <button id="steady" hidden>Steady approach</button>
+ </div>
  <nav><button aria-label="Mute audio" title="Sound · M" id="mute">${speaker}</button>
  <button aria-label="Change camera" title="Camera · C" id="view">${icon('<path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/>')}</button>
  <button aria-label="Pause ride" title="Pause · P" id="pause">${icon('<path stroke-width="3.5" d="M8 6v12m8-12v12"/>')}</button></nav>
@@ -80,7 +85,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  </dialog>`)
  const stats=$('rideStats'),meter=$('stamina'),fill=$('fill'),percent=$('percent'),tired=$('tired')
  const speed=$('speed'),gait=$('gait')
- let retry=false
+ let retry=false,lastHelp=''
  let previous=-1,lastGait='',lastState='',lastListenSign=0,lastListenMsg=''
  function instruments(h:RideState){
   if(captionUntil&&performance.now()>=captionUntil){$('soundText').textContent='';captionUntil=0}
@@ -117,20 +122,35 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  function say(s:string,seconds=2){
   $('toast').textContent=s;until=performance.now()+seconds*1000
  }
- function reset(){retry=false;$('soundText').textContent='';$('listen').textContent='';lastTime=-1;last='';announced='';lastGait='';lastState='';lastListenSign=0;lastListenMsg='';arrowInit=false;setWaypointArrow(0);say('')}
+ function reset(){retry=false;lastHelp='';parent.classList.remove('recovering');$('trailHelp').hidden=true;$('rejoin').hidden=true;$('soundText').textContent='';$('listen').textContent='';lastTime=-1;last='';announced='';lastGait='';lastState='';lastListenSign=0;lastListenMsg='';arrowInit=false;setWaypointArrow(0);say('')}
  function update(h:RideState,now:number,caption='',guide=''){
-  if(now-lastTime<55)return
+  const cue=approach(h)
+  if(now-lastTime<55&&!cue?.now&&!trail.stopped)return
   lastTime=now
   const {turn,name,distance,lost,delta}=trail.guidance(h)
   if(last!==name){$('destination').textContent=name;last=name}
   $('distance').textContent=Math.round(distance)+' m'
   setWaypointArrow(distance>=3?delta:null)
-  if(h.refusal>0)retry=true
+  if(trail.stopped||h.refusal>0)retry=true
   else if(Math.abs(h.speed)>1)retry=false
-  $('rejoin').hidden=!(lost||retry)
+  const help=lost||retry
+  const state=!help?'':trail.stopped?'rail'+Math.min(2,trail.railStops):'lost'
+  const shortcut=help&&!usesTouch()?'  ·  '+keyName('KeyT'):''
+  if(state+shortcut!==lastHelp){
+   lastHelp=state+shortcut
+   const panel=$('trailHelp'),button=$('rejoin'),steady=$('steady')
+   parent.classList.toggle('recovering',help)
+   panel.hidden=button.hidden=!help
+   panel.dataset.rail=String(trail.stopped)
+   steady.hidden=!trail.stopped||trail.railStops<2
+   $('retryTitle').textContent=trail.stopped?'Split Rail · Jump missed':lost?'Off trail':'Path blocked'
+   $('retryMessage').textContent=trail.stopped?
+    (steady.hidden?'Back up or take another run.':'Steady approach lines you up. You jump.'):'Turn back or rejoin your route.'
+   button.textContent=(trail.stopped?'Retry jump':'Return to trail')+shortcut
+  }
   if($('direction').textContent!==turn)$('direction').textContent=turn
   $('tips').classList.toggle('away',h.distance>28)
-  const cue=approach(h),toast=$('toast')
+  const toast=$('toast')
   const message=cue?'':caption
   if($('listen').textContent!==message)$('listen').textContent=message
   const sign=Math.abs(h.listen)>.08?Math.sign(h.listen):0
@@ -144,7 +164,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
    const key=prefix(duck?'KeyE':'Space')
    const doing=duck&&h.duck>.65
    const slow=!duck&&h.speed<(id==='pool'?5.75:4.5)
-   const text=doing?'Stay low':slow?'Build speed or go wide':key+(duck?'↓ Duck':'↑ Jump')+(ready?' now':' ahead')
+   const text=doing?'Stay low':slow?'Build speed or go wide':(ready?key+(duck?'↓ Duck now':'↑ Jump now'):duck?'Low clearance ahead':'Watch for gold')
    if(announced!==id){signal(duck);announced=id}
    if(ready||now>=until){
     toast.textContent=label+'   ·   '+text
