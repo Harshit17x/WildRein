@@ -34,8 +34,10 @@ test('new rider earns a color, rides Alba in the next event and keeps both acros
  await shot(page,'podium')
  await page.setViewportSize({width:907,height:510})
  await shot(page,'podium-small')
+ await expect(page.locator('#continueRace')).toContainText('Two Banks · 1 lap')
+ await expect(page.locator('#alternateRace')).toContainText('Millwheel · 2 laps')
  await page.locator('#continueRace').click()
- await expect(page.locator('#clock')).toContainText('Lap 1/2')
+ await expect(page.locator('#pursuit')).toContainText('Two Banks')
  expect(await inspect(page)).toMatchObject({mount:1,breed:1,seq:1,book:{ribbon:0,days:1}})
  await page.reload()
  await page.locator('#valleyMap').click()
@@ -101,6 +103,23 @@ test('a midnight finish counts for the duel at the starting gate',async({page})=
  await page.locator('#resultJournal').click()
  await expect(page.locator('.challengeArt')).toContainText('Millwheel')
  await expect(page.locator('.challengeArt button')).toContainText('Take the challenge')
+})
+
+test('an open journal rolls over and the longer follow-up keeps the reward horse',async({page})=>{
+ const midnight=20803*86400000
+ await page.clock.install({time:midnight-60000})
+ await page.goto(offline)
+ await page.locator('#valleyMap').click()
+ await page.locator('#journalTab').click()
+ await expect(page.locator('.challengeArt')).toContainText('Red Sail Sprint')
+ await page.clock.fastForward(61000)
+ await expect(page.locator('.challengeArt')).toContainText('Millwheel')
+ await page.locator('#fold').click()
+ await page.keyboard.press('g')
+ await finish(page)
+ await page.locator('#alternateRace').click()
+ await expect(page.locator('#clock')).toContainText('Lap 1/2')
+ expect(await inspect(page)).toMatchObject({mount:1,breed:1,seq:1})
 })
 
 test('touch journal advances on later dates without breaking on skipped days',async({browser})=>{

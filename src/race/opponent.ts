@@ -1,5 +1,5 @@
 import {clamp} from '../world/surface.ts'
-import {finish,station,wrap,obstacles} from './course.ts'
+import {finish,lap,laps,station,wrap,obstacles} from './course.ts'
 import type {Entry} from './rules.ts'
 import type {RideCommand} from '../input/actions.ts'
 
@@ -22,6 +22,7 @@ export function guide(e:Entry,lane:number){
 export function nextEffort(e:Entry){
  return obstacles.find((o,i)=>i>e.lastEffort&&o.s>=e.s-.55)
 }
+const secondLap=[0,45,353,555,1020,884]
 export class Brain {
  target=0
  held=0
@@ -60,7 +61,11 @@ export class Brain {
   let want=(id===2?clamp((station(s+6).bend*2-aim.bend)*180,-1,1):cut)*3.1
   want+=risk*(id===3?1.2:.55)+Math.sin(id*5)*.95
   const attack=id===5?(s>30&&s<105||s>this.kick&&s<this.kick+98):s>this.kick&&s<this.kick+163
-  const kick=attack&&h.stamina>.1
+  // Millwheel's second circuit used to be a long coast. Each rider has a
+  // preferred passing stretch. No access to player position, result or rubber band.
+  const drive=lap+secondLap[id]+this.nerve*13
+  const secondWind=laps===2&&s>drive&&s<drive+(id===5?149:id===4?126:112)
+  const kick=(attack||secondWind)&&h.stamina>.1
   if(kick&&pace>11&&Math.abs(bend)<.18)pace=18.06
   if(this.held>0)this.held--
   let best=Infinity,chosen=this.target

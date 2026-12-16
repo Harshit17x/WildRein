@@ -39,7 +39,8 @@ import './ui/valley.css'
 import './ui/engagement.css'
 import {dayNumber,featured,recordRace,ribbonNews,stamp} from './progress/journal.ts'
 import {riders} from './race/opponent.ts'
-import {horses} from './progress/profile.ts'
+import {horses,rank,ranks,levels} from './progress/profile.ts'
+import {nextCourses} from './progress/performance.ts'
 
 import {yieldToBrowser} from './app/yield.ts'
 async function prepareValley(){
@@ -290,7 +291,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  $('resultJournal').onclick=()=>{leave();map.open(true)}
  function suggestRide(before:typeof store.p){
   const p=store.p,unlocked=p.owned.find(id=>!before.owned.includes(id))
-  const missing=p.best.indexOf(0)
+  const [missing=-1,alternative]=nextCourses(p.best)
   const goal=featured(),day=dayNumber(),rival=riders[goal.rival]
   const duel=p.book.duel<day
   const explore=unlocked===undefined&&missing<0&&!p.seals.includes(3)&&!duel
@@ -301,14 +302,22 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   $('nextDetail').textContent=unlocked!==undefined?horses[unlocked].trait:explore?'Find the sketch at Oak Bridge and follow the bell.':
    missing>=0&&!p.owned.includes(2)?'Finish a second course to unlock Flint.':
    id===goal.course&&duel?'Finish ahead of '+rival.name+' on '+rival.mount+'.':'Try a clean run or beat your best time.'
-  $('continueRace').textContent=explore?'Follow the bell →':unlocked!==undefined?'Ride '+p.names[unlocked]+' · '+contracts.events[id]+' →':'Race '+contracts.events[id]+' →'
-  $('continueRace').onclick=()=>{
+  const course=(n:number)=>contracts.events[n]+' · '+(contracts.laps[n]===2?'2 laps':'1 lap')
+  const go=(n:number)=>{
    if(!panel.podium.open)return
    leave()
    if(explore){mystery.begin();return}
    if(unlocked!==undefined)store.change(d=>{d.mount=unlocked})
-   void enter(id)
+   void enter(n)
   }
+  const other=$('alternateRace')
+  other.hidden=alternative===undefined
+  if(!other.hidden){
+   other.textContent=course(alternative)
+   other.onclick=()=>go(alternative)
+  }
+  $('continueRace').textContent=explore?'Follow the bell →':(unlocked!==undefined?'Ride '+p.names[unlocked]+' · ':'')+course(id)+' →'
+  $('continueRace').onclick=()=>go(id)
  }
  panel.podium.oncancel=e=>{e.preventDefault();leave()}
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
@@ -618,7 +627,13 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    hadLock=false
    if(document.pointerLockElement)document.exitPointerLock()
    $('homeScore').textContent=Math.round(trailLength)+' m route   ·   '+trail.clean+' / 8 clean passes'
-   $('trailPrize').textContent=ribbonNews(beforeTrail,store.p)||'Best trail · '+store.p.book.trail+' / 8 clean'
+   const p=store.p,marks=p.bonds[p.mount].length,tier=rank(marks),next=featured(dayNumber()+1)
+   $('bondName').textContent=p.names[p.mount]+' · '+ranks[tier]
+   $('bondMarks').textContent=tier===ranks.length-1?'Embroidered tack':marks+' / '+levels[tier+1]+' marks'
+   $('bondLine').style.setProperty('--bond',(tier===ranks.length-1?100:Math.min(100,marks*100/levels[tier+1]))+'%')
+   $('trailPrize').textContent=ribbonNews(beforeTrail,p)||'Best trail · '+p.book.trail+' / 8 clean'
+   $('homeStable').textContent=tier===ranks.length-1?'See tack':'Stable'
+   $('tomorrowRide').textContent=store.warning||'Tomorrow (UTC) · '+riders[next.rival].name+' at '+contracts.events[next.course]
    $('homeNext').textContent=store.p.owned.includes(1)?'Five rivals await at Red Sail. Open the valley map for today’s duel.':'Finish your first race in any place to unlock Alba, the Royal White.'
    $('destination').textContent='Stable Rise'
    audio.finish(1,true)
@@ -714,6 +729,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    yard.warning()
    audio.finish(result.place,race.tour)
    suggestRide(old)
+   if(store.warning)$('nextDetail').textContent=store.warning
    panel.settle(race,old.best[route],store.p.xp,store.p.names[store.p.mount],unlock,old.medals[route],store.p.sequence);clear();audio.setMute(audio.muted,true,true)
    changed()
   }

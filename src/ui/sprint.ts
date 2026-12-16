@@ -5,11 +5,8 @@ import {$} from './ride.ts'
 import {route,contracts,lap,laps,anchors,finish,obstacles,station} from '../race/course.ts'
 import {nextEffort,riders} from '../race/opponent.ts'
 import type {Sprint} from '../race/race.ts'
-export function medal(id:number,ticks:number){
- if(!ticks)return 'Unplaced'
- const [gold,silver]=[[101,104],[186,191],[117,121]][id]
- return ticks<=gold*60?'Gold':ticks<=silver*60?'Silver':'Bronze'
-}
+import {medal,comparison} from '../progress/performance.ts'
+export {medal}
 const ordinal=['','1st','2nd','3rd','4th','5th','6th']
 export function stopwatch(ticks:number){
  const n=Math.round(Math.max(0,ticks)*100/60)
@@ -42,7 +39,7 @@ export function sprintHud(game:HTMLElement){
  <div id="tableLabel" class="caps">Field at your finish</div>
  <ol id="standings"></ol>
  <div id="best"></div>
- <section id="nextRide"><small class="caps" id="nextTag"></small><div id="nextDetail"></div><button id="continueRace" autofocus></button></section>
+ <section id="nextRide"><small class="caps" id="nextTag"></small><div id="nextDetail"></div><div id="nextChoices"><button id="continueRace" autofocus></button><button id="alternateRace" hidden></button></div></section>
  <footer><button id="roam">Free ride</button><button id="resultJournal">Journal</button><button id="again">Rematch ↻</button></footer></dialog>`)
  const podium=$<HTMLDialogElement>('podium')
 
@@ -122,7 +119,7 @@ export function sprintHud(game:HTMLElement){
   total=xp;pb=prior||Infinity
   const improved=m.ticks<pb&&isFinite(pb),firstWin=m.place===1&&priorMedal!==1
   pb=Math.min(pb,m.ticks)
-  set('raceTitle',contracts.events[route]+'  /  '+medal(route,m.ticks)+' time')
+  set('raceTitle',contracts.events[route]+'  /  '+medal(route,m.ticks)+' time  ·  '+comparison(route,m.ticks,prior))
   set('resultTitle',m.place===1?'Victory':ordinal[m.place]+' place')
   set('finishTime',stopwatch(m.ticks))
   set('score',m.clean+'/'+obstacles.length+' clean   ·   '+m.passes+' passes   ·   +'+m.xp+' XP · +'+(25+(6-m.place)*5)+' gold')

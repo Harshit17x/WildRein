@@ -12,8 +12,12 @@ const knot=(i:number)=>'<svg viewBox="0 0 40 48" aria-hidden="true"><path fill="
 
 // This panel shares the atlas dialog and pause boundary. Never interpolate player names into markup.
 export function journal(save:Save,vistas:string[]){
- const page=$('rideBook'),toggle=$('journalTab'),dialog=$('atlas')
+ const page=$('rideBook'),toggle=$('journalTab'),dialog=$<HTMLDialogElement>('atlas')
+ let refresh=0
+ function cancel(){window.clearTimeout(refresh)}
+ dialog.addEventListener('close',cancel)
  function open(active:boolean){
+  cancel()
   dialog.classList.toggle('reading',active)
   toggle.textContent=active?'← Routes':'Rider journal'
   toggle.setAttribute('aria-expanded',String(active))
@@ -22,8 +26,17 @@ export function journal(save:Save,vistas:string[]){
   dialog.scrollTop=0
   if(!active)return
   const p=save.p,b=p.book,day=dayNumber(),today=featured(day),next=featured(day+1)
+  // Refresh the offer while the book stays open, never a race in progress.
+  refresh=window.setTimeout(()=>{
+   if(dialog.open&&!page.hidden){
+    const focused=document.activeElement
+    const action=focused instanceof HTMLElement?focused.id:''
+    open(true)
+    if(action)document.getElementById(action)?.focus({preventScroll:true})
+   }
+  },Math.max(100,(day+1)*86400000-Date.now()+50))
   const rival=riders[today.rival],count=Math.min(7,b.days)
-  const hint=b.last<day?'Finish a trail, finish a race or sketch a new seal.':'Today’s ride recorded. Keep every ribbon, even if you skip a day.'
+  const hint=save.warning?save.warning:b.last<day?'Finish a trail, finish a race or sketch a new seal.':'Today’s ride recorded. Keep every ribbon, even if you skip a day.'
   const target=b.duel===day?'Duel won · '+b.duels+' in all':'Finish ahead of '+rival.name
   page.innerHTML=`
   <div class="journalGrid">

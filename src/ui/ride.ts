@@ -79,9 +79,12 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <dialog id="home" aria-labelledby="homeTitle">
  <div class="caps">Stable Rise &nbsp; / &nbsp; Trail complete</div>
  <h1 id="homeTitle">Welcome home</h1>
- <p id="homeScore"></p><div id="trailPrize"></div><p id="homeNext"></p>
+ <p id="homeScore"></p>
+ <div id="bondReveal"><b id="bondName"></b><span id="bondMarks"></span><div id="bondLine"></div><div id="trailPrize"></div></div>
+ <p id="homeNext"></p>
  <button id="homeRace">Race Red Sail Sprint &nbsp; →</button>
  <footer><button id="homeMap">Valley map</button><button id="homeStable">Stable</button><button id="homeAgain">Ride again</button></footer>
+ <div id="tomorrowRide"></div>
  </dialog>`)
  const stats=$('rideStats'),meter=$('stamina'),fill=$('fill'),percent=$('percent'),tired=$('tired')
  const speed=$('speed'),gait=$('gait')

@@ -56,6 +56,18 @@
  #game #trailHelp[data-rail=true] :is(#rejoin,#steady):not([hidden]){font-size:14px;padding:5px 10px}
 }
 #mounting:not([hidden]){position:absolute;z-index:30;inset:0;display:grid;place-content:center;background:#102f2ca8;color:#fff1ce;font:700 clamp(19px,3vw,30px) Georgia,serif;text-shadow:0 2px 6px #000;pointer-events:none}
+#game #home #homeScore{margin:8px auto 12px}
+#bondReveal{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px;padding:12px 16px;border:1px solid #ddc2776b;border-radius:10px;background:#091d1a80}
+#bondName{text-align:left;overflow-wrap:anywhere;font:700 17px var(--wr-title)}
+#bondMarks{font-size:13px;color:#f7e7c3}
+#bondLine{grid-column:1/-1;border-radius:5px;height:6px;background:linear-gradient(to right,#ffdf88 0 var(--bond),#fff2 var(--bond) 100%)}
+#trailPrize{grid-column:1/-1;font-size:14px}
+#tomorrowRide{margin-top:12px;font-size:13px;color:#d2e5d8}
+#nextChoices{display:flex;gap:6px;align-items:stretch}
+#game #nextChoices button{width:auto;flex:1;white-space:normal;line-height:1.2;padding:7px;font-size:14px}
+#game #nextChoices #alternateRace:not([hidden]){background:#254b43;color:#ffeac5;border:1px solid #e7c789a8;border-radius:7px}
+#game #nextChoices button[hidden]{display:none}
+#game #podium #raceTitle{white-space:normal}
 #trailPrize{color:var(--gold);font-weight:700}
 #homeNext{margin:6px 0 13px}
 #paceGap:not(:empty){display:table;color:#99fff3;background:#0b2626dd;padding:4px 9px;font-size:13px;border-radius:0 0 6px 6px}
@@ -67,7 +79,12 @@
  #game #podium #best{margin:4px 0;font-size:12px}
  #game #podium footer{margin:0}
  #nextRide{display:grid;grid-template-columns:1fr 42%;gap:2px 9px;margin-bottom:6px;padding:7px}
- #game #continueRace{grid-column:2;grid-row:1/3;font-size:14px;padding:6px}
+ #nextChoices{grid-column:2;grid-row:1/3}
+ #game #nextChoices button{font-size:13px;padding:5px}
+ #game #home{padding:13px 18px}
+ #game #home #homeScore,#game #home #homeNext,#tomorrowRide{margin:6px 0;font-size:14px}
+ #bondReveal{padding:7px 11px;gap:4px 9px}
+ #game #home footer{margin:0}
  #nextDetail{margin:0;font-size:13px}
  #rideBook .journalGrid section{padding:11px}
  #rideBook p{font-size:13px;margin:1px 0 7px}

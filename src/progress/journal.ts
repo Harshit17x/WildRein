@@ -1,4 +1,5 @@
 import type {Profile} from './profile.ts'
+import {levels} from './bond.ts'
 import type {Result} from '../race/race.ts'
 
 export const ribbons=['Poppy','Kingfisher','Sunflower','Heather','Wild mint','Rosewater','Moonrise']
@@ -46,5 +47,7 @@ export function ribbonNews(before:Profile,p:Profile){
  const b=p.book
  if(b.days===before.book.days)return ''
  const earned=b.days<=7?ribbons[b.days-1]+' ribbon':'Ride day '+b.days
- return earned+(p.bonds[p.mount].length>before.bonds[p.mount].length?' · Bond grew':'')
+ const oldMarks=before.bonds[p.mount].length
+ const grew=p.bonds[p.mount].length>oldMarks&&oldMarks<levels.at(-1)!
+ return earned+(grew?' · Bond grew':'')
 }

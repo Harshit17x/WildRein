@@ -9,9 +9,7 @@ export const horses=[
 export const outfits=['Frontier','Trail Scout','Silk Racer']
 export const dyes=['Evergreen','Mulberry','Kingfisher','Marigold']
 export const pigments=[0x285a50,0x9f334a,0x2472aa,0xd79029]
-export const ranks=['First ride','Trusted','Tassel','Private call','Heartwood']
-export const levels=[0,2,5,9,14]
-export const rank=(marks:number)=>levels.filter(n=>n<=marks).length-1
+export {ranks,levels,rank} from './bond.ts'
 export function cleanName(text:string,id:number){
  return Array.from(text.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,18).join('')||horses[id].name
 }
