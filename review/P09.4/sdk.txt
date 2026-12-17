@@ -1,0 +1,36 @@
+> wildrein@0.1.0 test:sdk-preview
+> vite build --mode basic --outDir .cache/engagement-site && playwright test --config playwright.development.config.ts
+
+vite v8.4.2 building client environment for basic...
+transforming...
+✓ 120 modules transformed.
+rendering chunks...
+computing gzip size...
+.cache/engagement-site/index.html                     1.25 kB │ gzip:   0.78 kB
+.cache/engagement-site/assets/index-Bd52n1t3.css    227.84 kB │ gzip: 125.18 kB
+.cache/engagement-site/assets/index-Dc36b1kd.js   1,423.80 kB │ gzip: 539.84 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 700 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.74s
+
+Running 11 tests using 1 worker
+
+(node:22524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\platform.spec.ts:62:1 › nested Basic release pairs real play edges and excludes focus events (11.9s)
+  ok  2 tests\platform.spec.ts:82:1 › existing SDK profile wins on login and guest returns on logout (8.0s)
+  ok  3 tests\platform.spec.ts:111:1 › portal mute survives local toggles, unmuting respects user and menu (3.8s)
+  ok  4 tests\platform.spec.ts:139:2 › playable without persistence · network (2.4s)
+  ok  5 tests\platform.spec.ts:139:2 › playable without persistence · disabled (2.2s)
+  ok  6 tests\platform.spec.ts:139:2 › playable without persistence · denied (2.3s)
+  ok  7 tests\platform.spec.ts:139:2 › playable without persistence · reject (2.5s)
+  ok  8 tests\platform.spec.ts:139:2 › playable without persistence · late (6.0s)
+  ok  9 tests\platform.spec.ts:139:2 › playable without persistence · quota (2.3s)
+  ok 10 tests\platform.spec.ts:151:1 › one preload, playable after failure and direct retry of the required horse (3.3s)
+  ok 11 tests\platform.spec.ts:167:1 › race settlement and rematch in the shipped game preserve one payout (2.0m)
+
+  11 passed (2.8m)

@@ -1,0 +1,1203 @@
+{
+  "browser": "159.0.8154.59",
+  "report": [
+    {
+      "run": 1,
+      "phase": "9.3",
+      "slow": false,
+      "marks": {
+        "saddling": 322,
+        "valley-ready": 1988,
+        "ride-ready": 4481
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 1988,
+      "ready": 4481,
+      "keyToFrame": 200,
+      "moving": 420,
+      "cached": 0,
+      "requested": 322,
+      "horse": [
+        [
+          51,
+          136
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          2140,
+          2354
+        ],
+        [
+          1097,
+          337
+        ],
+        [
+          650,
+          262
+        ]
+      ],
+      "race": 1434,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          8037,
+          694
+        ],
+        [
+          7521,
+          93
+        ],
+        [
+          7350,
+          92
+        ]
+      ],
+      "returnGrid": 624
+    },
+    {
+      "run": 1,
+      "phase": "9.4",
+      "slow": false,
+      "marks": {
+        "saddling": 247,
+        "land-sent": 330,
+        "landmarks-start": 409,
+        "landmarks-end": 454,
+        "horse-parsed": 542,
+        "textures": 714,
+        "trails-worker": 810,
+        "grove-worker": 959,
+        "land-built": 959,
+        "valley-ready": 1005,
+        "mounted": 1020,
+        "render-start": 1203,
+        "ride-ready": 1737
+      },
+      "workers": [
+        810,
+        959
+      ],
+      "valley": 1005,
+      "ready": 1737,
+      "keyToFrame": 51,
+      "moving": 336,
+      "cached": 0,
+      "requested": 247,
+      "horse": [
+        [
+          24,
+          141
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          1188,
+          564
+        ],
+        [
+          176,
+          229
+        ],
+        [
+          958,
+          221
+        ]
+      ],
+      "race": 793,
+      "courseWorker": 587,
+      "raceBlocks": [
+        [
+          3524,
+          146
+        ]
+      ],
+      "returnGrid": 166
+    },
+    {
+      "run": 1,
+      "phase": "9.3",
+      "slow": true,
+      "marks": {
+        "saddling": 1801,
+        "valley-ready": 7059,
+        "ride-ready": 7731
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 7059,
+      "ready": 7731,
+      "keyToFrame": 60,
+      "moving": 298,
+      "cached": 0,
+      "requested": 1801,
+      "horse": [
+        [
+          169,
+          1537
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          3848,
+          2177
+        ],
+        [
+          1260,
+          1374
+        ],
+        [
+          7380,
+          382
+        ]
+      ],
+      "race": 1517,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          9633,
+          438
+        ],
+        [
+          8902,
+          191
+        ],
+        [
+          9474,
+          159
+        ]
+      ]
+    },
+    {
+      "run": 1,
+      "phase": "9.4",
+      "slow": true,
+      "marks": {
+        "saddling": 2215,
+        "land-sent": 2780,
+        "landmarks-start": 3181,
+        "landmarks-end": 3386,
+        "horse-parsed": 4149,
+        "textures": 4568,
+        "trails-worker": 4571,
+        "grove-worker": 4574,
+        "land-built": 4574,
+        "valley-ready": 4695,
+        "mounted": 4766,
+        "render-start": 5425,
+        "ride-ready": 6713
+      },
+      "workers": [
+        4571,
+        4574
+      ],
+      "valley": 4695,
+      "ready": 6712,
+      "keyToFrame": 122,
+      "moving": 501,
+      "cached": 0,
+      "requested": 2215,
+      "horse": [
+        [
+          138,
+          1532
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          1245,
+          1914
+        ],
+        [
+          5339,
+          1657
+        ],
+        [
+          4572,
+          744
+        ]
+      ],
+      "race": 2818,
+      "courseWorker": 1167,
+      "raceBlocks": [
+        [
+          11821,
+          1039
+        ],
+        [
+          10984,
+          362
+        ],
+        [
+          11504,
+          157
+        ]
+      ]
+    },
+    {
+      "run": 2,
+      "phase": "9.4",
+      "slow": false,
+      "marks": {
+        "saddling": 172,
+        "land-sent": 227,
+        "landmarks-start": 275,
+        "landmarks-end": 296,
+        "horse-parsed": 343,
+        "textures": 456,
+        "trails-worker": 494,
+        "grove-worker": 575,
+        "land-built": 575,
+        "valley-ready": 596,
+        "mounted": 603,
+        "render-start": 691,
+        "ride-ready": 916
+      },
+      "workers": [
+        494,
+        575
+      ],
+      "valley": 596,
+      "ready": 915,
+      "keyToFrame": 61,
+      "moving": 327,
+      "cached": 0,
+      "requested": 172,
+      "horse": [
+        [
+          21,
+          110
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          681,
+          242
+        ],
+        [
+          140,
+          133
+        ],
+        [
+          575,
+          101
+        ]
+      ],
+      "race": 417,
+      "courseWorker": 288,
+      "raceBlocks": [
+        [
+          2222,
+          95
+        ]
+      ],
+      "returnGrid": 90
+    },
+    {
+      "run": 2,
+      "phase": "9.3",
+      "slow": false,
+      "marks": {
+        "saddling": 134,
+        "valley-ready": 834,
+        "ride-ready": 1182
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 834,
+      "ready": 1182,
+      "keyToFrame": 73,
+      "moving": 309,
+      "cached": 0,
+      "requested": 134,
+      "horse": [
+        [
+          14,
+          53
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          951,
+          236
+        ],
+        [
+          295,
+          122
+        ],
+        [
+          99,
+          116
+        ]
+      ],
+      "race": 433,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          2383,
+          132
+        ]
+      ],
+      "returnGrid": 75
+    },
+    {
+      "run": 2,
+      "phase": "9.4",
+      "slow": true,
+      "marks": {
+        "saddling": 3472,
+        "land-sent": 5163,
+        "landmarks-start": 6942,
+        "landmarks-end": 7342,
+        "horse-parsed": 8299,
+        "textures": 9081,
+        "trails-worker": 9096,
+        "grove-worker": 9099,
+        "land-built": 9100,
+        "valley-ready": 9748,
+        "mounted": 9869,
+        "render-start": 12535,
+        "ride-ready": 14799
+      },
+      "workers": [
+        9096,
+        9099
+      ],
+      "valley": 9748,
+      "ready": 14799,
+      "keyToFrame": 194,
+      "moving": 599,
+      "cached": 0,
+      "requested": 3472,
+      "horse": [
+        [
+          333,
+          1745
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          2362,
+          4565
+        ],
+        [
+          9097,
+          3081
+        ],
+        [
+          12294,
+          2786
+        ]
+      ],
+      "race": 2611,
+      "courseWorker": 1166,
+      "raceBlocks": [
+        [
+          22168,
+          971
+        ],
+        [
+          21380,
+          230
+        ],
+        [
+          21896,
+          185
+        ]
+      ]
+    },
+    {
+      "run": 2,
+      "phase": "9.3",
+      "slow": true,
+      "marks": {
+        "saddling": 1903,
+        "valley-ready": 17537,
+        "ride-ready": 22206
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 17537,
+      "ready": 22203,
+      "keyToFrame": 118,
+      "moving": 393,
+      "cached": 0,
+      "requested": 1903,
+      "horse": [
+        [
+          196,
+          1545
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          5841,
+          4196
+        ],
+        [
+          1361,
+          2625
+        ],
+        [
+          17526,
+          2476
+        ]
+      ],
+      "race": 5331,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          29900,
+          1211
+        ],
+        [
+          26697,
+          1007
+        ],
+        [
+          28385,
+          666
+        ]
+      ]
+    },
+    {
+      "run": 3,
+      "phase": "9.3",
+      "slow": false,
+      "marks": {
+        "saddling": 146,
+        "valley-ready": 807,
+        "ride-ready": 1116
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 807,
+      "ready": 1116,
+      "keyToFrame": 69,
+      "moving": 316,
+      "cached": 0,
+      "requested": 146,
+      "horse": [
+        [
+          21,
+          95
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          906,
+          216
+        ],
+        [
+          276,
+          115
+        ],
+        [
+          395,
+          112
+        ]
+      ],
+      "race": 427,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          2440,
+          115
+        ],
+        [
+          2257,
+          54
+        ],
+        [
+          2203,
+          53
+        ]
+      ],
+      "returnGrid": 97
+    },
+    {
+      "run": 3,
+      "phase": "9.4",
+      "slow": false,
+      "marks": {
+        "saddling": 154,
+        "land-sent": 210,
+        "landmarks-start": 247,
+        "landmarks-end": 267,
+        "horse-parsed": 311,
+        "textures": 418,
+        "trails-worker": 450,
+        "grove-worker": 528,
+        "land-built": 528,
+        "valley-ready": 550,
+        "mounted": 560,
+        "render-start": 654,
+        "ride-ready": 881
+      },
+      "workers": [
+        450,
+        528
+      ],
+      "valley": 550,
+      "ready": 881,
+      "keyToFrame": 58,
+      "moving": 316,
+      "cached": 0,
+      "requested": 154,
+      "horse": [
+        [
+          15,
+          92
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          643,
+          246
+        ],
+        [
+          118,
+          127
+        ],
+        [
+          528,
+          112
+        ]
+      ],
+      "race": 426,
+      "courseWorker": 290,
+      "raceBlocks": [
+        [
+          2215,
+          102
+        ]
+      ],
+      "returnGrid": 75
+    },
+    {
+      "run": 3,
+      "phase": "9.3",
+      "slow": true,
+      "marks": {
+        "saddling": 3807,
+        "valley-ready": 18086,
+        "ride-ready": 21619
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 18086,
+      "ready": 21618,
+      "keyToFrame": 370,
+      "moving": 798,
+      "cached": 0,
+      "requested": 3807,
+      "horse": [
+        [
+          234,
+          1583
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          6717,
+          4369
+        ],
+        [
+          2608,
+          2744
+        ],
+        [
+          19821,
+          1845
+        ]
+      ],
+      "race": 6140,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          32370,
+          1143
+        ],
+        [
+          28046,
+          665
+        ],
+        [
+          31720,
+          519
+        ]
+      ]
+    },
+    {
+      "run": 3,
+      "phase": "9.4",
+      "slow": true,
+      "marks": {
+        "saddling": 2398,
+        "land-sent": 4229,
+        "landmarks-start": 5170,
+        "landmarks-end": 5342,
+        "horse-parsed": 6065,
+        "textures": 6880,
+        "trails-worker": 6882,
+        "grove-worker": 6888,
+        "land-built": 6888,
+        "valley-ready": 7169,
+        "mounted": 7248,
+        "render-start": 8170,
+        "ride-ready": 9418
+      },
+      "workers": [
+        6882,
+        6888
+      ],
+      "valley": 7169,
+      "ready": 9417,
+      "keyToFrame": 142,
+      "moving": 403,
+      "cached": 0,
+      "requested": 2398,
+      "horse": [
+        [
+          139,
+          1534
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          1464,
+          3699
+        ],
+        [
+          8101,
+          1368
+        ],
+        [
+          6887,
+          1083
+        ]
+      ],
+      "race": 4510,
+      "courseWorker": 2532,
+      "raceBlocks": [
+        [
+          16542,
+          1162
+        ],
+        [
+          13672,
+          618
+        ],
+        [
+          15078,
+          478
+        ]
+      ]
+    },
+    {
+      "run": 4,
+      "phase": "9.4",
+      "slow": false,
+      "marks": {
+        "saddling": 151,
+        "land-sent": 193,
+        "landmarks-start": 242,
+        "landmarks-end": 266,
+        "horse-parsed": 307,
+        "textures": 430,
+        "trails-worker": 457,
+        "grove-worker": 533,
+        "land-built": 533,
+        "valley-ready": 556,
+        "mounted": 563,
+        "render-start": 639,
+        "ride-ready": 868
+      },
+      "workers": [
+        457,
+        533
+      ],
+      "valley": 556,
+      "ready": 868,
+      "keyToFrame": 84,
+      "moving": 321,
+      "cached": 0,
+      "requested": 151,
+      "horse": [
+        [
+          16,
+          95
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          630,
+          244
+        ],
+        [
+          120,
+          119
+        ],
+        [
+          533,
+          92
+        ]
+      ],
+      "race": 416,
+      "courseWorker": 287,
+      "raceBlocks": [
+        [
+          2198,
+          95
+        ]
+      ],
+      "returnGrid": 100
+    },
+    {
+      "run": 4,
+      "phase": "9.3",
+      "slow": false,
+      "marks": {
+        "saddling": 147,
+        "valley-ready": 823,
+        "ride-ready": 1222
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 823,
+      "ready": 1222,
+      "keyToFrame": 64,
+      "moving": 340,
+      "cached": 0,
+      "requested": 147,
+      "horse": [
+        [
+          15,
+          89
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          942,
+          288
+        ],
+        [
+          110,
+          124
+        ],
+        [
+          822,
+          117
+        ]
+      ],
+      "race": 438,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          2554,
+          127
+        ],
+        [
+          2315,
+          65
+        ]
+      ],
+      "returnGrid": 108
+    },
+    {
+      "run": 4,
+      "phase": "9.4",
+      "slow": true,
+      "marks": {
+        "saddling": 3504,
+        "land-sent": 5418,
+        "landmarks-start": 6885,
+        "landmarks-end": 7722,
+        "horse-parsed": 8786,
+        "textures": 9873,
+        "trails-worker": 9877,
+        "grove-worker": 9935,
+        "land-built": 9935,
+        "valley-ready": 10106,
+        "mounted": 10246,
+        "render-start": 12464,
+        "ride-ready": 14244
+      },
+      "workers": [
+        9877,
+        9935
+      ],
+      "valley": 10106,
+      "ready": 14244,
+      "keyToFrame": 211,
+      "moving": 570,
+      "cached": 0,
+      "requested": 3504,
+      "horse": [
+        [
+          293,
+          1708
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          2423,
+          4420
+        ],
+        [
+          9935,
+          2285
+        ],
+        [
+          12276,
+          2203
+        ]
+      ],
+      "race": 3456,
+      "courseWorker": 1875,
+      "raceBlocks": [
+        [
+          20949,
+          737
+        ],
+        [
+          19752,
+          490
+        ],
+        [
+          20253,
+          441
+        ]
+      ]
+    },
+    {
+      "run": 4,
+      "phase": "9.3",
+      "slow": true,
+      "marks": {
+        "saddling": 2688,
+        "valley-ready": 12446,
+        "ride-ready": 14477
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 12446,
+      "ready": 14477,
+      "keyToFrame": 161,
+      "moving": 549,
+      "cached": 0,
+      "requested": 2688,
+      "horse": [
+        [
+          209,
+          1855
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          8774,
+          1660
+        ],
+        [
+          12445,
+          1464
+        ],
+        [
+          4902,
+          1276
+        ]
+      ],
+      "race": 4621,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          18743,
+          791
+        ],
+        [
+          21419,
+          763
+        ],
+        [
+          18082,
+          658
+        ]
+      ]
+    },
+    {
+      "run": 5,
+      "phase": "9.3",
+      "slow": false,
+      "marks": {
+        "saddling": 245,
+        "valley-ready": 2124,
+        "ride-ready": 2548
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 2124,
+      "ready": 2548,
+      "keyToFrame": 59,
+      "moving": 332,
+      "cached": 0,
+      "requested": 245,
+      "horse": [
+        [
+          27,
+          150
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          506,
+          644
+        ],
+        [
+          2267,
+          293
+        ],
+        [
+          169,
+          193
+        ]
+      ],
+      "race": 730,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          4591,
+          165
+        ],
+        [
+          4253,
+          104
+        ],
+        [
+          4160,
+          92
+        ]
+      ],
+      "returnGrid": 90
+    },
+    {
+      "run": 5,
+      "phase": "9.4",
+      "slow": false,
+      "marks": {
+        "saddling": 233,
+        "land-sent": 313,
+        "landmarks-start": 386,
+        "landmarks-end": 427,
+        "horse-parsed": 505,
+        "textures": 683,
+        "trails-worker": 789,
+        "grove-worker": 911,
+        "land-built": 912,
+        "valley-ready": 959,
+        "mounted": 972,
+        "render-start": 1103,
+        "ride-ready": 1539
+      },
+      "workers": [
+        789,
+        911
+      ],
+      "valley": 959,
+      "ready": 1539,
+      "keyToFrame": 57,
+      "moving": 319,
+      "cached": 0,
+      "requested": 233,
+      "horse": [
+        [
+          22,
+          134
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          1089,
+          461
+        ],
+        [
+          171,
+          211
+        ],
+        [
+          911,
+          171
+        ]
+      ],
+      "race": 790,
+      "courseWorker": 563,
+      "raceBlocks": [
+        [
+          3170,
+          162
+        ]
+      ],
+      "returnGrid": 111
+    },
+    {
+      "run": 5,
+      "phase": "9.3",
+      "slow": true,
+      "marks": {
+        "saddling": 1796,
+        "valley-ready": 8287,
+        "ride-ready": 10973
+      },
+      "workers": [
+        0,
+        0
+      ],
+      "valley": 8287,
+      "ready": 10973,
+      "keyToFrame": 138,
+      "moving": 462,
+      "cached": 0,
+      "requested": 1796,
+      "horse": [
+        [
+          153,
+          1520
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          1233,
+          1646
+        ],
+        [
+          9533,
+          1523
+        ],
+        [
+          4012,
+          1377
+        ]
+      ],
+      "race": 4674,
+      "courseWorker": 0,
+      "raceBlocks": [
+        [
+          17179,
+          933
+        ],
+        [
+          13639,
+          584
+        ],
+        [
+          14785,
+          569
+        ]
+      ]
+    },
+    {
+      "run": 5,
+      "phase": "9.4",
+      "slow": true,
+      "marks": {
+        "saddling": 1915,
+        "land-sent": 2877,
+        "landmarks-start": 3399,
+        "landmarks-end": 3845,
+        "horse-parsed": 4755,
+        "textures": 5565,
+        "trails-worker": 5575,
+        "grove-worker": 5578,
+        "land-built": 5578,
+        "valley-ready": 5826,
+        "mounted": 5912,
+        "render-start": 6827,
+        "ride-ready": 7643
+      },
+      "workers": [
+        5575,
+        5578
+      ],
+      "valley": 5826,
+      "ready": 7642,
+      "keyToFrame": 134,
+      "moving": 376,
+      "cached": 0,
+      "requested": 1915,
+      "horse": [
+        [
+          212,
+          1615
+        ]
+      ],
+      "parallel": true,
+      "longest": [
+        [
+          1410,
+          1975
+        ],
+        [
+          5575,
+          1080
+        ],
+        [
+          6711,
+          1026
+        ]
+      ],
+      "race": 2459,
+      "courseWorker": 1483,
+      "raceBlocks": [
+        [
+          11498,
+          535
+        ],
+        [
+          10119,
+          287
+        ],
+        [
+          10783,
+          195
+        ]
+      ]
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 # Wildrein  /  Beyond the Saddle
 
-**Development build · Phase 9.3 · Valley and race performance**
+**Development build · Phase 9.4 · Faster startup and race entry**
 
-[Ride offline](output/Wildrein-Phase-9.3.html) · [Performance plan](docs/design/phase-9.3.md) · [Measurements and test report](docs/reports/P09.3.md) · [Previous build](output/Wildrein-Phase-9.2.html)
+[Ride offline](output/Wildrein-Phase-9.4.html) · [Performance plan](docs/design/phase-9.4.md) · [Measurements and test report](docs/reports/P09.4.md) · [Previous build](output/Wildrein-Phase-9.3.html)
 
-The new build prepares the horse and scenery in parallel where the browser supports it. It keeps the original artwork, riding physics, camera and quality options. [Compare the opening](review/P09.3/opening-9.3.jpg) with [9.2](review/P09.3/opening-9.2.jpg) or [see the pack](review/P09.3/pack-9.3.jpg).
+Wildrein builds the trail, vegetation and road structures in the background while Sienna and the textures load. Enter a race and the course takes shape alongside the five rivals. The same scenery generators run locally if workers are blocked. [Compare the opening](review/P09.4/opening-9.4.jpg) with [9.3](review/P09.4/opening-9.3.jpg) or [see the pack](review/P09.4/pack-9.4.jpg).
 
 Watch for the gold cue as you approach an obstacle. If Sienna refuses the Split Rail, choose **Retry jump** to take another run. After a second refusal, **Steady approach** lines you up. You still choose when to jump.
 
