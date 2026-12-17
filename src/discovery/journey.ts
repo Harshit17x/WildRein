@@ -1,3 +1,4 @@
+import {saddleUp} from '../progress/keepsakes.ts'
 import '../ui/bell.css'
 import {captions,keyName,usesTouch} from '../ui/options.ts'
 import type * as T from 'three'
@@ -36,7 +37,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
   const prev=store.p
   store.change(p=>{
    p.ground=mode==='off'?'rise':mode==='bridge'?'bridge':!journal.tide?'village':h.z< -49.5?'island':'bank'
-   if(journal.tide&&mode==='water'&&journal.eligible)p.mount=3
+   if(journal.tide&&mode==='water'&&journal.eligible)saddleUp(p,3)
    for(const id of journal.seals)if(claim(p,id))stamp(p)
   })
   if(store.p.gold>prev.gold){

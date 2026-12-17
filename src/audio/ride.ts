@@ -1,3 +1,4 @@
+import type {WrenVoice} from '../jungle/wren.ts'
 import whinny from './Wiehern.ogg?inline'
 import type {RideEvent,RideState} from '../ride/horse.ts'
 import {clamp} from '../world/surface.ts'
@@ -52,6 +53,41 @@ export class RideSound {
   source.onended=()=>{if(this.voice===source)this.voice=undefined}
   source.start(t);source.stop(t+1.8)
   this.played++
+ }
+
+ courier(kind:WrenVoice,h:RideState,b:Pick<RideState,'x'|'z'>,listenerYaw:number){
+  if(!this.ready())return
+  const dx=b.x-h.x,dz=b.z-h.z
+  const pan=panRelativeToCamera(dx,dz,h.yaw+listenerYaw)
+  const amp=1/(1+.032*Math.hypot(dx,dz))
+  if(kind==='rustle'){
+   this.play('canvas',.45*amp,pan,0,.74)
+   this.play('snort',.62*amp,pan,.15,.88)
+   return
+  }
+  if(kind==='answer'){
+   this.prepareCall()
+   const id=this.voiceId,ac=this.context!
+   void this.callBuffer?.then(buffer=>{
+    if(id!==this.voiceId||!this.ready())return
+    if(!buffer){this.play('snort',.48*amp,pan);return}
+    const src=ac.createBufferSource(),level=ac.createGain(),stereo=ac.createStereoPanner(),now=ac.currentTime
+    stereo.pan.value=pan;src.buffer=buffer;src.playbackRate.value=1.13
+    level.gain.setValueAtTime(0,now)
+    level.gain.linearRampToValueAtTime(.84*amp,now+.045)
+    level.gain.setValueAtTime(.84*amp,now+.7)
+    level.gain.linearRampToValueAtTime(0,now+1.28)
+    src.connect(level).connect(stereo).connect(this.layers.hooves)
+    this.voice?.stop();this.voice=src
+    src.onended=()=>{if(this.voice===src)this.voice=undefined}
+    src.start(now);src.stop(now+1.3)
+   })
+   return
+  }
+  if(kind==='home')this.chime(pan,true,.86)
+  if(kind!=='brass')this.play('snort',.42*amp,pan,0,.72)
+  this.play('tack',.57*amp,pan,.04,1.15)
+  this.play('tack',.37*amp,pan,.238,.95)
  }
 
  private master!:GainNode
@@ -213,12 +249,15 @@ export class RideSound {
   this.played++
  }
 
- chime(pan=-.73,answer=false,scale=1){
+ chime(pan=-.73,answer=false,scale=1,motif=0){
   const ac=this.context
   if(!this.ready())return
   const stereo=ac!.createStereoPanner()
   stereo.pan.value=clamp(pan,-.95,.95);stereo.connect(this.layers.bells)
-  for(const [pitch,delay] of (answer?[[493.88,0],[659.26,.59],[329.63,1.36]]:[[493.88,0],[659.26,.59]])){
+  const notes=motif===1?[[739.99,0],[659.26,.24],[493.88,.76]]:
+   motif===2?[[392,0],[493.88,.42],[587.33,.65],[392,1.15]]:
+   answer?[[493.88,0],[659.26,.59],[329.63,1.36]]:[[493.88,0],[659.26,.59]]
+  for(const [pitch,delay] of notes){
    const t=ac!.currentTime+delay
    for(const [ratio,weight] of [[.5,.037],[1,.113],[1.503,.04],[2.01,.031],[2.73,.024],[4.21,.009]]){
     const tone=ac!.createOscillator(),a=ac!.createGain()

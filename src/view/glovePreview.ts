@@ -15,9 +15,9 @@ export function glovePreview(){
  const bit=new T.Vector3(.095,-.26,-.47),loop=new T.Vector3(.21,-.18,.38)
  const viewport=new T.Vector4(),scissor=new T.Vector4()
  let last=-1,start=-1,trim=0,lastAspect=0,still=false
- function show(style:number,dye:number,id:number){
+ function show(style:number,dye:number,id:number,braided=false,wear=false){
   trim=reinTrim(style,dye,id)
-  hand.dress(style,trim)
+  hand.dress(style,trim,braided,wear)
   last=start=-1
  }
  function draw(renderer:T.WebGLRenderer,panel:HTMLCanvasElement,now:number,quiet:boolean,safe:boolean){

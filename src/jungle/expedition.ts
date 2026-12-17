@@ -1,3 +1,6 @@
+import {posts} from './rim.ts'
+import {Delivery} from './delivery.ts'
+import {Wren} from './wren.ts'
 import {Voyage} from './voyage.ts'
 import type {RideState} from '../ride/horse.ts'
 import type {Save} from '../progress/save.ts'
@@ -73,8 +76,11 @@ export class Expedition{
  private save:Save
  private say:(s:string)=>void
  readonly voyage:Voyage
+ readonly wren:Wren
+ readonly delivery:Delivery
  pin?:Point
- get canCall(){return this.voyage.canCall||this.close&&this.secret?.action==='call'}
+ get eastbound(){return this.pin===posts[0]&&!this.delivery.discovered}
+ get canCall(){return this.wren.canCall||this.voyage.canCall||this.close&&this.secret?.action==='call'}
  readonly secrets=secrets
  hidden=-1
  held=0
@@ -118,6 +124,8 @@ export class Expedition{
  until=0
  constructor(save:Save,announce:(s:string)=>void){
   this.save=save;this.say=announce
+  this.delivery=new Delivery(save,this.ground)
+  this.wren=new Wren(save,this.ground)
   this.voyage=new Voyage(save,(s,t,n)=>{
    this.message(s,t,n)
    // The next beat or gate may arrive before an ordinary subtitle expires.
@@ -130,8 +138,10 @@ export class Expedition{
  get site(){return this.sites[this.active]}
  get target(){return this.site?.points[this.step]}
  get elapsed(){return (this.timer/60).toFixed(1)+'s'}
- reset(){
+ reset(keepWren=false){
+  this.delivery.reset()
   this.voyage.reset()
+  if(!keepWren)this.wren.reset()
   this.hidden=-1;this.held=0;this.revealTick=-500;this.active=this.crossing=-1;this.step=this.still=this.timer=this.bridgeTime=this.until=0;this.notice=''
  }
  message(text:string,tick:number,duration=175){
@@ -163,6 +173,12 @@ export class Expedition{
   const stop=this.voyage.tick(h,prev,call)
   if(stop)this.checkpoint=stop
   this.explore(h,call)
+  const before=this.wren.memory
+  this.wren.tick(h,call&&this.wren.canCall)
+  if(before!==this.wren.memory){
+   this.checkpoint=this.wren.arrival
+   this.until=0
+  }
   if(this.crossing<0){
    const n=gorges.findIndex(p=>Math.abs(p.z-h.z)<16&&Math.abs(p.x-h.x)<2.4)
    if(n>=0){

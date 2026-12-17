@@ -1,5 +1,27 @@
 # Wildrein  /  Beyond the Saddle
 
+**Saltwind · Nia’s Last Delivery**
+
+[Play offline](output/Wildrein-Forgotten-Jungle.html) · [The ride, research and tests](docs/design/nia.md)
+
+In Emerald Valley press **J**. Open the Jungle field map with **V** and pin the east road from Moonfen. Ride south from the gate, then east to Reedwatch. With steering assist enabled, hold forward to follow the pinned road. Meet Nia and Sorrel by the shelter or return through the field map after discovering Reedwatch.
+
+Practise a bend, carry the sealed letter to Honeycomb Pass or stay for a moment after crossing the line. You can finish this story before meeting Wren.
+
+![Sorrel drawing level on the southern sweep](docs/design/nia-reedwatch.jpg)
+
+**Saltwind · The high water mark**
+
+[Play offline](output/Wildrein-Forgotten-Jungle.html) · [Return visit notes](docs/design/saltwind.md)
+
+Once Wren is safe, leave the Jungle through the field map. Press **B** in Emerald Valley and open **Rail**. Look closely at the paper tucked behind Nell’s stirrup. You can ride out on your own, or choose **Guided ride from Stable Rise** and hold forward. Come back to the rail after the ride.
+
+**The Empty Saddle · Forgotten Jungle free ride**
+
+[Play offline](output/Wildrein-Forgotten-Jungle.html) · [Ride notes and testing](docs/design/empty-saddle.md) · [Story direction](docs/design/belonging.md)
+
+Head south from the Jungle gate to Moonfen. Take the western post road out of the lotus pools and listen for two taps of brass. Slow down and let the riderless mare decide when to come close.
+
 **Final Launch development · The Forgotten Jungle**
 
 [Ride offline](output/Wildrein-Forgotten-Jungle.html) · [New outer trails](docs/design/outer-trails.md) · [Watch the expansion](review/Jungle/outer-trails.mp4) · [Watch the gameplay preview](review/Jungle/ride.mp4) · [Explore the design](docs/design/forgotten-jungle.md) · [Under the canopy](docs/design/jungle-canopy.md) · [Watch the wildlife preview](review/Jungle/canopy.mp4)

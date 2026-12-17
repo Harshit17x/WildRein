@@ -90,6 +90,7 @@ export function ridingGlove(side:number,short=false){
   [14,-14,172,68,65,.72,sleeve],[11,-18,193,74,67,1.07,sleeve],
   [-2,-30,297,79,72,.93,sleeve],[-40,-60,522,90,85,.89,sleeve],[-121,-87,820,101,91,.75,sleeve]
  ]
+ const cuffStart=tones.length
  sweep(short?cuff.slice(0,11):cuff,10)
  // A burnished press stud on the keeper, with a raised rolled rim.
  sweep([
@@ -123,13 +124,15 @@ export function ridingGlove(side:number,short=false){
  mesh.scale.x=side
  mesh.castShadow=mesh.receiveShadow=true
  mesh.name='Riding glove'
- let style=-1
- function dress(outfit:number){
-  if(style===outfit)return
+ let style=-1,scarlet=false
+ function dress(outfit:number,wear=false){
+  if(style===outfit&&wear===scarlet)return
+  scarlet=wear
   style=outfit
   const palette=[...kits[style],0xfab95b].map(hex=>new T.Color(hex))
+  const red=new T.Color(0xd73729),cream=new T.Color(0xffe9be)
   for(let i=0;i<tones.length;i++){
-   const c=palette[tones[i]],k=shades[i]
+   const c=wear&&tones[i]===braid?red:wear&&tones[i]===sleeve&&i<cuffStart+180?cream:palette[tones[i]],k=shades[i]
    colors.setXYZ(i,c.r*k,c.g*k,c.b*k)
   }
   colors.needsUpdate=true

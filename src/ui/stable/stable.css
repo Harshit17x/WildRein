@@ -61,3 +61,13 @@
  #orbitTools{justify-self:start;margin-left:12px}#plate b{font-size:22px}
  #bay{margin:55px 0 84px}#plate small{line-height:1.1}
 }
+#game #barn.railOpen #orbitTools{display:none}
+#game #barn.railOpen #bay{cursor:pointer}
+#game #barn #sTabs button.waiting{color:#ffe3a1;box-shadow:inset 0 -3px #ffd17c}
+#game #barn #sBody .hooks{display:flex;gap:4px;margin:6px 0 12px}
+#game #barn #sBody .hooks button{flex:1;min-width:0;font-size:clamp(11px,1vw,14px);padding:8px 0;min-height:44px}
+#game #barn #sBody .hooks [aria-pressed=true]{background:#71391e;border-color:#eec181;color:#fff2ca}
+#game #barn .keepsake{background:linear-gradient(116deg,#efce8f,#ffebbe 55%,#e5bc7d);box-shadow:inset 0 0 0 4px #edc785,inset 0 0 0 5px #926a38;color:#502d1d;padding:18px;font:clamp(15px,1.22vw,18px)/1.38 Georgia,serif;overflow-wrap:anywhere;border-radius:4px}
+#game #barn .keepsake b{display:block;color:#632719;margin-bottom:6px}
+#game #barn .keepsake svg{width:100%;display:block;margin:5px auto 12px;max-height:100px}
+@media(max-width:950px){#game #barn #books #sTabs button{padding-inline:1px;font-size:12px;flex:auto}}

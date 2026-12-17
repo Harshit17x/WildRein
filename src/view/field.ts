@@ -11,7 +11,7 @@ import {clamp,ease} from '../world/surface.ts'
 
 // Fade the closest trailing rivals as they cross the sightline. A screen-space
 // pattern keeps depth testing intact and doesn't need sorted transparent geometry.
-function cutaway(material:T.Material){
+export function cutaway(material:T.Material){
  const compile=material.onBeforeCompile.bind(material)
  const key=material.customProgramCacheKey.bind(material)
  material.customProgramCacheKey=()=>`${key()}|cutaway-v1`

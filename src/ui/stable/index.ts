@@ -1,4 +1,6 @@
 import './stable.css'
+import {displayRail,memory} from './rail.ts'
+import {chooseCall,openSketch,rememberFit,saddleUp,songs} from '../../progress/keepsakes.ts'
 import {barn} from '../../view/barn.ts'
 import {horses,outfits,dyes,pigments,rank,ranks,levels,cleanName} from '../../progress/profile.ts'
 import {shop} from '../../progress/rewards.ts'
@@ -15,7 +17,7 @@ import type {WebGLRenderer} from 'three'
 const emblem=`<svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 10 12 2l11 8M4 8v13h16V8M8 21V11h8v10M8 11l8 10m-8 0 8-10"/></svg>`
 const paths=['M30 98Q45 82 70 79T124 85','M124 85L174 59L121 34L70 79','M124 85L121 34','M174 59L210 90L124 85','M121 34L121 9']
 const route=[[70,79],[124,85],[121,34],[174,59],[121,9]]
-export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof barn>,audio:RideSound,toggle:(active:boolean)=>void,openJournal:()=>void){
+export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof barn>,audio:RideSound,toggle:(active:boolean)=>void,openJournal:()=>void,rideOak:()=>void){
  game.insertAdjacentHTML('beforeend',`<button id="visit">`+emblem+`<span>Stable</span><kbd>B</kbd></button>
  <button id="saveState" hidden></button><div id="reward" role="status"></div>
  <section id="barn" aria-label="Stable Rise" hidden>
@@ -24,7 +26,7 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   <div class="kicker">`+emblem+` Emerald Valley</div>
   <h1>Stable Rise</h1>
   <div id="purse"></div>
-  <div id="sTabs">`+['Horses','Tack','Journal'].map((v,i)=>'<button data-tab="'+i+'">'+v+'</button>').join('')+`</div>
+  <div id="sTabs">`+(import.meta.env.MODE==='basic'?['Horses','Tack','Journal']:['Horses','Tack','Journal','Rail']).map((v,i)=>'<button data-tab="'+i+'">'+v+'</button>').join('')+`</div>
   <div id="sBody"></div>
   <div id="sNotice" role="status"></div>
   <button id="rideNow">Ride now &nbsp; →</button>
@@ -37,6 +39,7 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
  let preview:ReturnType<typeof glovePreview>|undefined
  const seenBonds=save.p.bonds.map(b=>b.length)
  const body=$('sBody'),bay=$('bay'),notice=$('sNotice')
+ let hook=0
  let bounds:DOMRect,drag=-1,lastX=0
  function size(){bounds=bay.getBoundingClientRect()}
  window.addEventListener('resize',size)
@@ -44,6 +47,9 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
  function update(){
   const p=save.p
   money()
+  $('barn').classList.toggle('railOpen',tab===3)
+  room?.rail.select(p,tab===3?hook:-1)
+  game.querySelector('[data-tab="3"]')?.classList.toggle('waiting',p.saddle?.post===3&&!p.homeRail?.sketch)
   $('sBreed').textContent=horses[id].breed
   if($('sName').textContent!==p.names[id]){
    $('sName').textContent=p.names[id]
@@ -62,15 +68,26 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   const p=save.p
   for(const el of game.querySelectorAll<HTMLButtonElement>('[data-tab]'))el.setAttribute('aria-pressed',String(+el.dataset.tab! === tab))
   const own=p.owned.includes(id),n=p.bonds[id].length,tier=rank(n)
+  if(tab===3){
+   if(hook===1&&p.saddle?.post===3&&!p.homeRail?.sketch)save.change(openSketch)
+   const info=displayRail(body,save.p,hook)
+   update()
+   $('sBreed').textContent=info.place
+   $('sName').textContent=info.name
+   $('sTrait').textContent=info.detail
+   return
+  }
   if(tab===0){
    body.innerHTML='<div class="choices">'+horses.map((m,i)=>`<button data-horse="`+i+`" aria-pressed="`+(i===id)+`"><i style="background:`+m.coat+`"></i><span>`+m.breed+`</span><small data-wr-state="`+(p.mount===i?'riding':p.owned.includes(i)?'owned':'locked')+`">`+(p.mount===i?'Riding':p.owned.includes(i)?'Owned':'Locked')+'</small></button>').join('')+'</div>'+
     (own?`<form id="rename"><input aria-label="Horse name" id="horseName" autocomplete="off" maxlength="36"><button>Rename</button></form>
      <div class="split"><strong>`+ranks[tier]+' · '+n+` marks</strong><span>Bond</span></div>
      <div class="trust"><i style="width:`+Math.min(100,n/14*100)+`%"></i></div>
-     <p>`+(tier===4?'Embroidered tack and a new greeting.':'Next at '+levels[tier+1]+' · '+ranks[tier+1])+`</p>`+
+     <p>`+(tier===4?'Heartwood greeting and braided reins.':'Next at '+levels[tier+1]+' · '+ranks[tier+1])+`</p>`+
      (id!==p.mount?'<button class="apply" id="equip">Saddle up</button>':''):
      '<p>'+horses[id].gate+'. Follow The third bell from Stable Rise to collect seals.</p>')
    if(own){
+    if(n>=2)body.insertAdjacentHTML('beforeend','<button class="apply" id="recall">Remember our last mark</button>')
+    if(n>=9)body.insertAdjacentHTML('beforeend','<h3>Private call</h3><div class="hooks">'+songs.map((s,i)=>'<button data-song="'+i+'" aria-pressed="'+(i===(p.homeRail?.songs[id]??0))+'">'+s+'</button>').join('')+'</div>')
     const prevMarks=seenBonds[id]
     if(id===p.mount&&rank(n)>rank(prevMarks)){
      const tackColor='#'+pigments[p.dye].toString(16).padStart(6,'0')
@@ -84,7 +101,7 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
      audio.unlock();audio.cue('quill')
      input.value=save.p.names[id];notice.textContent='Name stitched into the ledger.';update()
     }
-    if(id!==p.mount)$('equip').onclick=()=>{room?.cancelFit();audio.unlock();audio.cue('saddle');save.change(d=>{d.mount=id});render('Ready to ride.')}
+    if(id!==p.mount)$('equip').onclick=()=>{room?.cancelFit();audio.unlock();audio.cue('saddle');save.change(d=>saddleUp(d,id));dye=save.p.dye;outfit=save.p.outfit;render('Ready to ride.')}
    }
   }else if(tab===1){
    body.innerHTML='<h3>Riding clothes</h3><canvas id="cuffs" width="520" height="210" role="img" aria-label="Glove and rein preview"></canvas>'+
@@ -92,18 +109,22 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
     '<h3>Saddle blanket & rein trim</h3><div class="swatches">'+dyes.map((s,i)=>'<button data-dye="'+i+'" aria-label="'+s+'" title="'+s+'" aria-pressed="'+(dye===i)+'" style="background:#'+pigments[i].toString(16)+'"></button>').join('')+'</div>'+
     '<p>'+dyes[dye]+' · '+(p.dyes.includes(dye)?'Owned':'60 gold')+'</p><button id="tailor" class="apply">Apply outfit</button>'
    preview??=glovePreview()
-   preview.show(outfit,dye,id)
+   if(p.delivery?.won){
+    body.insertAdjacentHTML('afterbegin','<button class="apply" id="scarlet" aria-pressed="'+!!p.delivery.wear+'">'+(p.delivery.wear?'Remove':'Wear')+' Nia’s scarlet cuff</button>')
+    $('scarlet').onclick=()=>{save.change(d=>{d.delivery!.wear=!d.delivery!.wear});audio.cue('cloth');render()}
+   }
+   preview.show(outfit,dye,id,n>=14,p.delivery?.wear)
    const buy=!p.dyes.includes(dye),low=outfit*80>p.xp
    const apply=$<HTMLButtonElement>('tailor')
    apply.disabled=low||buy&&p.gold<60
    apply.textContent=low?'Earn '+(outfit*80-p.xp)+' more XP':buy?p.gold<60?'Need '+(60-p.gold)+' more gold':'Buy dye & wear · 60 gold':'Wear this set'
    apply.onclick=()=>{
     const wasOwned=save.p.dyes.includes(dye)
-    const changed=save.change(d=>{if(d.xp<outfit*80||!shop(d,dye))return false;d.outfit=outfit})
+    const changed=save.change(d=>{if(d.xp<outfit*80||!shop(d,dye))return false;d.outfit=outfit;rememberFit(d)})
     audio.unlock()
     if(changed)audio.cue(wasOwned?'saddle':'coin')
     else audio.cue('uiSoft')
-    render(changed?'Tack and cuffs fitted.':'Already wearing this set.')
+    render(changed?'Set saved for '+save.p.names[id]+'.':'Already wearing this set.')
     if(changed)room?.fit(outfit,dye,save.p.settings.quality==='safe')
    }
   }else{
@@ -113,6 +134,12 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
    contracts.finds.map(s=>'<div class="split"><span>'+s.name+'</span><strong>'+(p.seals.includes(s.id)?s.token:'Undiscovered')+'</strong></div>').join('')+
    '<h3>Valley records</h3>'+contracts.events.map((n,i)=>'<div class="split"><span>'+n+'</span><strong>'+(p.best[i]?stopwatch(p.best[i])+' · #'+p.medals[i]:'Open')+'</strong></div>').join('')+
    '<p>'+(p.challenge?'Mara defeated · Violet pennant':'Beat Mara on Two Banks for a pennant')+'</p><p>Visit new places and clear obstacles both ways to earn bond marks with each horse. Each new seal pays 40 XP and 20 gold.</p>'
+   if(p.homeRail?.sketch){
+    const companion=p.homeRail.lantern
+    const entry=document.createElement('p')
+    entry.textContent=companion===undefined?'Nell’s sketch · Find the green ribbon before Oak Bridge.':'Oak Bridge · '+p.names[companion]+' found the brass sun. Three lamps still shine for the strays.'
+    body.prepend(entry)
+   }
   }
   update()
  }
@@ -122,7 +149,8 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   game.classList.add('stabled');$('barn').hidden=false
   tab=0;spin=false;$('autoSpin').textContent='Rotate'
   id=save.p.mount;outfit=save.p.outfit;dye=save.p.dye;lastHorseName=''
-  render();size();$('rideNow').focus({preventScroll:true})
+  hook=save.p.saddle?.post===3&&!save.p.homeRail?.sketch?1:save.p.delivery?2:save.p.saddle?.post===3?1:0
+  render();if(save.p.bonds[id].length>=2)room.pet();size();$('rideNow').focus({preventScroll:true})
  }
  function close(){
   room?.cancelFit()
@@ -135,16 +163,24 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   if(!b)return
   const d=b.dataset
   audio.unlock()
+  if(b.id==='traceOak'){close();rideOak();return}
+  if(b.id==='recall'){room?.pet();audio.cue('bond');notice.textContent=memory(save.p,id);return}
   if(b.id==='stableJournal'){close();openJournal();return}
   if(d.tab!==undefined){
    room?.cancelFit()
    tab=+d.tab;id=save.p.mount;dye=save.p.dye;outfit=save.p.outfit;body.scrollTop=0
    audio.cue('mapOpen')
-  }else if(d.horse!==undefined){room?.cancelFit();id=+d.horse;audio.cue('horse')}
+  }else if(d.hook!==undefined){hook=+d.hook;audio.cue(hook===1?'quill':'uiSoft')}
+  else if(d.song!==undefined){save.change(p=>chooseCall(p,id,+d.song!));nextCall=0;$('callHorse').click()}
+  else if(d.horse!==undefined){
+   room?.cancelFit();id=+d.horse;audio.cue('horse')
+   const set=id===save.p.mount?save.p:save.p.homeRail?.gear[id]??save.p
+   dye=set.dye;outfit=set.outfit
+  }
   else if(d.suit!==undefined){room?.cancelFit();outfit=+d.suit;audio.cue('cloth')}
   else if(d.dye!==undefined){room?.cancelFit();dye=+d.dye;audio.cue('cloth')}
   else return
-  render()
+  render(d.song!==undefined?'♪ '+songs[+d.song]+' · '+save.p.names[id]:'')
   if(!b.isConnected){
    const key=Object.keys(d)[0]
    body.querySelector<HTMLButtonElement>('[data-'+key+'="'+d[key]+'"]')?.focus({preventScroll:true})
@@ -158,12 +194,18 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
  $('callHorse').onclick=()=>{
   if(performance.now()<nextCall)return
   nextCall=performance.now()+1450
-  audio.unlock();audio.cue('pet');audio.chime(0,save.p.seals.includes(10),save.p.bonds[id].length>=9?1+id*.15+.06:1)
+  const personal=save.p.bonds[id].length>=9,motif=personal?save.p.homeRail?.songs[id]??0:0
+  audio.unlock();audio.cue('pet');audio.chime(0,save.p.seals.includes(10),personal?1+id*.15+.06:1,motif)
   room?.pet()
-  if(!document.documentElement.classList.contains('quiet'))notice.textContent=save.p.seals.includes(10)?'♪ Three bells answer':'♪ Two clear notes'
+  if(!document.documentElement.classList.contains('quiet'))notice.textContent=personal?'♪ '+songs[motif]:save.p.seals.includes(10)?'♪ Three bells answer':'♪ Two clear notes'
  }
  $('saveState').onclick=()=>{save.retry();notice.textContent=save.warning||'Progress saved.';warning()}
- bay.onpointerdown=e=>{drag=e.pointerId;lastX=e.clientX;bay.setPointerCapture(drag)}
+ bay.onclick=e=>{
+  if(tab!==3||!room)return
+  const index=room.pick(e.clientX,e.clientY)
+  if(index>=0)body.querySelector<HTMLButtonElement>('[data-hook="'+index+'"]')?.click()
+ }
+ bay.onpointerdown=e=>{if(tab===3)return;drag=e.pointerId;lastX=e.clientX;bay.setPointerCapture(drag)}
  bay.onpointermove=e=>{if(e.pointerId===drag){room?.rotate((e.clientX-lastX)*.009);lastX=e.clientX}}
  bay.onlostpointercapture=()=>{drag=-1}
  let timer=0

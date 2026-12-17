@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {keepsakes} from './keepsakes.ts'
 import {horse} from '../ride/horse.ts'
 import {Batch,randomSource} from './geometry.ts'
 import {mount,type mareAsset} from './horse.ts'
@@ -199,7 +200,8 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
  const show=mount(scene,asset,false),dress=livery(show),h=horse()
  h.y=0
  const focus=new T.Vector3(0,1.04,-.13)
- let angle=2.06,marks=0,pet=-100,last=0
+ const rail=keepsakes(scene)
+ let angle=2.06,marks=0,pet=-100,last=0,partner=-1
  cam.position.set(0,1.44,3.42);cam.lookAt(focus)
  sky.position.copy(cam.position)
  function frame(renderer:T.WebGLRenderer,now:number,area:DOMRect,spin:boolean,quiet:boolean,safe=false){
@@ -207,26 +209,35 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   if(spin)angle+=dt*.34
   clock.value+=dt
   const t=clock.value
-  const nod=(.5+.5*Math.cos(Math.PI*Math.min(1,Math.abs(t-pet-1))))*(marks>=2?.32:.22)
-  h.yaw=angle;h.listen=Math.max(0,Math.sin(t*1.31))**10;h.braking=nod
+  // Ear first, then the poll. Each horse has a different delay and follow-through.
+  const elapsed=(t-pet)*[1,.79,1.32,.87][partner]
+  const pulse=(center:number,width:number)=>.5+.5*Math.cos(Math.PI*Math.min(1,Math.abs(elapsed-center)/width))
+  const greeting=marks>=14?pulse(1.95,.64):0
+  const nod=(pulse(1,.88)*(marks>=2?.32:.22)+greeting*(partner===2?.26:.14))*(quiet?.48:1)
+  h.yaw=angle;h.listen=Math.max(pulse(.31,.31),Math.max(0,Math.sin(t*1.31))**10)*(partner===3?-1:1);h.braking=nod
   show.draw(h,t,quiet?.2:1,0,false)
   show.motion.b.Neck.rotation.x+=nod+(marks>=14?.068*Math.sin(t*.81):0)
   show.motion.b.Skull.rotation.x-=nod*.52
   show.motion.b.Skull.rotation.y+=nod*.37
+  show.motion.b.Neck.rotation.y+=(quiet?.35:1)*greeting*[.19,.11,-.12,-.22][partner]
   show.root.updateMatrixWorld(true);shade.rotation.y=-angle
   dress.step(t,!quiet&&!safe)
   const w=innerWidth,ht=innerHeight
   cam.aspect=w/ht
   const usable=Math.max(1,Math.min(area.height*.88,area.width*.63))
   glowSize.value=usable*.48
-  cam.fov=Math.atan(1.21*ht/(3.46*usable))*360/Math.PI
+  if(!rail.aim(cam,area,dt,quiet||safe)){
+   cam.position.set(0,1.44,3.42);cam.lookAt(focus)
+   cam.fov=Math.atan(1.21*ht/(3.46*usable))*360/Math.PI
+  }
   cam.setViewOffset(w,ht,w/2-area.left-area.width/2,ht/2-area.top-area.height/2,w,ht)
   renderer.render(scene,cam)
  }
- return {frame,rotate:(dx:number)=>angle+=dx,pet:()=>{pet=clock.value},show,
+ return {frame,rail,pick:(x:number,y:number)=>rail.pick(cam,x,y),rotate:(dx:number)=>angle+=dx,pet:()=>{pet=clock.value},show,
   fit:(outfit:number,dye:number,safe=false)=>{if(!safe)dress.fit(outfit,dye,clock.value)},
   cancelFit:()=>dress.cancel(),
   apply:(p:Profile,id:number,dye:number,outfit:number)=>{marks=p.bonds[id].length
+   if(partner!==id){partner=id;pet=marks>=2?clock.value:-100}
    banner.visible=!!p.challenge
    bells.forEach((bell,i)=>bell.visible=p.seals.includes(i+1))
    dress(p,id,dye,outfit)}}

@@ -108,7 +108,7 @@ export function deer(root:T.Group,home:Point,small:boolean){
  }
 }
 
-function macaw(scene:T.Scene,index:number){
+export function macaw(scene:T.Scene|T.Group,index:number){
  const b=new Batch(),red=index%4<2?0xf24823:0x1c8da5,belly=index%4<2?0xe63a24:0xffbe21
  b.rock(.095,.114,.23,red,0,0,0)
  b.rock(.078,.082,.16,belly,0,-.043,-.052)

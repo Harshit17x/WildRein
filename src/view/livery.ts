@@ -128,7 +128,7 @@ export function livery(mare:ReturnType<typeof mount>){
  }
  const apply=(p:Profile,id=p.mount,dye=p.dye,style=p.outfit,phantom=false)=>{
   const n=p.bonds[id].length
-  const key=[phantom,id,dye,style,n,p.seals.includes(10),p.book.ribbon].join('/')
+  const key=[phantom,id,dye,style,n,p.seals.includes(10),p.book.ribbon,p.delivery?.wear].join('/')
   if(key===previous)return
   previous=key
   for(const item of parts)item.mesh.geometry=item.base
@@ -163,7 +163,7 @@ export function livery(mare:ReturnType<typeof mount>){
    }
    c.needsUpdate=true;mesh.geometry=g
   }
-  mare.tack?.dress(style,reinTrim(style,dye,id))
+  mare.tack?.dress(style,reinTrim(style,dye,id),n>=14,p.delivery?.wear)
   tassel.visible=n>=5;trim.visible=n>=14||p.seals.includes(10);clasp.visible=id===2
  }
  return Object.assign(apply,{fit,cancel:cancelFit,step})

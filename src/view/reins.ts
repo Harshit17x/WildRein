@@ -29,7 +29,7 @@ export function reinHand(side:number,short=false){
   const u=1-t
   p.copy(a).multiplyScalar(u*u*u).addScaledVector(b,3*t*u*u).addScaledVector(c,3*t*t*u).addScaledVector(d,t*t*t)
   for(let j=0;j<4;j++){
-   const w=edge[j]
+   const w=braid&&j>0&&j<3?(j===1?-.006:.006):edge[j]
    attribute.setXYZ(i*4+j,p.x+w*x*side,p.y+w*y,p.z+w*z)
   }
  }
@@ -68,7 +68,7 @@ export function reinHand(side:number,short=false){
  }
  const strip=[0x311a14,0,0,0x301611].map(hex=>new T.Color(hex))
  const color=new T.Color()
- let trim=-1
+ let trim=-1,braid=false
  function paint(hex:number,flash=-1){
   trim=hex
   strip[1].setHex(hex).multiplyScalar(1.13);strip[2].setHex(hex).multiplyScalar(.48)
@@ -76,15 +76,20 @@ export function reinHand(side:number,short=false){
    const distance=i<rows?i/(rows-1):0
    const shine=flash<0?0:Math.exp(-(((distance-flash)/.14)**2))*.82*Math.sin(Math.PI*flash)
    for(let j=0;j<4;j++){
-    color.copy(strip[j]).lerp(highlight,shine)
+    color.copy(strip[j])
+    if(braid&&(j===1||j===2)){
+     if((i+j)%2===0)color.lerp(highlight,.67)
+     else color.multiplyScalar(.54)
+    }
+    color.lerp(highlight,shine)
     colors.setXYZ(i*4+j,color.r,color.g,color.b)
    }
   }
   colors.needsUpdate=true
  }
- function dress(style:number,hex:number){
-  glove.dress(style)
-  if(trim!==hex)paint(hex)
+ function dress(style:number,hex:number,braided=false,wear=false){
+  glove.dress(style,wear)
+  if(trim!==hex||braid!==braided){braid=braided;paint(hex)}
  }
  return {grip,ribbon,side,g,attribute,shape,dress,paint,squeeze:glove.squeeze}
 }
@@ -99,9 +104,9 @@ export function reins(root:T.Group,b:Record<string,T.Bone>){
   return {...link,bit:b['Bit'+name],socket:b['Hand'+name]}
  })
  let trim=0xb1804e,fitStart=-1,fitTrim=trim
- function dress(outfit:number,hex:number){
+ function dress(outfit:number,hex:number,braided=false,wear=false){
   trim=hex
-  for(const link of links)link.dress(outfit,trim)
+  for(const link of links)link.dress(outfit,trim,braided,wear)
  }
  function fit(color:number,time:number){fitStart=time;fitTrim=color}
  function cancelFit(){

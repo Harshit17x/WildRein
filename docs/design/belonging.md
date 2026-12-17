@@ -13,7 +13,11 @@ The player should feel that this is their horse, that a place here is home, and 
 
 ## Continuity
 
-Wren is the riderless mail mare from Moonfen. A double tap of brass and a green courier ribbon identify her. She hangs back until she trusts her companion, then recognises the road to Saltwind. Her rider left a letter with half a lighthouse sketch. The question for the coast is why the beacon once faced inland. Keep the lantern burning at Saltwind and let Wren greet a returning horse. Nia's half of the sketch and the stable display belong to later chapters.
+Wren is the riderless mail mare from Moonfen. A double tap of brass and a green courier ribbon identify her. She hangs back until she trusts her companion, then recognises the road to Saltwind. Her rider left a letter with half a lighthouse sketch. The question for the coast is why the beacon once faced inland. Keep the lantern burning at Saltwind and let Wren greet a returning horse. Kit sends Nell’s brass stirrup to Stable Rise. Its wrapping shows the high water mark at Oak Bridge. Three lamps once led strays across the flooded valley. The little brass sun hung inside the stirrup shows a fourth lamp on the back. Where did that line of lights lead?
+
+Remember two horses separately. The first escorted Wren and is always welcome to share a quiet moment with her. The second found the brass sun and gets a familiar double tap when they return to Saltwind. A single horse can share both memories. Nia carried an undelivered letter for six races. Her habit is to fold one corner twice. The last foal to reach the light on the night of the flood grew up to be Sorrel, the horse she rides today. The horse that first carried her letter to Honeycomb Pass earns a named welcome on rematches. A rider who waits for the horses to catch their breath gets a quieter reply. Keep these memories even when the rider beats a record with another horse.
+
+Either lighthouse sketch can be found first. Together they reveal “Foals first.” The lens brings a little boat into focus. Who took the oars, and where is the keeper now? Leave those answers for the coast.
 
 ## Before shipping
 

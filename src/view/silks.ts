@@ -201,7 +201,7 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number,pace=false)
  let glance=0,last=-1
  const elbowAxis=new T.Vector3(),pole=new T.Vector3()
  const eyelids=new T.Matrix4()
- function draw(h:RideState,t:number,all:Entry[]|undefined,e:Entry|undefined,low:boolean,motion=1){
+ function draw(h:RideState,t:number,all:Entry[]|undefined,e:Entry|undefined,low:boolean,motion=1,lookAtPartner?:number){
   mesh.geometry=low?far:near
   mesh.castShadow=!low
   inv.copy(root.matrixWorld).invert()
@@ -231,7 +231,7 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number,pace=false)
   palette[0].makeRotationFromEuler(tmp.rotation.set(lean,0,bank,'ZXY')).setPosition(seat)
   const neck=vec(1,0,.575,-.019).applyMatrix4(palette[0])
   const close=id&&e&&all?.find(r=>r!==e&&r.s>e.s-4&&r.s<e.s+.6&&Math.abs(e.d-r.d)<4.7)
-  const look=e&&close&&Math.sin(t*2+id)>.02?-Math.sign(close.d-e.d)*1.01:0
+  const look=lookAtPartner??(e&&close&&Math.sin(t*2+id)>.02?-Math.sign(close.d-e.d)*1.01:0)
   glance+=(look-glance)*(1-Math.exp(-7*dt))
   palette[1].makeRotationFromEuler(tmp.rotation.set(lean*.19+.022*Math.sin(t*2.1),glance-h.turn*.56,bank*.48,'YXZ')).setPosition(neck)
   const blink=Math.max(0,Math.cos(t*1.72+id*1.38+Math.sin(.89*t)*.33))**168
@@ -303,5 +303,5 @@ export function silks(root:T.Group,b:Record<string,T.Bone>,id:number,pace=false)
   })
   color.needsUpdate=true
  }
- return Object.assign(draw,{mesh,dress,palette,hands})
+ return Object.assign(draw,{mesh,dress,palette,hands,dispose:()=>{near.dispose();if(far!==near)far.dispose();mat.dispose();depth.dispose()}})
 }

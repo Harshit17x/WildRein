@@ -152,7 +152,7 @@ export function animator(model:T.Object3D){
    inv.copy(ang).invert()
   }
  }
- function pose(h:RideState,time:number,dt=0,terrain=false,motion=1,low=0){
+ function pose(h:RideState,time:number,dt=0,terrain=false,motion=1,low=0,bank=0){
   const key=h.grounded?h.gait+h.lead:'flight'
   if(key!==previous||!dt){
    blend=previous&&dt&&!(previous==='flight'&&(h.gait==='gallop'||h.gait==='canter'))?0:1
@@ -174,7 +174,7 @@ export function animator(model:T.Object3D){
   spine.position.copy(base)
   spine.position.y+=.005*breath+stride*wave*(walk?.014:trot?.038:.041)-.10*land-.046*gather-.028*brake
   spine.position.x=stride*.012*Math.sin(phase)
-  spine.rotation.set(stride*(run?.035:.011)*Math.sin(phase-.4)+arc*(.16-.32*air)-.031*brake,0,-h.turn*.035)
+  spine.rotation.set(stride*(run?.035:.011)*Math.sin(phase-.4)+arc*(.16-.32*air)-.031*brake,0,-h.turn*.035+bank)
   const t=h.rear
   lift=t?smooth((t-.118)/.326)*(1-smooth((t-.525)/.312)):0
   brace=t?Math.sin(Math.PI*smooth(t/.28))+.8*Math.sin(Math.PI*smooth((t-.78)/.22)):0

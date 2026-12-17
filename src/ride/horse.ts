@@ -41,7 +41,7 @@ function emit(h:RideState,events:RideEvent[],type:RideEvent['type'],foot=''){
  }
  events.push({type,tick:h.tick,foot,surface,speed:h.speed})
 }
-function contacts(h:RideState,meters:number,events:RideEvent[]){
+export function contacts(h:RideState,meters:number,events:RideEvent[]){
  const prev=h.cycle
  const speed=Math.abs(h.speed)
  h.gait=gaitFor(speed,h.gait)

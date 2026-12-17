@@ -24,6 +24,20 @@
 #game #fieldNotes .returnSite:hover{background:#2a574a}
 .returnSite small{display:block;color:#ffefdc;line-height:1.4}
 #game #forestMap{cursor:crosshair}
+#game #fieldNotes #postRoad{border-color:#a7deb9;background:#163e36}
+#game #fieldNotes #readMail{margin:6px 0;color:#442a17;background:#efcd88}
+#game #saltwindMail{width:min(450px,92vw);max-height:90dvh;font:16px/1.44 Georgia,serif;
+ background:linear-gradient(106deg,#e5c690,#fff2cf 30%,#f3dfb8 78%,#d9b278);color:#432e1e;
+ border:4px double #946335;border-radius:6px;padding:clamp(14px,4vw,30px);margin:auto;overflow-y:auto}
+#saltwindMail::backdrop{background:#08130fd1}
+#game #fieldNotes #saltwindMail h2{color:#623f28;font:700 23px Georgia}
+#game #fieldNotes #saltwindMail button{background:#543421;color:#ffefce;border:1px solid #956033;margin:0}
+#saltwindMail svg{display:block;margin-top:8px;width:100%;color:#634628}
+#game #fieldNotes #saltwindMail p{font-size:16px;color:#432e1e;text-shadow:none}
+#game #fieldNotes #saltwindMail p:last-of-type{font-style:italic;text-align:right}
+#game #discovered:has(#readMail){max-height:clamp(165px,30dvh,340px)}
+#game #saltwindMail form{margin:0}
+@media(max-height:470px){#game #saltwindMail svg{width:65%;margin:auto}}
 #game #clearPin{margin-top:6px}
 #game #clearPin[hidden]{display:none}
 #game #rimCount{color:#9ce1d1;letter-spacing:.03em;font-weight:700}
@@ -51,4 +65,26 @@ html.touch #game.jungle #valleyMap{top:calc(var(--tg) + 57px);right:var(--rhs)}
  #game.jungle #chart{align-items:start}
  #game.jungle #chart h1{font-size:22px}
  #game #fieldNotes p{font-size:13px}
+}
+#game #atlas.readingPost #chart,#game #dispatch[hidden],#game #meetNia[hidden],#game #niaClock[hidden]{display:none}
+#game #dispatch{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(14px,3vw,44px);align-items:start;margin:18px auto 0;max-width:990px}
+#game #dispatch .niaLetter{padding:clamp(19px,2.45vw,40px);color:#492918;background:linear-gradient(135deg,#efc881,#ffedbd 50%,#e8bd78);box-shadow:inset 0 0 0 6px #edc888,inset 0 0 0 7px #956e40,0 8px 24px #0005;border-radius:5px;text-shadow:none;overflow-wrap:anywhere}
+#game #dispatch h2{font:700 clamp(24px,2.6vw,40px)/1.1 var(--wr-title);color:#77281a;margin:10px 0 2px}
+#game #dispatch .postmark{font:bold 11px var(--wr-body);letter-spacing:.14em;text-transform:uppercase}
+#game #dispatch .niaLetter p{font:clamp(16px,1.34vw,20px)/1.34 Georgia,serif;color:#452613;margin:12px 0}
+#game #dispatch .niaLetter svg{width:100%;max-height:112px}
+#game #dispatch .niaLetter .decoded{border-top:1px solid #a77d45;padding-top:12px}
+#game #dispatch .niaOptions{padding:14px 0}
+#game #dispatch button{width:100%;min-height:44px;margin:4px 0}
+#game #dispatch .practiceRow{display:flex;gap:5px}
+#game #dispatch .practiceRow button{font-size:14px;padding-inline:5px}
+#game #dispatch p{font:14px/1.4 var(--wr-body);margin:6px 0 12px}
+#game #dispatch .niaResult{color:#ffdd86;font-weight:bold}
+#game #dispatch #sealRun,#game #meetNia,#game #niaRoute{background:linear-gradient(125deg,#9a4028,#682717);color:#ffebbd}
+#game #niaClock{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--topY) + 57px);pointer-events:none;font:700 clamp(12px,1vw,16px) var(--wr-body);font-variant-numeric:tabular-nums;color:#ffedba;text-shadow:0 1px 4px #000,0 0 10px #071512;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:2.4px #0d201acc}
+#game #meetNia{position:absolute;top:calc(var(--topY) + 122px);right:var(--rhs);z-index:5}
+@media(max-width:740px){
+ #game #dispatch{grid-template-columns:1fr;margin-top:22px}
+ #game #niaClock{top:calc(var(--topY) + 105px)}
+ #game #meetNia{top:calc(var(--topY) + 144px)}
 }

@@ -14,7 +14,9 @@ export function cleanName(text:string,id:number){
  return Array.from(text.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,18).join('')||horses[id].name
 }
 export function fresh(){
- return {saddle:undefined as {post:number,partner:number}|undefined,jungle:{seed:0,known:0,done:0,times:[0,0],phantom:false,rumours:0,awakened:0,explored:0,stars:0,starwake:false},book:newBook(),version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
+ return {delivery:undefined as {partner:number,won:boolean,wear?:boolean,waited:boolean,splits:number[],lens:number}|undefined,
+  homeRail:undefined as {sketch:boolean,lantern?:number,gear:(null|{outfit:number,dye:number})[],songs:number[]}|undefined,
+  saddle:undefined as {post:number,partner:number}|undefined,jungle:{seed:0,known:0,done:0,times:[0,0],phantom:false,rumours:0,awakened:0,explored:0,stars:0,starwake:false},book:newBook(),version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
   seals:[] as number[],bonds:horses.map(()=>[] as number[]),medals:[0,0,0],best:[0,0,0],sequence:0,recent:[] as number[],
   access:undefined as Access|undefined,posts:1,sketch:false,challenge:false,ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0}}
 }
@@ -22,8 +24,18 @@ export type Profile=ReturnType<typeof fresh>
 export function valid(p:Profile){
  const n=(v:number,max=999999999)=>Number.isSafeInteger(v)&&v>=0&&v<=max
  const list=(a:number[],max:number)=>Array.isArray(a)&&a.length<=max+1&&a.every(v=>n(v,max))&&new Set(a).size===a.length
+ const run=p?.delivery
+ if(run!==undefined&&(!run||!n(run.partner,3)||!Array.isArray(p.owned)||!p.owned.includes(run.partner)||
+  run.wear!==undefined&&(typeof run.wear!=='boolean'||run.wear&&!run.won)||typeof run.won!=='boolean'||typeof run.waited!=='boolean'||!n(run.lens)||
+  !Array.isArray(run.splits)||run.splits.length!==3||!run.splits.every((t,i)=>n(t)&&t>(run.splits[i-1]??0))))return false
  const memory=p?.saddle
  if(memory!==undefined&&(!memory||!n(memory.post,3)||!n(memory.partner,3)||!Array.isArray(p.owned)||!p.owned.includes(memory.partner)))return false
+ const rail=p?.homeRail
+ if(rail!==undefined&&(!rail||typeof rail.sketch!=='boolean'||rail.sketch&&memory?.post!==3||
+  rail.lantern!==undefined&&(!rail.sketch||!n(rail.lantern,3)||!p.owned.includes(rail.lantern))||
+  !Array.isArray(rail.gear)||rail.gear.length!==horses.length||!rail.gear.every((g,i)=>g===null||
+   g&&Array.isArray(p.owned)&&p.owned.includes(i)&&n(g.outfit,2)&&p.xp>=80*g.outfit&&n(g.dye,3)&&Array.isArray(p.dyes)&&p.dyes.includes(g.dye))||
+  !Array.isArray(rail.songs)||rail.songs.length!==horses.length||!rail.songs.every(s=>n(s,2))))return false
  const j=p?.jungle
  if(j!==undefined&&(!j||!n(j.seed)||!n(j.known,16383)||!n(j.done,16383)||(j.done&j.known)!==j.done||
   !n(j.explored??0,4095)||!n(j.stars??0,15)||((j.stars??0)&(j.explored??0))!==(j.stars??0)||

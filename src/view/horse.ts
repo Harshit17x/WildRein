@@ -78,12 +78,12 @@ export function mount(parent:T.Scene|T.Group,asset:Pick<Awaited<ReturnType<typeo
  })
  const motion=animator(model),tack=saddle?reins(root,motion.b):undefined
  let last=-1
- const draw=(h:RideState,time:number,amount=1,low=0,terrain=true,fov=62)=>{
+ const draw=(h:RideState,time:number,amount=1,low=0,terrain=true,fov=62,bank=0)=>{
   const dt=time>last&&last>=0?Math.min(.15,time-last):0
   last=time
   root.position.set(h.x,h.y,h.z)
   root.rotation.y=-h.yaw
-  motion.pose(h,time,dt,terrain,amount,low)
+  motion.pose(h,time,dt,terrain,amount,low,bank)
   root.updateMatrixWorld(true)
   tack?.pose(h,time,amount,low,fov)
  }

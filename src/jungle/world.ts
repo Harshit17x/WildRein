@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {deliveryArt} from './deliveryArt.ts'
+import {mailArt} from './mailArt.ts'
 import {moonfen} from './moonfen.ts'
 import {horizons} from './horizons.ts'
 import {shrines} from './shrines.ts'
@@ -31,7 +33,7 @@ function insects(scene:T.Scene,texture:T.Texture){
   positions.needsUpdate=colors.needsUpdate=true
  }
 }
-export function jungleWorld(j:Expedition){
+export function jungleWorld(j:Expedition,asset:Parameters<typeof mailArt>[3]){
  const scene=new T.Scene(),map=glowMap(),haze=new T.Color(0x65948b)
  const fog=new T.FogExp2(haze,.026)
  scene.background=haze;scene.fog=fog
@@ -55,6 +57,7 @@ export function jungleWorld(j:Expedition){
   }
   b.finish(group)
  }
+ const mail=mailArt(scene,j,map,asset),delivery=deliveryArt(scene,j,map,asset)
  const monuments=j.sites.map((s,i)=>landmark(scene,j,s,i,map))
  // One roaming light budget for the nearest pair of braziers.
  const torch=new T.PointLight(0xff8a32,0,10,1.68)
@@ -64,7 +67,7 @@ export function jungleWorld(j:Expedition){
   m.material.rotation=-.42;m.material.opacity=i%3?.093:.12
   return m
  })
- function draw(h:RideState,time:number,safe:boolean,camera:T.PerspectiveCamera){
+ function draw(h:RideState,time:number,safe:boolean,camera:T.PerspectiveCamera,alpha=1){
   const {x,y,z}=h
   const buried=vaults.some(p=>Math.abs(x-p.x)<8&&z-p.z<28&&z-p.z> -12)
   sun.position.set(x+18,y+43,z-24);sun.target.position.set(x,y,z)
@@ -88,7 +91,8 @@ export function jungleWorld(j:Expedition){
   sky.intensity=buried?.56:1.27-.41*blend(-z)
   sun.intensity=buried?.24:2.73-1.62*blend(-z)
   trees.draw(x,z,camera,safe,time,buried)
-  places(h,time);fen(h,time);outer(h,time)
+  places(h,time);fen(h,time);outer(h,time);mail.draw(h,time,safe)
+  delivery.draw(h,time,safe,camera,alpha)
   for(const update of monuments)update(h,time)
   bridges.forEach((update,i)=>update(x,z,time,j.crossing===i?j.bridgeTime:0,j.side))
   for(const [i,m] of shafts.entries()){
@@ -99,6 +103,7 @@ export function jungleWorld(j:Expedition){
   sparks(x,z,time);birds(h,time)
  }
  function dispose(){
+  mail.dispose();delivery.dispose()
   scene.traverse(o=>{
    if(o instanceof T.InstancedMesh)o.dispose()
    if(o instanceof T.Mesh||o instanceof T.Points||o instanceof T.Sprite){
