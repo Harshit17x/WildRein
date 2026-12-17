@@ -1,5 +1,5 @@
 {
-  "sha256": "c9c8d942af8aa5a92d005b2c03f2587e458a67e39563aabf905efee871a5ff87",
+  "sha256": "566de67b68e8e2b4114ced650e53b7efb373f8f48f31882dfe6e426c46276a55",
   "errors": [],
   "external": [
     "sdk.crazygames.com",
@@ -11,16 +11,16 @@
   "iframe": [
     {
       "rate": 10,
-      "ready": 4609,
-      "move": 5614,
+      "ready": 2718,
+      "move": 2959,
       "env": "local",
       "warning": "",
       "horses": 1
     },
     {
       "rate": 5,
-      "ready": 5890,
-      "move": 6571,
+      "ready": 4671,
+      "move": 4869,
       "env": "local",
       "warning": "",
       "horses": 1

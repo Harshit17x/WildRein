@@ -1,8 +1,7 @@
 // Official SDK on localhost, no ad requests, test context only.
 import {chromium} from '@playwright/test'
 import {writeFile} from 'node:fs/promises'
-import serve from './serve.mjs'
-import manifest from '../../output/P09/basic.json' with {type:'json'}
+import serve,{manifest} from './serve.mjs'
 const close=await serve()
 const browser=await chromium.launch({channel:'chrome'})
 try{
@@ -54,5 +53,6 @@ try{
   log.iframe.push({rate,...sample})
   await p.close()
  }
- await writeFile('review/P09/sdk-local.json',JSON.stringify(log,null,2)+'\n')
+ const dir=process.env.WILDREIN_CANDIDATE==='1'?'.cache/portal/candidate':'review/P09'
+ await writeFile(dir+'/sdk-local.json',JSON.stringify(log,null,2)+'\n')
 }finally{await browser.close();await close()}

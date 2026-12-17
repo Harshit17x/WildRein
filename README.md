@@ -18,11 +18,11 @@ The game starts in first person. Press **C** or tap the camera button to switch 
 
 Press **G** to race, then press **H** or tap **Neigh** while the prompt is visible. Change the key in Pause → Controls. Adjust the call with Horse and tack in Sound & HUD. The starting call is available once per race on all three courses.
 
-**Archived Phase 9 · CrazyGames Basic Launch kit · 15 December 2026**
+**CrazyGames Basic Launch kit · Phase 9.4 · 17 December 2026**
 
-The owner paused submission during upgrades. The following kit is frozen at Phase 9. Portal packaging and portal test commands rewrite the kit and should wait for an explicit update request.
+The current ad-free release contains the Phase 9.4 game, refreshed listing, three covers and two silent gameplay previews. The upload ZIP contains 16 game files. The offline review build is separate.
 
-[Upload ZIP](output/P09/Wildrein-basic.zip) · [Submission kit](output/P09/Start-here.html) · [Listing](output/P09/Listing.md) · [QA report](docs/reports/P09.md) · [Offline game](output/Wildrein-Phase-9.html)
+[Upload ZIP](output/P09/Wildrein-basic.zip) · [Submission kit](output/P09/Start-here.html) · [Listing](output/P09/Listing.md) · [QA report](docs/reports/P09.md) · [Offline game](output/Wildrein-Phase-9.4.html)
 
 Upload only the ZIP in the HTML5 game files field. The [covers and previews](output/P09/media/) are separate. Enable Progress Save using the SDK Data Module. Portal Preview and submission belong to the owner. The Basic build is ad-free.
 
@@ -138,7 +138,7 @@ Use the project folder. The tested toolchain uses Node 25.4.0, npm 11.12.1 and l
 | `npm run dev` | Serve sources locally. |
 | `npm run typecheck` and `npm test` | Check types and deterministic logic. |
 | `npm run build` | Write a relative-path site to `dist/` and `output/Wildrein-Phase-9.1.html`. Earlier checkpoints stay intact. |
-| `npm run test:sdk-preview` | Exercise a separate development site with simulated SDK responses without rebuilding the frozen submission. |
+| `npm run test:sdk-preview` | Exercise a separate development site with simulated SDK responses without rebuilding the upload ZIP. |
 | `npm run package:basic` | Build the SDK variant and verify the reproducible upload ZIP with Python 3. |
 | `npm run test:basic` | Repackage, extract and run Chrome tests with controlled SDK responses. |
 | `node tools/portal/live.mjs` | Test the extracted release with the real SDK on localhost. Requires network access. |
@@ -202,4 +202,4 @@ Phase 9 evidence is in `review/P09/`. The browser suite writes temporary capture
 | How will I know a phase works? | [Phase gates](docs/superpowers/plans/2026-12-13-wildrein.md) and [report template](docs/reports/template.md) |
 | Where is the map data? | [Survey coordinates](docs/design/valley-anchors.csv) and [trail sequences](docs/design/trails.csv) |
 
-The Phase 9 kit is on hold during development. [Independent sessions](docs/reports/P08-playtest.md) and real mobile testing remain open. Phases 10–12 await owner feedback and platform data. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4`, `phase-5`, `phase-6`, `phase-7`, `phase-7.1`, `phase-7.2`, `phase-8` and `phase-9` identify the playable checkpoints.
+The Phase 9.4 Basic Launch kit is ready for owner Preview. [Independent sessions](docs/reports/P08-playtest.md) and real mobile testing remain open. Phases 10–12 await owner feedback and platform data. The Git tags `phase-1`, `phase-2`, `phase-3`, `phase-4`, `phase-5`, `phase-6`, `phase-7`, `phase-7.1`, `phase-7.2`, `phase-8` and `phase-9` identify the playable checkpoints.

@@ -174,11 +174,9 @@ test('race settlement and rematch in the shipped game preserve one payout',async
  await page.keyboard.up('w')
  const result=()=>page.evaluate(()=>JSON.parse(sessionStorage['guestwildrein.stable.rider']).primary)
  const profile=await result()
- if(test.info().config.configFile?.endsWith('playwright.development.config.ts')){
-  expect(profile.book.days).toBe(1)
-  expect(profile.book.traces[0].length).toBeGreaterThan(200)
-  await expect(page.locator('#continueRace')).toContainText('Ride Alba')
- }
+ expect(profile.book.days).toBe(1)
+ expect(profile.book.traces[0].length).toBeGreaterThan(200)
+ await expect(page.locator('#continueRace')).toContainText('Ride Alba')
  expect(profile.sequence).toBe(1)
  expect(profile.gold).toBeGreaterThanOrEqual(25)
  expect(profile.xp).toBe(50)
