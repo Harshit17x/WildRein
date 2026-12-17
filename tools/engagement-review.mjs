@@ -8,7 +8,7 @@ try{
  const errors=[],p=await browser.newPage({viewport:{width:1280,height:720},offline:true})
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,150))})
- await p.goto(pathToFileURL('output/Wildrein-Phase-9.2.html').href+'?review')
+ await p.goto(pathToFileURL('output/Wildrein-Phase-9.3.html').href+'?review')
  await p.waitForFunction(()=>window.rideReview?.frames>=4)
  await p.keyboard.press('p');await p.locator('#quality').selectOption('balanced');await p.locator('#resume').click()
  await p.keyboard.press('g')
@@ -52,5 +52,5 @@ try{
  for(const k of ['calls','triangles','geometries','textures','programs'])assert.equal(samples[1][k],samples[2][k])
  assert.equal(samples[0].calls,samples[3].calls)
  assert.deepEqual(errors,[])
- await writeFile('review/P09.2/pace.json',JSON.stringify({viewport:'1280x720',quality:'balanced',tick:385,frames:90,samples},null,2)+'\n')
+ await writeFile('review/P09.3/pace.json',JSON.stringify({viewport:'1280x720',quality:'balanced',tick:385,frames:90,samples},null,2)+'\n')
 }finally{await browser.close()}

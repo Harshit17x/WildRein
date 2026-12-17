@@ -35,5 +35,5 @@ for(const fps of [30,60,120])for(const sprint of [false,true])for(const lag of [
  if(t.complete)assert.equal(h.speed,0)
 }
 console.table(rows.filter(r=>r.lag===350||r.lag<=350&&r.clean!==8))
-await writeFile('review/P09.2/approaches.json',JSON.stringify(rows,null,2)+'\n')
+await writeFile('review/P09.3/approaches.json',JSON.stringify(rows,null,2)+'\n')
 assert.ok(rows.filter(r=>r.lag<=350).every(r=>r.clean===8))

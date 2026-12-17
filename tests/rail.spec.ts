@@ -44,7 +44,7 @@ for(const touch of [false,true])test('Split Rail recovery at compact size, touch
      expect(collisions,width+'px').toEqual([])
     }
     await page.setViewportSize(original)
-    await page.screenshot({path:'review/P09.2/rail-'+(touch?'touch':'keyboard')+'.jpg',quality:90})
+    await page.screenshot({path:'review/P09.3/rail-'+(touch?'touch':'keyboard')+'.jpg',quality:90})
     expect(await page.evaluate(()=>{const t=(window as any).rideReview.trail;return [t.clean,t.next]})).toEqual([0,1])
    }
    if(touch){await retry.tap();await press()}

@@ -1,12 +1,14 @@
 # Wildrein  /  Beyond the Saddle
 
-**Development build · Phase 9.2 · The first minute and the next ride**
+**Development build · Phase 9.3 · Valley and race performance**
 
-[Ride offline](output/Wildrein-Phase-9.2.html) · [Plan](docs/design/phase-9.2.md) · [Test report](docs/reports/P09.2.md) · [Previous build](output/Wildrein-Phase-9.1.html)
+[Ride offline](output/Wildrein-Phase-9.3.html) · [Performance plan](docs/design/phase-9.3.md) · [Measurements and test report](docs/reports/P09.3.md) · [Previous build](output/Wildrein-Phase-9.2.html)
+
+The new build prepares the horse and scenery in parallel where the browser supports it. It keeps the original artwork, riding physics, camera and quality options. [Compare the opening](review/P09.3/opening-9.3.jpg) with [9.2](review/P09.3/opening-9.2.jpg) or [see the pack](review/P09.3/pack-9.3.jpg).
 
 Watch for the gold cue as you approach an obstacle. If Sienna refuses the Split Rail, choose **Retry jump** to take another run. After a second refusal, **Steady approach** lines you up. You still choose when to jump.
 
-[Split Rail](review/P09.2/rail-keyboard.jpg) · [Welcome home](review/P09.2/finish.jpg) · [Race results](review/P09.2/podium.jpg) · [Rider journal](review/P09.2/journal.jpg)
+[Split Rail](review/P09.3/rail-keyboard.jpg) · [Welcome home](review/P09.3/finish.jpg) · [Race results](review/P09.3/podium.jpg) · [Rider journal](review/P09.3/journal.jpg)
 
 Ride the opening trail or try a race straight away. Finish a race in any place to unlock Alba. After Red Sail, take her to Two Banks for one lap or Millwheel for two. Open **Valley map → Rider journal** to choose a daily rival challenge, see your best rides or turn on the personal best ghost. A trail finish, completed race or new seal sketch earns a ribbon on each of your first seven riding days. Skipping a day keeps your collection intact.
 

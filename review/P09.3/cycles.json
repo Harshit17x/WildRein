@@ -1,0 +1,1114 @@
+[
+  {
+    "quality": "auto",
+    "cycles": [
+      {
+        "race": {
+          "geometries": 94,
+          "textures": 19,
+          "shadows": true,
+          "programs": 38,
+          "calls": 63,
+          "median": 23,
+          "p95": 40.4
+        },
+        "stable": {
+          "geometries": 115,
+          "textures": 22,
+          "shadows": true,
+          "programs": 48,
+          "calls": 21,
+          "median": 20.3,
+          "p95": 50.2
+        },
+        "river": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 54,
+          "calls": 32,
+          "median": 22.5,
+          "p95": 25.3
+        },
+        "valley": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 54,
+          "calls": 86,
+          "median": 22.1,
+          "p95": 49.9,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 126,
+          "textures": 24,
+          "shadows": true,
+          "programs": 54,
+          "calls": 64,
+          "median": 23.6,
+          "p95": 25.7
+        },
+        "stable": {
+          "geometries": 129,
+          "textures": 24,
+          "shadows": true,
+          "programs": 55,
+          "calls": 22,
+          "median": 20.9,
+          "p95": 25.1
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 60,
+          "calls": 20,
+          "median": 22,
+          "p95": 25.6
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 60,
+          "calls": 66,
+          "median": 23.8,
+          "p95": 72.9,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 60,
+          "calls": 40,
+          "median": 21.7,
+          "p95": 25.4
+        },
+        "stable": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 15,
+          "median": 21.6,
+          "p95": 25.4
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 20,
+          "median": 20.4,
+          "p95": 25.5
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 66,
+          "median": 22.7,
+          "p95": 49.2,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 38,
+          "median": 22.4,
+          "p95": 25.7
+        },
+        "stable": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 15,
+          "median": 23.5,
+          "p95": 24.8
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 20,
+          "median": 23.5,
+          "p95": 25.1
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 66,
+          "median": 21.8,
+          "p95": 25,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 40,
+          "median": 21.9,
+          "p95": 25.4
+        },
+        "stable": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 15,
+          "median": 24.4,
+          "p95": 25.4
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 20,
+          "median": 24.6,
+          "p95": 25.3
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 66,
+          "median": 23.8,
+          "p95": 88.4,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 39,
+          "median": 23.5,
+          "p95": 25.2
+        },
+        "stable": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 15,
+          "median": 22.2,
+          "p95": 24.9
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 20,
+          "median": 22.1,
+          "p95": 25.4
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 66,
+          "median": 23.9,
+          "p95": 50.3,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 39,
+          "median": 20.7,
+          "p95": 24.9
+        },
+        "stable": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 15,
+          "median": 24,
+          "p95": 25.3
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 20,
+          "median": 24.4,
+          "p95": 25.4
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 66,
+          "median": 24.7,
+          "p95": 47.3,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 40,
+          "median": 24.3,
+          "p95": 25.2
+        },
+        "stable": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 15,
+          "median": 20.3,
+          "p95": 25.9
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 20,
+          "median": 20.4,
+          "p95": 25.3
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 66,
+          "median": 24.1,
+          "p95": 41.1,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 41,
+          "median": 24.5,
+          "p95": 25.3
+        },
+        "stable": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 15,
+          "median": 24.4,
+          "p95": 25.4
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 20,
+          "median": 20.2,
+          "p95": 25.9
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 66,
+          "median": 24.4,
+          "p95": 25.4,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 39,
+          "median": 23.1,
+          "p95": 25.2
+        },
+        "stable": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 15,
+          "median": 21.6,
+          "p95": 25.4
+        },
+        "river": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 20,
+          "median": 21,
+          "p95": 25
+        },
+        "valley": {
+          "geometries": 127,
+          "textures": 24,
+          "shadows": false,
+          "programs": 63,
+          "calls": 66,
+          "median": 21.9,
+          "p95": 61.7,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-horse-near",
+            "1-silks-far",
+            "1-silks-near",
+            "2-horse-far",
+            "2-horse-near",
+            "2-silks-far",
+            "2-silks-near",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-horse-near",
+            "4-silks-far",
+            "4-silks-near",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "quality": "safe",
+    "cycles": [
+      {
+        "race": {
+          "geometries": 92,
+          "textures": 15,
+          "shadows": false,
+          "programs": 44,
+          "calls": 39,
+          "median": 22.3,
+          "p95": 24.8
+        },
+        "stable": {
+          "geometries": 105,
+          "textures": 18,
+          "shadows": false,
+          "programs": 54,
+          "calls": 14,
+          "median": 23.2,
+          "p95": 24.6
+        },
+        "river": {
+          "geometries": 116,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 20.9,
+          "p95": 25.1
+        },
+        "valley": {
+          "geometries": 116,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 21.8,
+          "p95": 41.6,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-silks-far",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 116,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 39,
+          "median": 21.4,
+          "p95": 25.1
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 20.4,
+          "p95": 25.3
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 23.5,
+          "p95": 25.4
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 24,
+          "p95": 25.1,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-silks-far",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 40,
+          "median": 20.8,
+          "p95": 25.1
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 23.2,
+          "p95": 25.3
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 24,
+          "p95": 25.9
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 21.3,
+          "p95": 24.6,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-silks-far",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 37,
+          "median": 23.2,
+          "p95": 25.1
+        },
+        "stable": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 24.1,
+          "p95": 25.1
+        },
+        "river": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 24.4,
+          "p95": 25.3
+        },
+        "valley": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 23,
+          "p95": 44.8,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-silks-far",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 117,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 40,
+          "median": 22.2,
+          "p95": 25.1
+        },
+        "stable": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 22.4,
+          "p95": 24.7
+        },
+        "river": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 22.3,
+          "p95": 25.5
+        },
+        "valley": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 24.1,
+          "p95": 50.1,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-silks-far",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 39,
+          "median": 23.2,
+          "p95": 25.3
+        },
+        "stable": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 22.4,
+          "p95": 24.7
+        },
+        "river": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 20.3,
+          "p95": 25
+        },
+        "valley": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 23.6,
+          "p95": 71.8,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-silks-far",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 40,
+          "median": 22.5,
+          "p95": 25.2
+        },
+        "stable": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 23.7,
+          "p95": 25.2
+        },
+        "river": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 24.4,
+          "p95": 25.4
+        },
+        "valley": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 22,
+          "p95": 25.7,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-silks-far",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 40,
+          "median": 20.9,
+          "p95": 25.5
+        },
+        "stable": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 20.7,
+          "p95": 25.3
+        },
+        "river": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 20.2,
+          "p95": 25
+        },
+        "valley": {
+          "geometries": 118,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 21.8,
+          "p95": 48,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-silks-far",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 120,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 41,
+          "median": 21.5,
+          "p95": 25.3
+        },
+        "stable": {
+          "geometries": 120,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 23.4,
+          "p95": 25.6
+        },
+        "river": {
+          "geometries": 120,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 23.3,
+          "p95": 25.4
+        },
+        "valley": {
+          "geometries": 120,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 24.1,
+          "p95": 49.8,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      },
+      {
+        "race": {
+          "geometries": 120,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 38,
+          "median": 21.6,
+          "p95": 25.5
+        },
+        "stable": {
+          "geometries": 120,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 15,
+          "median": 24.5,
+          "p95": 25.4
+        },
+        "river": {
+          "geometries": 120,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 20,
+          "median": 22.6,
+          "p95": 25.2
+        },
+        "valley": {
+          "geometries": 120,
+          "textures": 18,
+          "shadows": false,
+          "programs": 61,
+          "calls": 66,
+          "median": 24.5,
+          "p95": 42.2,
+          "rivalGeometry": [
+            "1-horse-far",
+            "1-silks-far",
+            "2-horse-far",
+            "2-silks-far",
+            "3-horse-far",
+            "3-horse-near",
+            "3-silks-far",
+            "3-silks-near",
+            "4-horse-far",
+            "4-silks-far",
+            "5-horse-far",
+            "5-silks-far",
+            "5-silks-near"
+          ]
+        }
+      }
+    ],
+    "errors": []
+  }
+]

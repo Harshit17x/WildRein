@@ -44,7 +44,7 @@ if(!isMainThread){
  }
  await Promise.all([worker(),worker(),worker()])
  results.sort((a,b)=>a.breed-b.breed||patterns.indexOf(a.pattern)-patterns.indexOf(b.pattern))
- await writeFile('review/P09.2/millwheel.json',JSON.stringify(results,null,2)+'\n')
+ await writeFile('review/P09.3/millwheel.json',JSON.stringify(results,null,2)+'\n')
  assert.ok(results[0].wins<16)
  assert.ok(results[1].wins>=24)
  for(let i=0;i<results.length;i+=6)assert.ok(results[i+1].seconds<results[i+2].seconds)

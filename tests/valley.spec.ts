@@ -25,7 +25,7 @@ test('a rejected meadow pack leaves the road, muted lookout and steering usable'
 })
 test('local meadow tiles dispose on Safe and repopulate without duplicate meshes',async({page,context})=>{
  await context.setOffline(true)
- await page.goto(pathToFileURL('output/Wildrein-Phase-9.2.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Phase-9.3.html').href+'?review')
  await page.waitForFunction(()=>(window as any).rideReview?.frames>4)
  const counts=await page.evaluate(async()=>{
   const r=(window as any).rideReview,quality=document.querySelector('#quality') as HTMLSelectElement
