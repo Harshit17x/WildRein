@@ -1,5 +1,15 @@
 # Wildrein  /  Beyond the Saddle
 
+**Corsair’s Paradise · The lighthouse under the sea**
+
+[Ride offline](output/Wildrein-Forgotten-Jungle.html) · [Coastal design, research and checks](docs/design/coast.md)
+
+Open **V** in Emerald Valley and choose **Corsair’s Paradise**. Read the accusation in port. With steering assist on, hold forward to follow the trail. Use **E** or tap the action when stopped. Low water opens the wreck. High water lifts the pier. Change tide at Bell Lookout and use the sea chart to ride from there again. All horses can finish the story in either order.
+
+From the **Sea chart**, race the moving light on **Sand** or **Ridge**. Hold forward for the countdown and save a sprint for the straights. Or take **Underwater bells** and follow the blue stones on Tidewalker. Stop beside each bell, then call across the pool. The keeper offers a free loan if needed.
+
+[Bell Lookout at high tide](docs/previews/bell-lookout.jpg) · [Beacon Run](docs/previews/beacon-run.jpg) · [Underwater bells](docs/previews/underwater-bells.jpg)
+
 **Saltwind · Nia’s Last Delivery**
 
 [Play offline](output/Wildrein-Forgotten-Jungle.html) · [The ride, research and tests](docs/design/nia.md)

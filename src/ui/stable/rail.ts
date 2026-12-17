@@ -30,6 +30,7 @@ export function displayRail(body:HTMLElement,p:Profile,index:number){
   p.book.home?'The outer rim has worn thin. You’ve ridden the long way home '+p.book.home+(p.book.home===1?' time.':' times.'):'We kept the first shoe by the door. Take the trail past Red Sail Mill and ride the orchard loop back home.',
   !found[1]?'An empty hook, a curl of green thread. On the west road out of Moonfen, listen for two taps of brass.':
    lit===undefined?'Kit wrapped the iron in Nell’s sketch. On the back, in pencil — “When the river climbed this high, we left three lights for the strays.”':
+   p.coast?.lit!==undefined?'The fourth lamp led to the signal house. Nell found the keeper there. Leave the gate on the latch for Wren.':
    'Three lamps shine on Oak Bridge again. Under the flood line you found a little brass sun. Someone scratched a fourth lamp into its back. Where did the line of lights lead?',
   p.delivery?'“I ran home. Now he runs with me.” Your best ride with Nia took '+(p.delivery.splits[2]/60).toFixed(2)+' seconds. Open the Jungle field map to practise either bend.'+ (p.delivery.waited?' She remembers that you waited.':'')+(p.medals.some(Boolean)?' Valley best · #'+best+'.':''):
   found[2]?'Dust in the pleats, a bent pin. Your best finish was #'+best+' at '+contracts.events[p.medals.indexOf(best)]+'.':'The pin is ready. Finish a Valley race to hang your colours here.'

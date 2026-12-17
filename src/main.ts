@@ -1,4 +1,8 @@
 import * as T from 'three'
+import type {Ride} from './coast/watch.ts'
+import {Voyage} from './coast/voyage.ts'
+import {seaChart} from './coast/chart.ts'
+import {coastWorld} from './coast/world.ts'
 import {leadEast} from './jungle/deliveryRoad.ts'
 import {arrival} from './jungle/voyage.ts'
 import {guide} from './jungle/guide.ts'
@@ -13,7 +17,7 @@ import { local } from './platform/local.ts'
 import { Actions,rideKeys } from './input/actions.ts'
 import { horse,stepHorse,type RideEvent } from './ride/horse.ts'
 import {OakVisit,post as oakPost} from './discovery/oak.ts'
-import {oakLights} from './view/oak.ts'
+import {oakLights,signalHouse} from './view/oak.ts'
 import {saddleUp,seeking,lightBridge} from './progress/keepsakes.ts'
 import { Lookout } from './ride/lookout.ts'
 import { Trail,length as trailLength } from './ride/trail.ts'
@@ -157,7 +161,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  let loading=false,startSeed=1,returnPoint=horse()
  const menu=$<HTMLDialogElement>('pauseTitle').closest('dialog')!
  const quality=$<HTMLSelectElement>('quality')
- let scale=1,first=true,last=0,n=0,seconds=0,slow=0,fast=0
+ let pendingResize=false,scale=1,first=true,last=0,n=0,seconds=0,slow=0,fast=0
  function resize(){
   const max=quality.value==='high'?1920:quality.value==='safe'?960:1280
   const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
@@ -195,7 +199,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const store=portal?.store??new Save()
  const dress=mare?livery(mare):undefined
  const oak=new OakVisit()
- let lights:ReturnType<typeof oakLights>|undefined
+ let lights:ReturnType<typeof oakLights>|undefined,answer:ReturnType<typeof signalHouse>|undefined
  const yard=stable(game,store,()=>barn(asset,maps),audio,on=>{
   clear();Object.assign(prev,h);changed()
   if(on){
@@ -222,7 +226,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  mystery.restore()
  function visit(){
-  if(!jungle&&!session.paused&&!race&&!loading&&!mystery.on&&!yard.active&&!ui.home.open&&!panel.podium.open)yard.open()
+  if(!coast&&!jungle&&!session.paused&&!race&&!loading&&!mystery.on&&!yard.active&&!ui.home.open&&!panel.podium.open)yard.open()
  }
  $('visit').onclick=visit
  const stages=new Map<number,Awaited<ReturnType<typeof track>>>(),crew=new T.Group()
@@ -296,6 +300,69 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  function resetDeliveryView(){
   Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges();audio.cue('travel')
  }
+ let coast:Voyage|undefined,bayWorld:ReturnType<typeof coastWorld>|undefined
+ const chart=portalBuild?undefined:seaChart(game,travelCoast,leaveCoast,()=>map.close(),placeCoast,coastAction,selectRide)
+ function placeCoast(post:number){
+  if(!coast)return
+  coast.reset(post)
+  const {x,z,yaw}=coast.landing,{height,material}=coast.ground.sampleSupport(x,z)
+  Object.assign(h,horse(x,z,yaw),{y:height,surface:material,breed:coast.mount,jungle:coast.ground})
+  Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges()
+ }
+ function travelCoast(){
+  if(!guidebook||!chart||!mare||coast||jungle||loading||session.paused||yard.active||mystery.on||ui.home.open||panel.podium.open)return
+  if(map.book.open)map.close()
+  if(race)leave()
+  audio.unlock();audio.cue('travel')
+  if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
+  const v=new Voyage(store)
+  bayWorld=coastWorld(v,asset);coast=v
+  Object.assign(returnPoint,h)
+  bayWorld.scene.add(mare.root)
+  guidebook.mode(true);chart.mode(true);placeCoast(v.book.post);applied=-1;changed()
+ }
+ function leaveCoast(){
+  if(!coast||!mare||!bayWorld)return
+  if(map.book.open)map.close()
+  scene.add(mare.root);dust.reset();dust.draw(scene,0);audio.stopCall()
+  Object.assign(h,returnPoint);Object.assign(prev,h)
+  chart!.mode(false);guidebook!.mode(false)
+  bayWorld.dispose();bayWorld=coast=undefined;applied=-1
+  clear();view.reset();ui.reset();audio.resetEdges();audio.cue('travel');changed()
+ }
+ function rebuildCoast(post:number){
+  if(!coast||!mare||!bayWorld)return
+  const old=bayWorld
+  bayWorld=coastWorld(coast,asset)
+  bayWorld.scene.add(mare.root);dust.draw(bayWorld.scene,0);old.dispose()
+  applied=-1;placeCoast(post)
+  if(!view.comfort&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   canvas.animate([{opacity:.3},{opacity:1}],{duration:580})
+ }
+ function selectRide(mode?:Ride,resume=true){
+  if(!coast||!mare||!bayWorld)return
+  if(map.book.open)map.close()
+  audio.unlock();audio.stopCall()
+  coast.select(mode,resume)
+  rebuildCoast(coast.book.post)
+  audio.cue('travel')
+ }
+ function coastAction(){
+  if(!coast||!bayWorld||!chart||!mare||session.paused||map.book.open||!chart.action(coast,h))return
+  audio.unlock()
+  if(coast.watch){
+   if(coast.watch.trail&&coast.watch.result&&!coast.book.heard){
+    coast.watch.reply(h)
+    void audio.neigh(3)
+   }else showMap()
+  }else if(coast.inspectBoat(h)){
+   chart.open(coast,h,true);map.open()
+  }else if(coast.changeTide(h)){
+   rebuildCoast(1);audio.chime(0,true)
+   coast.message(coast.book.high?'The pier rises · Follow the red pennants':'The tide draws back · The hull is open',h.tick)
+  }else if(coast.taken&&!coast.done){placeCoast(1);audio.cue('travel')}
+  else{chart.open(coast,h,true);map.open()}
+ }
  function placeInJungle(at:{x:number,z:number},yaw=0){
   if(!jungle)return
   const {height,material}=jungle.ground.sampleSupport(at.x,at.z)
@@ -303,7 +370,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges()
  }
  async function travelJungle(){
-  if(!guidebook||!mare||jungle||session.paused||loading||yard.active||mystery.on||ui.home.open||panel.podium.open)return
+  if(!guidebook||!mare||coast||jungle||session.paused||loading||yard.active||mystery.on||ui.home.open||panel.podium.open)return
   if(map.book.open)map.close()
   if(race)leave()
   audio.unlock();audio.cue('travel')
@@ -339,6 +406,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   clear();view.reset();ui.reset();audio.resetEdges();audio.cue('travel');changed()
  }
  function showMap(){
+  if(coast){
+   if(!session.paused&&!loading){chart!.open(coast,h);map.open()}
+   return
+  }
   if(jungle){
    if(!session.paused&&!loading){guidebook!.open(jungle,h);map.open()}
    return
@@ -374,7 +445,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   entry.blur()
  }
  async function enter(id=0,tour=false){
-  if(jungle||yard.active||mystery.on||loading||race||!mare||session.paused||ui.home.open)return
+  if(coast||jungle||yard.active||mystery.on||loading||race||!mare||session.paused||ui.home.open)return
   audio.unlock()
   if(stages.has(id)&&(tour||group)){
    selectCourse(id);stage=stages.get(id);launch(tour);return
@@ -461,6 +532,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
  function reset(recover=false,guided=false){
   oak.reset();dust.reset();audio.resetEdges()
+  if(coast?.watch){selectRide(coast.watch.mode,recover);return}
+  if(coast){placeCoast(recover?coast.book.post:0);return}
   if(jungle?.delivery.mode){
    const n=jungle.delivery
    if(recover&&n.active)n.recover(h)
@@ -595,7 +668,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(session.paused)return
   if(race?.tour&&map.near&&code==='KeyE'){if(!e.repeat)map.collect();return}
   if(!portalBuild&&code==='KeyJ'&&!e.repeat&&!race){if(jungle)leaveJungle();else void travelJungle();return}
-  if(!jungle&&!loading&&!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
+  if(coast&&code==='KeyE'&&chart?.action(coast,h)){
+   e.preventDefault();if(!e.repeat)coastAction();return
+  }
+  if(!coast&&!jungle&&!loading&&!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
   if(mystery.on&&(code==='KeyQ'||code==='KeyE'&&mystery.action)){
    e.preventDefault();if(!e.repeat)mystery.perform(code==='KeyQ');return
   }
@@ -683,7 +759,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  function simulate(){
   if(ui.home.open)return
   Object.assign(prev,h)
-  h.breed=store.p.mount
+  h.breed=coast?.mount??store.p.mount
   const command=a.readCommand(race?race.tick+181:h.tick+1)
   if(race){
    if(race.result)return
@@ -724,6 +800,20 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     if(hit.type==='brush')panel.message('Clipped  ·  '+hit.foot,t)
    }
    if(race.player.delay===84){view.reset();Object.assign(prev,h);audio.resetEdges()}
+   return
+  }
+  if(coast){
+   coast.guide(h,command)
+   stepHorse(h,command,coast.ground,events)
+   dust.burst(h,events,rideTime(1))
+   for(const e of events)audio.event(e,h,view.yaw)
+   events.length=0
+   if(command.neigh)void audio.neigh(h.breed)
+   coast.tick(h,prev)
+   const run=coast.watch
+   if(run?.answering)audio.courier('answer',h,{x:96,z:-420},view.yaw)
+   if(run?.sound)audio.chime(run.trail?Math.sin(run.next*2)*.45:0,run.sound===4,run.sound===1?.72:[.91,1,1.125,1.33,1.5,1.67][run.next%6])
+   if(coast.signal)audio.chime(0,coast.signal===3,.82+coast.step*.15)
    return
   }
   if(jungle){
@@ -844,7 +934,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={get jungle(){return jungle},get forest(){return forest},store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={get coast(){return coast},get bayWorld(){return bayWorld},get jungle(){return jungle},get forest(){return forest},store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  // Teach only the immediate action. Hazard cues and active messages have priority.
  function guidance(){
@@ -867,6 +957,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  let applied=-1,warmed=false
  renderer.setAnimationLoop(now=>{
   if(loading||gl.isContextLost()||session.paused||panel.podium.open||map.book.open||ui.home.open)return
+  if(pendingResize){pendingResize=false;resize()}
   renderer.info.reset()
   if(yard.active){yard.frame(renderer,now,quality.value==='safe');audio.stable();return}
   const elapsed=last?(now-last)*.001:0
@@ -889,6 +980,13 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    stage.update(view.camera.position,race.player.s,time,!renderer.shadowMap.enabled)
    if(!race.tour)group?.draw(race,alpha,!renderer.shadowMap.enabled,view.mode===2||frame.rear?view.camera:undefined)
    panel.update(race,duck=>audio.signal(duck))
+  }else if(coast&&bayWorld){
+   if(!view.comfort&&view.mode!==2&&!frame.rear){
+    const lift=Math.max(0,Math.min(1,(-frame.z-504)/70,(648+frame.z)/46))
+    view.camera.rotation.x+=.21*lift*lift*(3-2*lift)
+   }
+   bayWorld.draw(frame,time,view.camera)
+   chart!.draw(coast,h)
   }else if(jungle&&forest){
    forest.draw(frame,time,quality.value==='safe',view.camera,alpha)
    guidebook!.draw(jungle,h)
@@ -905,6 +1003,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    }
    environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
    effects.update(frame,time)
+   if(!portalBuild&&store.p.coast?.lit!==undefined){
+    answer??=signalHouse(scene);answer(time,view.comfort)
+   }
    if(!mystery.on&&store.p.homeRail?.sketch){
     lights??=oakLights(scene);lights.root.visible=true
     lights.draw(time,store.p.homeRail.lantern!==undefined,oak.age,store.p.settings.comfort)
@@ -913,7 +1014,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(mystery.on)mystery.draw(view.camera.position,elapsed)
   }
   if(applied!==store.p.revision){
-   applied=store.p.revision;dress?.(store.p,undefined,undefined,undefined,!!jungle&&jungle.book.phantom&&unlocked(jungle.book.done));yard.warning()
+   applied=store.p.revision;dress?.(store.p,coast?.mount,undefined,undefined,!!jungle&&jungle.book.phantom&&unlocked(jungle.book.done));yard.warning()
   }
   $('visit').hidden=mystery.on||!!race
   const chase=view.mode===2&&!frame.rear,external=chase||!!frame.rear
@@ -922,13 +1023,13 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   trackside(external)
   drawHorse(frame,time,view.comfort?.26:1,external?0:view.low,true,view.fov)
   if(external&&playerSilks){
-   const {outfit,dye,mount:breed}=store.p
+   const {outfit,dye}=store.p,breed=coast?.mount??store.p.mount
    playerSilks.dress(outfit,reinTrim(outfit,dye,breed))
    playerSilks(frame,time,race?.pack,race?.player,false,view.comfort?.26:1)
   }
   effects3p?.(frame,chase,!view.comfort&&quality.value!=='safe',view.yaw)
   audio.update(h,view.mode,view.yaw)
-  const activeScene=forest?forest.scene:race&&stage?stage.scene:mystery.river?mystery.scene!:scene
+  const activeScene=bayWorld?bayWorld.scene:forest?forest.scene:race&&stage?stage.scene:mystery.river?mystery.scene!:scene
   dust.draw(activeScene,time)
   if(first)performance.mark("render-start")
   renderer.render(activeScene,view.camera)
@@ -964,7 +1065,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     slow=n/seconds<55?slow+1:0
     fast=n/seconds>59?fast+1:0
     const candidate=slow>=2?Math.max(.7,Math.round(scale*100-10)/100):fast>=5?Math.min(1,Math.round(scale*100+5)/100):scale
-    if(candidate!==scale){scale=candidate;slow=fast=0;resize()}
+    if(candidate!==scale){scale=candidate;slow=fast=0;pendingResize=true}
     n=seconds=0
    }
   }

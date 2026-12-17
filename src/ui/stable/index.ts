@@ -134,6 +134,16 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
    contracts.finds.map(s=>'<div class="split"><span>'+s.name+'</span><strong>'+(p.seals.includes(s.id)?s.token:'Undiscovered')+'</strong></div>').join('')+
    '<h3>Valley records</h3>'+contracts.events.map((n,i)=>'<div class="split"><span>'+n+'</span><strong>'+(p.best[i]?stopwatch(p.best[i])+' · #'+p.medals[i]:'Open')+'</strong></div>').join('')+
    '<p>'+(p.challenge?'Mara defeated · Violet pennant':'Beat Mara on Two Banks for a pennant')+'</p><p>Visit new places and clear obstacles both ways to earn bond marks with each horse. Each new seal pays 40 XP and 20 gold.</p>'
+   if(p.coast?.bells===5){
+    const entry=document.createElement('p')
+    entry.textContent=p.names[3]+(p.coast.heard?' called into the cove. A mare answered twice. Kit left a second halter beside Wren’s.':' found a green halter at the listening pool. Return to the cove and call across the water.')
+    body.prepend(entry)
+   }
+   if(p.coast?.lit!==undefined){
+    const entry=document.createElement('p')
+    entry.textContent='The restored lens · '+p.names[p.coast.lit]+' lit the fourth lamp. Nell’s last line is still tucked under the glass. “Leave the yard gate on the latch.”'
+    body.prepend(entry)
+   }
    if(p.homeRail?.sketch){
     const companion=p.homeRail.lantern
     const entry=document.createElement('p')

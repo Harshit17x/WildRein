@@ -1,0 +1,32 @@
+#game.coasting #chart,#game:not(.coasting) #seaChart,#game.jungle #coastTravel,#atlas.reading #coastTravel,#game.coasting #echoCall,#game #seaChart [hidden],#game #bayAction[hidden]{display:none!important}
+#game #coastTravel{background:linear-gradient(140deg,#20626b,#14303c);width:100%;text-align:left;margin-bottom:12px}
+#game #bayAction{position:absolute;top:calc(var(--topY) + 121px);right:var(--rhs);background:var(--oak);min-height:44px;z-index:4}
+#game.coasting #valleyMap{right:var(--rhs)}
+#seaChart{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,1fr);gap:28px;align-items:center;padding:26px 2px 8px;line-height:1.5}
+#game #seaChart svg{display:block;position:static;width:100%;height:auto;border:2px solid #bf9764;border-radius:9px;margin:10px 0}
+#game #seaChart h2{font:700 25px var(--wr-title);color:#ffde99;margin:6px 0}
+#game #seaChart p{font-size:16px;margin:10px 0;line-height:1.46}
+#game #seaChart button{width:100%;margin-top:7px}
+#game #seaChart #backValley{background:var(--oak)}
+#game #shipsPapers{max-height:45dvh;overflow-y:auto;overflow-x:hidden;padding:12px 17px;border:3px double #976138;border-radius:4px;background:linear-gradient(112deg,#dfbb7c,#fff3d5 40%,#f0d89f);color:#452a20;text-shadow:none}
+#game #shipsPapers p{color:inherit;font-family:Georgia,serif;text-shadow:none}
+#game #crest{font:700 22px Georgia;text-align:center;padding:32px 0;letter-spacing:2px}
+@media(max-width:740px){
+ #game #seaChart{grid-template-columns:1fr;gap:12px}
+ #game #seaChart article:nth-child(2){grid-row:1}
+ #game #shipsPapers{max-height:none}
+}
+@media(max-height:480px){
+ #game #bayAction{top:calc(var(--tg,8px) + 102px);font-size:14px;padding:7px}
+ #game #shipsPapers{max-height:none}
+}
+
+#coastTrips{border-top:1px solid #dfbd765c;margin-top:12px;padding:12px 0 4px}
+#coastTrips .racePair{display:flex;gap:8px}
+#game #seaChart .racePair button{white-space:pre-line;line-height:1.35;background:linear-gradient(160deg,#774425,#432924)}
+#game #bellTrail{background:linear-gradient(140deg,#156977,#14303c)}
+#watchHud{position:absolute;left:50%;top:calc(var(--topY) + 58px);transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 3px #101011,0 0 8px #15100e,1px 1px 2px #15100e;color:#fff0c2}
+#watchHud strong{font:700 23px var(--wr-title);font-variant-numeric:tabular-nums}
+#watchHud span{display:block;font-size:14px;font-weight:800}
+#game #watchHud[hidden],#game:not(.coasting) #watchHud{display:none}
+@media(max-height:490px),(max-width:700px){#watchHud{top:calc(var(--tg,6px) + 42px)}#watchHud strong{font-size:17px}#watchHud span{font-size:12px}}

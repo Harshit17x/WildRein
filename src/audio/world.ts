@@ -158,7 +158,13 @@ export class AmbientEngine {
 
   // River / lake / wet-cut spatial audio.
   let riverGain=0,riverPan=0,riverCut=3200
-  if(h.jungle){
+  if(h.jungle&&'sea' in h.jungle&&typeof h.jungle.sea==='number'){
+   const wash=.5+.5*Math.sin(t*.89+Math.sin(t*.53))
+   const shore=ease(1-Math.max(0,h.y-h.jungle.sea)/21)
+   riverGain=.05+shore*(.13+.16*wash)
+   riverCut=1000+wash*2100
+   riverPan=.51*panRelativeToCamera(1,Math.sin(t*.22),listener)
+  }else if(h.jungle){
    const prox=h.jungle.waterfall?.(h)
    if(prox){
     riverGain=.34*ease(1-Math.hypot(prox.x,prox.z)/76)

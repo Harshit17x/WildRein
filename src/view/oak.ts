@@ -3,6 +3,23 @@ import {Batch} from './geometry.ts'
 import {post} from '../discovery/oak.ts'
 import {B,halfDeck,deckW,terrain} from '../world/surface.ts'
 
+// Beyond the western riding boundary. The coastal lens and this tower share a double flash.
+export function signalHouse(scene:T.Scene){
+ const b=new Batch(),x=-86,z=-158,y=terrain(x,z)
+ b.beam([x,y-12,z],[x,y+24,z],6.5,0xb49272,3.7)
+ for(const h of [12,19,24])b.beam([x,y+h,z],[x,y+h+1,z],5.16,0x493832)
+ for(const d of [-1,1])for(const k of [-1,1])b.beam([x+d*2.6,y+24,z+k*2.6],[x+d*2.6,y+30,z+k*2.6],.32,0x39201a)
+ b.beam([x,y+30,z],[x,y+35,z],6.4,0x813125,.5)
+ b.finish(scene,false)
+ const light=new T.Mesh(new T.CylinderGeometry(2.9,2.9,4,12),new T.MeshBasicMaterial({color:0xffec91}))
+ light.position.set(x,y+27.3,z)
+ scene.add(light)
+ return (t:number,quiet:boolean)=>{
+  const pulse=t%5
+  light.material.color.set(quiet||pulse<.65||pulse>1&&pulse<1.6?0xfff4aa:0x925326)
+ }
+}
+
 export function oakLights(scene:T.Scene){
  const root=new T.Group(),b=new Batch()
  scene.add(root)

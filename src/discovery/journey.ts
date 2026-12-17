@@ -192,7 +192,7 @@ export function journey(asset:Parameters<typeof mount>[1],game:HTMLElement,h:Rid
    if(range(h,stable)<10)offer('mount','Mount Tidewalker')
   }else if(ford.active){
    const out=h.z>=-99&&h.z<=0?Math.cos(h.yaw)>=0:h.z>=0
-   goal(out?island:bank,out?'Bell Arch':'Reed bank','Stay between the lanterns. Turn in place to face the shore.')
+   goal(out?island:bank,out?'Bell Arch':'Reed bank',store.p.coast?.heard&&h.z< -28&&h.z> -62?'Beneath the stones · Two hoofprints, one inside the other.':'Stay between the lanterns. Turn in place to face the shore.')
    if(ford.raised<120)verb='Stones rising…'
   }else if(far&&!done){
    goal(sites[4],'Bell Arch','Ring the bell beneath the arch.')

@@ -200,6 +200,14 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
  const show=mount(scene,asset,false),dress=livery(show),h=horse()
  h.y=0
  const focus=new T.Vector3(0,1.04,-.13)
+ // The rescued annular glass hangs in the light of the stable opening.
+ const glass=new T.Group(),rimGlass=new Batch()
+ glass.position.set(-1.27,1.86,-3.48);scene.add(glass)
+ rimGlass.beam([0,.25,0],[0,1.5,0],.013,bronze)
+ rimGlass.add(new T.TorusGeometry(.24,.026,8,32),bronze,0,0,0)
+ for(let i=1;i<6;i++)rimGlass.add(new T.TorusGeometry(.04*i,.013,6,32),i%2?0x4a9f9a:0xffdaa1,0,0,0)
+ rimGlass.finish(glass,false)
+ glass.add(new T.Mesh(new T.CircleGeometry(.24,32),new T.MeshBasicMaterial({color:0x86f4ee,transparent:true,opacity:.45,side:T.DoubleSide})))
  const rail=keepsakes(scene)
  let angle=2.06,marks=0,pet=-100,last=0,partner=-1
  cam.position.set(0,1.44,3.42);cam.lookAt(focus)
@@ -209,6 +217,7 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   if(spin)angle+=dt*.34
   clock.value+=dt
   const t=clock.value
+  glass.rotation.y=quiet?0:Math.sin(t*.86)*.35
   // Ear first, then the poll. Each horse has a different delay and follow-through.
   const elapsed=(t-pet)*[1,.79,1.32,.87][partner]
   const pulse=(center:number,width:number)=>.5+.5*Math.cos(Math.PI*Math.min(1,Math.abs(elapsed-center)/width))
@@ -238,6 +247,7 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   cancelFit:()=>dress.cancel(),
   apply:(p:Profile,id:number,dye:number,outfit:number)=>{marks=p.bonds[id].length
    if(partner!==id){partner=id;pet=marks>=2?clock.value:-100}
+   glass.visible=p.coast?.lit!==undefined
    banner.visible=!!p.challenge
    bells.forEach((bell,i)=>bell.visible=p.seals.includes(i+1))
    dress(p,id,dye,outfit)}}

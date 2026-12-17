@@ -14,7 +14,8 @@ export function cleanName(text:string,id:number){
  return Array.from(text.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,18).join('')||horses[id].name
 }
 export function fresh(){
- return {delivery:undefined as {partner:number,won:boolean,wear?:boolean,waited:boolean,splits:number[],lens:number}|undefined,
+ return {coast:undefined as {high:boolean,marks:number,post:number,lit?:number,skiff?:number,beach?:number,ridge?:number,bells?:number,heard?:boolean}|undefined,
+  delivery:undefined as {partner:number,won:boolean,wear?:boolean,waited:boolean,splits:number[],lens:number}|undefined,
   homeRail:undefined as {sketch:boolean,lantern?:number,gear:(null|{outfit:number,dye:number})[],songs:number[]}|undefined,
   saddle:undefined as {post:number,partner:number}|undefined,jungle:{seed:0,known:0,done:0,times:[0,0],phantom:false,rumours:0,awakened:0,explored:0,stars:0,starwake:false},book:newBook(),version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
   seals:[] as number[],bonds:horses.map(()=>[] as number[]),medals:[0,0,0],best:[0,0,0],sequence:0,recent:[] as number[],
@@ -24,6 +25,12 @@ export type Profile=ReturnType<typeof fresh>
 export function valid(p:Profile){
  const n=(v:number,max=999999999)=>Number.isSafeInteger(v)&&v>=0&&v<=max
  const list=(a:number[],max:number)=>Array.isArray(a)&&a.length<=max+1&&a.every(v=>n(v,max))&&new Set(a).size===a.length
+ const bay=p?.coast
+ if(bay!==undefined&&(!bay||typeof bay.high!=='boolean'||!n(bay.marks,3)||!n(bay.post,3)||
+  bay.beach!==undefined&&(!n(bay.beach)||!bay.beach)||bay.ridge!==undefined&&(!n(bay.ridge)||!bay.ridge)||
+  bay.bells!==undefined&&!n(bay.bells,5)||bay.heard!==undefined&&(typeof bay.heard!=='boolean'||bay.heard&&bay.bells!==5)||
+  bay.skiff!==undefined&&(!n(bay.skiff,3)||!Array.isArray(p.owned)||!p.owned.includes(bay.skiff))||
+  bay.lit!==undefined&&(bay.marks!==3||!n(bay.lit,3)||!Array.isArray(p.owned)||!p.owned.includes(bay.lit))))return false
  const run=p?.delivery
  if(run!==undefined&&(!run||!n(run.partner,3)||!Array.isArray(p.owned)||!p.owned.includes(run.partner)||
   run.wear!==undefined&&(typeof run.wear!=='boolean'||run.wear&&!run.won)||typeof run.won!=='boolean'||typeof run.waited!=='boolean'||!n(run.lens)||
