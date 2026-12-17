@@ -22,7 +22,7 @@
 .quiet #listen,.quiet #soundText{display:none}
 .still #game *{transition:none!important;animation:none!important}
 .large :is(#rideStats,#direction,#listen,#toast,#raceCue,#hint,#pursuit,#destination,#soundText){zoom:1.15}
-#soundText{position:absolute;top:36%;left:50%;transform:translateX(-50%);background:#11251fd9;color:#ffe4ae;border-radius:5px;font-size:14px;padding:6px 10px;pointer-events:none}
+#soundText{position:absolute;bottom:calc(var(--lowY,24px) + 46px);left:50%;transform:translateX(-50%);background:none;color:#ffe4ae;font-size:13.5px;padding:4px 10px;pointer-events:none}
 #soundText:empty{display:none}
 @media(max-height:590px){
  #settings[open]{width:min(650px,96vw);padding:12px 20px}

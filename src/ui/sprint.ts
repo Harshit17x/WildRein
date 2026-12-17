@@ -1,5 +1,6 @@
 import './sprint.css'
 import {animateLaurel,FRAMES,playOnce} from './motion.ts'
+import {CaptionFeed} from './caption.ts'
 import {keyName,prefix,usesTouch} from './options.ts'
 import {$} from './ride.ts'
 import {route,contracts,lap,laps,anchors,finish,obstacles,station} from '../race/course.ts'
@@ -44,8 +45,10 @@ export function sprintHud(game:HTMLElement){
  const podium=$<HTMLDialogElement>('podium')
 
  let last=-500,alert='',until=-500,lastCue='',total=0,pb=Infinity,split=0,lastPlace='',lastRelease='',lastResultId=-1
+ const coachFeed=new CaptionFeed(),cueFeed=new CaptionFeed()
  const set=(id:string,value:string)=>{const element=$(id);if(element.textContent!==value)element.textContent=value}
  function mode(active:boolean){
+  coachFeed.reset();cueFeed.reset()
   $('neigh').hidden=true
   game.classList.remove('rearing')
   game.classList.toggle('racing',active)
@@ -96,21 +99,33 @@ export function sprintHud(game:HTMLElement){
   set('paceGap',gap===undefined?'':Math.abs(gap)<.5?'PB · Level':'You’re '+Math.round(Math.abs(gap))+' m '+(gap>0?'behind':'ahead of')+' PB')
   const releaseText=r.tour?'':e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':''
   if(releaseText!==lastRelease){lastRelease=releaseText;set('release',releaseText);if(releaseText)playOnce($('release'),FRAMES.countdown,265)}
+  const now=performance.now()
   const hint=usesTouch()?'Push the stick forward  ·  Steer to pass':keyName('KeyW')+'  Ride     '+keyName('KeyA')+' / '+keyName('KeyD')+'  '+(r.assisted?'Choose line':'Steer')+'     '+keyName('ShiftLeft')+'  Sprint'
-  set('coach',r.tour?'':t<85||h.distance<2?hint:h.exhausted?'Ease sprint to recover':'')
+  const coachKey=r.tour?'':t<85||h.distance<2?'start:'+hint:h.exhausted?'exhausted':''
+  const coachText=r.tour?'':t<85||h.distance<2?hint:h.exhausted?'Ease sprint to recover':''
+  set('coach',coachFeed.step(coachKey,coachText,now,false))
   const o=nextEffort(e),ford=route===2&&o?.s===577,ready=o&&!(ford&&e.d< -3.4)&&Math.abs(e.d)<station(o.s).w-1.15&&h.grounded&&!h.gather&&h.speed>3
   const eta=o?(o.s-e.s)/Math.max(3,h.speed):99
-  let cue='',action=''
+  let cueKey='',cueText='',action='',stickyCue=false
   if(o&&eta<2.05&&ready&&!e.delay){
-   const now=eta<(o.duck?.52:.60)&&eta>.08
+   const rightNow=eta<(o.duck?.52:.60)&&eta>.08
    if(lastCue!==o.label){lastCue=o.label;signal(o.duck)}
    const key=prefix(o.duck?'KeyE':'Space')
-   cue=o.label+'  ·  '+(o.duck&&h.duck>.6?'Stay low':key+(o.duck?'↓ Duck':'↑ Jump')+(now?' now':' ahead'))
-   if(now)action=o.duck?'duck':'jump'
-  }else if(route===2&&e.s>462&&e.s<577)cue=e.d< -3.4?'Willow cut · Low grip':'Left through water · Right over rail'
-  else if(t>0&&!r.assisted&&Math.cos(h.yaw-station(e.s).yaw)<0)cue='Wrong way  ·  Return to gate'
-  set('raceCue',cue)
-  $('raceCue').classList.toggle('ready',!!action)
+   const holdingDuck=o.duck&&h.duck>.6
+   cueText=o.label+'  ·  '+(holdingDuck?'Stay low':key+(o.duck?'↓ Duck':'↑ Jump')+(rightNow?' now':' ahead'))
+   stickyCue=rightNow||holdingDuck
+   cueKey='effort:'+o.label+':'+o.s+':'+(holdingDuck?'hold':rightNow?'now':'ahead')
+   if(rightNow)action=o.duck?'duck':'jump'
+  }else if(route===2&&e.s>462&&e.s<577){
+   cueKey=e.d< -3.4?'fork:willow':'fork:rail'
+   cueText=e.d< -3.4?'Willow cut · Low grip':'Left through water · Right over rail'
+  }else if(t>0&&!r.assisted&&Math.cos(h.yaw-station(e.s).yaw)<0){
+   cueKey='wrongway'
+   cueText='Wrong way  ·  Return to gate'
+  }
+  const shownCue=cueFeed.step(cueKey,cueText,now,stickyCue)
+  set('raceCue',shownCue)
+  $('raceCue').classList.toggle('ready',!!action&&!!shownCue)
   for(const id of ['jump','duck'])$(id).classList.toggle('ready',action===id)
  }
  function settle(r:Sprint,prior:number,xp:number,player:string,unlock:string,priorMedal=0,resultId=0){

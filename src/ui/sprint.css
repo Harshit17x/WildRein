@@ -18,9 +18,8 @@
 #pursuit{display:inline-block;color:#fff8dc;font-size:14px;font-weight:600;white-space:pre;background:#142620b5;border-left:2px solid var(--gold);padding:4px 10px}
 #release,#raceCue,#coach{position:fixed;text-align:center;left:50%;transform:translateX(-50%);white-space:pre}
 #release{top:24%;font:italic 70px/1 Georgia,serif;color:#fff6d6;text-shadow:0 2px 18px #240c00}
-#raceCue,#coach{bottom:19%;background:#122622df;padding:10px 16px;border-radius:5px}
-#raceCue.ready{color:#192c26;background:var(--gold);text-shadow:none;font-weight:650}
-#coach{bottom:var(--edge);font-size:14px}
+#raceCue,#coach{bottom:var(--edge);background:none;padding:4px 12px;border-radius:0;font-size:14px}
+#raceCue.ready{color:#ffdf78;background:none;font-weight:700}
 #raceCue:empty,#coach:empty{display:none}
 #podium{width:min(510px,94vw);border-top:3px solid #e9b85c;background:linear-gradient(145deg,#254538f7,#0e241ffa);font-variant-numeric:tabular-nums}
 .finishLine{display:flex;align-items:center;justify-content:space-between}
@@ -41,13 +40,13 @@
  #raceEntry{top:74px;left:auto;right:var(--edge);font-size:15px;padding:6px 12px;min-height:48px}
  #raceEntry kbd{display:none}
  .racing aside{top:158px}
- #coach{bottom:5%;font-size:12px;white-space:normal;max-width:45vw}
- #raceCue{bottom:auto;top:22%;font-size:13px;padding:7px 12px}
+ #coach{bottom:20px;font-size:12px;white-space:normal;max-width:45vw}
+ #raceCue{bottom:20px;top:auto;font-size:13px;padding:6px 11px}
  #release{font-size:47px}
 }
 @media(max-width:630px){
  #standing strong{font-size:29px}#standing{gap:6px}#leg{font-size:9px;letter-spacing:.06em}#clock,#pursuit{font-size:12px}
- #raceCue{top:32%}#release{top:35%}
+ #release{top:35%}
  #standings li{gap:4px;grid-template-columns:14px 10px 1fr 1fr 72px;font-size:13px}
  #score,#best{font-size:13px}
 }

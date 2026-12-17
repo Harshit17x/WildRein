@@ -158,7 +158,15 @@ export class AmbientEngine {
 
   // River / lake / wet-cut spatial audio.
   let riverGain=0,riverPan=0,riverCut=3200
-  if(h.river){
+  if(h.jungle){
+   const prox=h.jungle.waterfall?.(h)
+   if(prox){
+    riverGain=.34*ease(1-Math.hypot(prox.x,prox.z)/76)
+    riverPan=panRelativeToCamera(prox.x,prox.z,listener)*.79
+   }
+   if(t>this.nextBird){this.nextBird=t+1.3+this.rand()*3;this.chirp(ac,ambienceBus,(this.rand()-.5)*1.6)}
+   if(t>this.nextCricket){this.nextCricket=t+.65+this.rand()*1.26;this.cricket(ac,ambienceBus,(this.rand()-.5)*1.6)}
+  }else if(h.river){
    const shore=clamp(1-Math.max(0,h.z)/55,0,1),crossing=h.z<0&&h.z>island.z
    riverGain=(.22*shore+(crossing?.09:0))*(.9+.12*Math.sin(t*.65))
    riverCut=crossing?3800:2600
@@ -182,7 +190,7 @@ export class AmbientEngine {
   this.breath.gain.setTargetAtTime(breathVol,t,.05)
   this.breathLow.frequency.setTargetAtTime(h.exhausted?2250:1550-h.duck*350,t,.09)
 
-  if(!h.river&&!h.racing&&h.grounded){
+  if(!h.jungle&&!h.river&&!h.racing&&h.grounded){
    // Red Sail Mill rhythmic timber sails & axle creak nearby.
    const mx=millX-h.x,mz=millZ-h.z,md=Math.hypot(mx,mz)
    if(md<46&&t>this.nextSail){
@@ -210,7 +218,7 @@ export class AmbientEngine {
   }else{
    this.rumble.gain.setTargetAtTime(0,t,.08)
    const ad=Math.hypot(survey.arch.x-h.x,-survey.arch.s-h.z)
-   this.archHum.gain.setTargetAtTime(ad<24&&!h.racing?.008*ease(1-ad/24):0,t,.18)
+   this.archHum.gain.setTargetAtTime(ad<24&&!h.jungle&&!h.racing?.008*ease(1-ad/24):0,t,.18)
   }
  }
 }

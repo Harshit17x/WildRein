@@ -1,0 +1,54 @@
+#game .forestBtn,#game #leaveJungle{
+ background:linear-gradient(155deg,#236151,#0e342e);border:1px solid #dfb975;color:#ffebb9;
+ box-shadow:var(--rim);min-height:43px;padding:9px 15px;border-radius:10px;
+ font:700 16px var(--wr-title);letter-spacing:.05px
+}
+#game .forestBtn:hover{background:#346659}
+#game #jungleRide{position:absolute;right:var(--rhs);top:calc(var(--topY) + 186px);min-width:192px;padding:10px;border-radius:23px 11px 11px 23px}
+#game #jungleTravel{margin-bottom:12px;width:100%;text-align:left}
+#game #jungleRide kbd{margin-left:7px}
+#game:not(.jungle) #chart,#game:is(.jungle,.riding,.racing,.seeking,.stabled) #jungleRide,
+#atlas.reading #jungleTravel,#game.jungle :is(#atlasHead,#atlasBody,#rideBook,#jungleTravel,#quest,#raceEntry,#visit,#direction,#trailHelp){display:none!important}
+#game.jungle #valleyMap{display:flex;top:calc(var(--topY) + 66px)}
+#game.jungle #chart{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);align-items:center;gap:24px}
+#game #forestMap{position:static;width:100%;height:auto;aspect-ratio:1;border:1px solid #b69e62;border-radius:12px;margin-top:14px}
+#fieldNotes{padding:25px 0 0;line-height:1.4}
+#fieldNotes h2{font:700 24px var(--wr-title);margin:7px 0;color:#fff4cd}
+#fieldNotes p{font-size:15px;margin:.8em 0}
+#forestGoal{color:#ffdc93}
+#game #fieldNotes button{display:block;width:100%;margin:8px 0}
+#game #fieldNotes [hidden]{display:none}
+#discovered{max-height:22vh;overflow:auto;color:#bcf1d9;line-height:1.7}
+#game #leaveJungle{background:var(--oak)}
+#game #fieldNotes .returnSite{background:#132d28;color:#ffdf94;border:1px solid #746849;border-radius:8px;padding:7px 10px;text-align:left}
+#game #fieldNotes .returnSite:hover{background:#2a574a}
+.returnSite small{display:block;color:#ffefdc;line-height:1.4}
+#game #forestMap{cursor:crosshair}
+#game #clearPin{margin-top:6px}
+#game #clearPin[hidden]{display:none}
+#game #rimCount{color:#9ce1d1;letter-spacing:.03em;font-weight:700}
+#game.jungle #tips,#game:not(.jungle) #echoCall,#echoCall[hidden],#hiddenCount:empty{display:none}
+#game #echoCall{position:absolute;left:50%;bottom:var(--lowY);transform:translateX(-50%);z-index:5;min-width:124px}
+html.touch #game #echoCall{bottom:var(--tb)}
+#game.jungle:has(#echoCall:not([hidden])) #toast{transition:none}
+@media(max-width:540px){html.touch #game #echoCall{bottom:calc(var(--tb) + 89px)}}
+#game.jungle #toast,#game.jungle #toast.ready{
+ background:none;border:0;box-shadow:none;backdrop-filter:none;color:#fff9e7;
+ padding:4px 12px;font-size:clamp(13.5px,1.25vw,15.5px);
+ text-shadow:0 1px 2px #081310,0 2px 5px #070f0e,0 0 12px #0c1714;
+ -webkit-text-stroke:2.4px #0b1715bb;paint-order:stroke fill
+}
+#game.jungle #toast.ready{color:#ffda78}
+#game.jungle #toast.ready::before{background:#ffd36a;box-shadow:0 0 4px #041515}
+html.touch #game #jungleRide{display:none}
+html.touch #game.jungle #valleyMap{top:calc(var(--tg) + 57px);right:var(--rhs)}
+@media(max-width:660px){
+ #game.jungle #chart{grid-template-columns:1fr;gap:8px}
+ #game.jungle #chart h1{font-size:22px}
+ #game #fieldNotes{padding:0}
+}
+@media(max-height:470px){
+ #game.jungle #chart{align-items:start}
+ #game.jungle #chart h1{font-size:22px}
+ #game #fieldNotes p{font-size:13px}
+}

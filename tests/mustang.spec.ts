@@ -43,15 +43,15 @@ test('study controls drive the live skin, both leads, pause and quarter speed',a
  expect(results.landed).toBe(true)
  expect(errors).toEqual([])
 })
-for(const [file,label] of [['Phase-9.4','#gait'],['Mustang-Study','#orbit']]){
- test('offline '+file+' embeds the Mustang and needs no network',async({page,context})=>{
+for(const [name,hash,label] of [['ride','','#gait'],['study','#study','#orbit']]){
+ test('offline '+name+' embeds the Mustang and needs no network',async({page,context})=>{
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   await context.setOffline(true)
-  await page.goto(pathToFileURL('output/Wildrein-'+file+'.html').href)
+  await page.goto(pathToFileURL('output/Wildrein-Forgotten-Jungle.html').href+hash)
   await expect(page.locator(label)).toBeVisible()
-  if(file==='Phase-9.4'){
+  if(name==='ride'){
    await page.keyboard.down('w')
    await expect(page.locator(label)).toHaveText(/walk|trot|canter|gallop/i)
   }else{

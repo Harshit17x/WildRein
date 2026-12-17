@@ -7,7 +7,7 @@ test('the sprint stays local, pauses, recovers, changes settings and returns to 
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await context.setOffline(true)
- await page.goto(pathToFileURL('output/Wildrein-Phase-9.4.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Forgotten-Jungle.html').href+'?review')
  await page.locator('canvas[aria-label]').waitFor()
  await page.keyboard.press('g')
  await expect(page.locator('#sprintHud')).toBeVisible()
@@ -39,6 +39,15 @@ test('single settlement, rematch and exit at the finish',async({page})=>{
  await page.evaluate(()=>{(window as any).rideReview.setSeed(4)})
  await page.locator('#raceEntry').click()
  await expect(page.locator('#sprintHud')).toBeVisible()
+ await expect(page.locator('#coach')).not.toHaveText('')
+ const raceCoach=await page.evaluate(()=>{
+  const el=document.getElementById('coach')!
+  const b=el.getBoundingClientRect()
+  return {bg:getComputedStyle(el).backgroundColor,bottom:b.y+b.height,vh:window.innerHeight}
+ })
+ expect(raceCoach.bg).toBe('rgba(0, 0, 0, 0)')
+ expect(raceCoach.bottom).toBeGreaterThan(raceCoach.vh*0.72)
+ await page.screenshot({path:'.cache/qa/sprint-subtitle.png'})
  for(const clean of [true,false]){
   const race=await page.evaluate(({clean,hazards})=>{
    const r=(window as any).rideReview,g=r.race,e=g.player

@@ -1,6 +1,12 @@
 # Wildrein  /  Beyond the Saddle
 
-**Development build · Phase 9.4 · Faster startup and race entry**
+**Final Launch development · The Forgotten Jungle**
+
+[Ride offline](output/Wildrein-Forgotten-Jungle.html) · [New outer trails](docs/design/outer-trails.md) · [Watch the expansion](review/Jungle/outer-trails.mp4) · [Watch the gameplay preview](review/Jungle/ride.mp4) · [Explore the design](docs/design/forgotten-jungle.md) · [Under the canopy](docs/design/jungle-canopy.md) · [Watch the wildlife preview](review/Jungle/canopy.mp4)
+
+Press **J** from Emerald Valley or open **Valley map → Free ride · The Forgotten Jungle**. Turn south to explore Moonfen or cross the first bridge at a canter. Set a compass pin by clicking or tapping the field map. Follow the clay tracks, watch for moths at the verge and listen for water. Press **V** to see your heading, revisit discovered locations or leave the forest. The packaged Basic Launch release remains separate.
+
+**Phase 9.4 · Faster startup and race entry**
 
 [Ride offline](output/Wildrein-Phase-9.4.html) · [Performance plan](docs/design/phase-9.4.md) · [Measurements and test report](docs/reports/P09.4.md) · [Previous build](output/Wildrein-Phase-9.3.html)
 

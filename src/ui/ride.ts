@@ -4,6 +4,7 @@ import type {RideState} from '../ride/horse.ts'
 import {approach} from '../ride/efforts.ts'
 import type {Trail} from '../ride/trail.ts'
 import {FRAMES,leanNote,playOnce} from './motion.ts'
+import {CaptionFeed,readDurationMs} from './caption.ts'
 const icon=(body:string)=>`<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">${body}</svg>`
 const speaker=icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="wave" d="M16 9q3 3 0 6m3-9q5 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/>')
 const emblem=icon('<path d="M6 3C-4 26 28 26 18 3l-4 1.5c7 16-11 16-4 0z"/><path d="M12 2v6m-2-3h4"/>')
@@ -116,20 +117,28 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  let captionUntil=0
  function sound(text:string){
   $('soundText').textContent=text
-  captionUntil=performance.now()+1200
+  captionUntil=text?performance.now()+Math.max(1500,readDurationMs(text)-300):0
  }
- let until=0,last='',lastTime=-1,announced=''
+ let sayText='',sayLeft=0,lastTick=-1,last='',lastTime=-1,announced='',tipsLeft=4200,firstTipsDone=false,returningPlayer=false
+ const stateFeed=new CaptionFeed()
 
  const home=$<HTMLDialogElement>('home')
  home.oncancel=e=>e.preventDefault()
  function say(s:string,seconds=2){
-  $('toast').textContent=s;until=performance.now()+seconds*1000
+  sayText=s
+  sayLeft=s?Math.max(seconds*1000,readDurationMs(s)):0
+  $('toast').textContent=s
  }
- function reset(){retry=false;lastHelp='';parent.classList.remove('recovering');$('trailHelp').hidden=true;$('rejoin').hidden=true;$('soundText').textContent='';$('listen').textContent='';lastTime=-1;last='';announced='';lastGait='';lastState='';lastListenSign=0;lastListenMsg='';arrowInit=false;setWaypointArrow(0);say('')}
- function update(h:RideState,now:number,caption='',guide=''){
+ function reset(){retry=false;lastHelp='';parent.classList.remove('recovering');$('trailHelp').hidden=true;$('rejoin').hidden=true;$('soundText').textContent='';$('listen').textContent='';sayText='';sayLeft=0;lastTick=-1;stateFeed.reset();lastTime=-1;last='';announced='';lastGait='';lastState='';lastListenSign=0;lastListenMsg='';arrowInit=false;setWaypointArrow(0);say('')}
+ function update(h:RideState,now:number,caption='',guide='',returning=false){
+  if(returning)returningPlayer=true
   const cue=approach(h)
   if(now-lastTime<55&&!cue?.now&&!trail.stopped)return
   lastTime=now
+  const dt=lastTick>=0?Math.min(250,Math.max(0,now-lastTick)):0
+  lastTick=now
+  if(sayLeft>0)sayLeft=Math.max(0,sayLeft-dt)
+  if(tipsLeft>0&&!returningPlayer&&!firstTipsDone)tipsLeft=Math.max(0,tipsLeft-dt)
   const {turn,name,distance,lost,delta}=trail.guidance(h)
   if(last!==name){$('destination').textContent=name;last=name}
   $('distance').textContent=Math.round(distance)+' m'
@@ -152,7 +161,11 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
    button.textContent=(trail.stopped?'Retry jump':'Return to trail')+shortcut
   }
   if($('direction').textContent!==turn)$('direction').textContent=turn
-  $('tips').classList.toggle('away',h.distance>28)
+  const tips=$('tips'),wasTipsVisible=!tips.classList.contains('away')
+  const showTips=!returningPlayer&&!firstTipsDone&&tipsLeft>0&&h.distance<=28
+  if(!showTips&&(tipsLeft===0||h.distance>28||returningPlayer))firstTipsDone=true
+  tips.classList.toggle('away',!showTips)
+  if(wasTipsVisible&&!showTips&&guide&&!h.exhausted)stateFeed.extend('guide:'+guide,readDurationMs(guide))
   const toast=$('toast')
   const message=cue?'':caption
   if($('listen').textContent!==message)$('listen').textContent=message
@@ -162,6 +175,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
   }
   lastListenSign=sign;lastListenMsg=message
   let action=''
+  let shown=''
   if(cue){
    const {duck,label,now:ready,id}=cue
    const key=prefix(duck?'KeyE':'Space')
@@ -169,16 +183,27 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
    const slow=!duck&&h.speed<(id==='pool'?5.75:4.5)
    const text=doing?'Stay low':slow?'Build speed or go wide':(ready?key+(duck?'↓ Duck now':'↑ Jump now'):duck?'Low clearance ahead':'Watch for gold')
    if(announced!==id){signal(duck);announced=id}
-   if(ready||now>=until){
-    toast.textContent=label+'   ·   '+text
+   if(ready||doing){
     action=ready&&!doing&&!slow?duck?'duck':'jump':''
-    until=0
+    sayLeft=0
+    shown=stateFeed.step('cue:'+id+':ready',label+'   ·   '+text,now,true)
+   }else if(sayLeft>0){
+    shown=sayText
+   }else{
+    shown=stateFeed.step('cue:'+id+':'+(slow?'slow':'ahead'),label+'   ·   '+text,now,false)
    }
   }else{
    if(!h.speed||h.brushed||h.gather)announced=''
-   if(now>=until)toast.textContent=h.exhausted?'Ease sprint to recover':guide
+   if(sayLeft>0){
+    shown=sayText
+   }else{
+    const gKey=h.exhausted?'exhausted':guide?'guide:'+guide:''
+    const gText=h.exhausted?'Ease sprint to recover':guide
+    shown=stateFeed.step(gKey,gText,now,false)
+   }
   }
-  toast.classList.toggle('ready',!!action)
+  if(toast.textContent!==shown)toast.textContent=shown
+  toast.classList.toggle('ready',!!action&&!!shown)
   $('jump').classList.toggle('ready',action==='jump')
   $('duck').classList.toggle('ready',action==='duck')
  }

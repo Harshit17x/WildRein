@@ -15,6 +15,11 @@ import type {Maps} from './valley/assets.ts'
 // Keep the road coordinates of the strike. A drifting plume retains its original soil.
 export function soilAt(h:RideState,foot:Foot){
  const {x,z}=hoofPoint(h,foot)
+ if(h.jungle){
+  const f=h.jungle.sampleSupport(x,z)
+  if(f.material==='dirt')return {x,y:f.height,z,normal:f.normal,road:[0,0,0,0],region:3}
+  return
+ }
  if(h.river){
   const d=pathDistance(x,z)
   if(z<0||Math.min(d,z*.96)>=3)return
@@ -45,7 +50,8 @@ const vertexShader=`
  ${shadeUV}
  vec4 soilAtStrike(vec3 p){
   vec4 sampleColor=vec4(0.);
-  if(strike.w==1.){
+  if(strike.w==3.)sampleColor=vec4(.174,.086,.048,.38);
+  else if(strike.w==1.){
    vec3 local=p;
    ${raceClay}
    sampleColor=vec4(clay*shade,margin);

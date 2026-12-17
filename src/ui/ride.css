@@ -37,15 +37,13 @@ aside[data-state=bright]{--energy:#fff4c1}
 aside[data-state=bright] .meter{box-shadow:0 0 9px #ffd66f99}
 aside[data-state=low],aside[data-state=spent]{--energy:#ffad86}
 aside[data-state=spent] .meter{background:repeating-linear-gradient(125deg,#482f24 0 4px,#241914 4px 8px)}
-#tips,#toast{left:50%;transform:translateX(-50%);padding:10px 17px;white-space:nowrap;border-radius:5px;background:#16241eca;font-size:14px;gap:7px}
+#tips,#toast{left:50%;transform:translateX(-50%);padding:4px 12px;white-space:nowrap;border-radius:0;background:none;font-size:14px;gap:7px}
 #tips{bottom:var(--edge);transition:opacity .65s}
-#toast{bottom:19%;font-size:16px}
+#toast{bottom:var(--edge);font-size:15px}
 #toast.ready,#touch button.ready{background:var(--gold);color:var(--ink);text-shadow:none;font-weight:650;box-shadow:0 2px 12px #302a2380}
-@media(min-width:720px){
- html:not(.touch) #game.chase :is(#toast,#raceCue){bottom:auto;top:13%}
-}
+#toast.ready{background:none;color:#ffdf78;box-shadow:none}
 #toast:empty,#touch,.mobileHelp{display:none}
-#tips.away{opacity:0}
+#tips.away{opacity:0;pointer-events:none}
 kbd{display:inline-block;padding:2px 6px;border:1px solid #fff5;border-radius:4px;font:600 12px 'Segoe UI',sans-serif;background:#ffffff13}
 kbd:not(:first-child){margin-left:8px}
 kbd+kbd{margin-left:-5px!important}
@@ -80,7 +78,7 @@ body>p,main>p{padding:3em;font:24px Georgia,serif}
  #tips,.help,.mark{display:none}
  .mobileHelp{display:block}
  aside{bottom:auto;top:80px}
- #toast{top:25%;bottom:auto;font-size:13px;padding:7px 10px}
+ #toast{bottom:20px;top:auto;font-size:13px;padding:6px 11px}
  header{top:13px}nav{gap:5px;top:13px}
  .title{font-size:19px}.caps{font-size:10px}#distance{font-size:12px;padding-left:5px}
 }
@@ -94,7 +92,7 @@ body>p,main>p{padding:3em;font:24px Georgia,serif}
  #game.touring #valleyMap{top:71px}
  #game #touch #sprint{bottom:74px}
 }
-@media(max-width:480px){#touch #duck{right:89px}#touch button{width:63px;height:63px}#touch #sprint{bottom:71px}#stick{left:13px;width:94px;height:94px}#distance{display:block;padding:0}nav button{width:37px;height:37px}#toast{max-width:96vw;white-space:normal}}
+@media(max-width:480px){#touch #duck{right:89px}#touch button{width:63px;height:63px}#touch #sprint{bottom:71px}#stick{left:13px;width:94px;height:94px}#distance{display:block;padding:0}nav button{width:37px;height:37px}#toast{bottom:92px;max-width:92vw;white-space:normal}}
 #listen{pointer-events:none;position:absolute;top:calc(var(--edge) + 68px);left:var(--edge);background:#102820ce;border-left:3px solid var(--gold);padding:9px 14px;font:italic 18px Georgia,serif;color:#fff5d6;text-shadow:0 1px 4px #151f19}
 #listen::before{content:'‹  ♫';color:#ffdc93;margin-right:12px;font-style:normal}
 #listen:empty{display:none}

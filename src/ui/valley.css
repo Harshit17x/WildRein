@@ -138,15 +138,45 @@ html:not(.touch) #valleyMap kbd{display:inline-block}
 #rideStats[data-state=spent] #stamina{background:repeating-linear-gradient(125deg,#60392a 0 4px,#2d211d 4px 8px)}
 #rideStats[data-state=bright] .meter{animation:wr-spark .36s var(--ease)}
 #rideStats[data-state=spent] #reserveLabel{position:absolute;clip-path:inset(50%)}
-#tips,#toast,#direction,#soundText,#raceCue,#coach,#listen,#reward,#trailNote,#pursuit{
+#direction,#listen,#reward,#trailNote,#pursuit{
  background:linear-gradient(150deg,#1d413bf7,#102e2bfd);border:1px solid #dcb477c7;color:var(--cream);
  box-shadow:var(--surface);border-radius:9px;font:700 15px/1.3 var(--wr-body);text-shadow:none
 }
-#tips{bottom:var(--lowY);padding:9px 13px 11px;font-size:14px;gap:6px;flex-wrap:nowrap;max-width:unset;transition:opacity .24s ease}
-#toast,#raceCue{padding:11px 20px;font-size:18px;border-radius:20px;white-space:normal;max-width:65vw;text-align:center;width:max-content;justify-content:center}
-#toast.ready,#raceCue.ready,#game #touch button.ready{background:var(--metal);color:#302415;border-color:#fff5bd;box-shadow:var(--rim),0 0 16px #ffd4677d;text-shadow:none;animation:wr-signal .26s var(--ease)}
+#tips{
+ bottom:var(--lowY);padding:6px 12px;font:700 14px/1.3 var(--wr-body);gap:6px;flex-wrap:nowrap;max-width:unset;
+ background:none;border:0;box-shadow:none;color:#fff9e7;
+ text-shadow:0 1px 2px rgba(7,16,14,.96),0 2px 6px rgba(6,14,12,.88),0 0 12px rgba(10,22,19,.68);
+ -webkit-text-stroke:2px rgba(9,20,18,.78);paint-order:stroke fill;
+ transition:opacity .15s ease
+}
+#tips kbd{-webkit-text-stroke:0}
+#toast,#raceCue,#coach,#soundText{
+ background:none;border:0;box-shadow:none;border-radius:0;color:#fff9e7;
+ font:700 clamp(13.5px,1.25vw,15.5px)/1.3 var(--wr-body);
+ text-shadow:0 1px 2px rgba(7,16,14,.96),0 2px 6px rgba(6,14,12,.88),0 0 14px rgba(10,22,19,.72);
+ -webkit-text-stroke:2.6px rgba(9,20,18,.82);paint-order:stroke fill;
+ padding:4px 12px;white-space:normal;max-width:min(62vw,calc(100vw - 2 * var(--lhs) - 210px));
+ text-align:center;width:max-content;justify-content:center
+}
+#raceCue,#coach{bottom:var(--lowY);top:auto;transition:bottom .2s var(--ease)}
+#toast{bottom:var(--lowY);top:auto;transition:bottom .26s var(--ease) .17s}
+html:not(.touch) #game:has(#tips:not(.away)) #toast{transition-delay:0s}
+html:not(.touch) #game:not(.racing):not(.jungle):not(.seeking):has(#tips:not(.away)) #toast{bottom:calc(var(--lowY) + 46px)}
+html:not(.touch) #game.touring:has(#trailNote:not([hidden])) #toast{bottom:calc(var(--lowY) + 56px)}
+html:not(.touch) #game.seeking:has(#find:not([hidden])) #toast{bottom:calc(var(--lowY) + 60px)}
+html:not(.touch) #game.jungle:has(#echoCall:not([hidden])) #toast{bottom:calc(var(--lowY) + 52px)}
+html:not(.touch) #game.racing:has(#raceCue:not(:empty)) #coach{bottom:calc(var(--lowY) + 42px)}
+html:not(.touch) #game:not(.rearing) #soundText{top:auto;bottom:calc(var(--lowY) + 44px)}
+html:not(.touch) #game:not(.rearing):has(#tips:not(.away)) #soundText,html:not(.touch) #game:not(.rearing):has(#toast:not(:empty),#raceCue:not(:empty)) #soundText{bottom:calc(var(--lowY) + 86px)}
+#game #touch button.ready{background:var(--metal);color:#302415;border-color:#fff5bd;box-shadow:var(--rim),0 0 16px #ffd4677d;text-shadow:none;animation:wr-signal .26s var(--ease)}
+#toast.ready,#raceCue.ready{
+ background:none;border:0;box-shadow:none;color:#ffdf78;
+ text-shadow:0 1px 3px rgba(12,6,2,.98),0 2px 10px rgba(255,210,100,.42),0 0 14px rgba(10,20,18,.82);
+ -webkit-text-stroke:2.8px rgba(24,12,5,.88);paint-order:stroke fill;
+ animation:wr-signal .26s var(--ease)
+}
 #game #touch button.ready::before{filter:brightness(.20)}
-#toast.ready::before,#raceCue.ready::before{content:"";display:inline-block;width:9px;height:9px;background:#68401b;transform:rotate(45deg);margin:0 5px 1px 0}
+#toast.ready::before,#raceCue.ready::before{content:"";display:inline-block;width:9px;height:9px;background:#ffdf78;box-shadow:0 0 0 1.5px rgba(24,12,5,.86),0 2px 5px rgba(0,0,0,.6);transform:rotate(45deg);margin:0 7px 1px 0}
 #direction,#listen{top:calc(var(--topY) + 70px);left:var(--lhs)}
 #listen{top:calc(var(--topY) + 72px);border-color:#b5e3d4;display:inline-flex;align-items:center;gap:9px}
 #listen::before{content:none}
@@ -164,9 +194,6 @@ html.touch #game #listenNote{left:50%;top:auto;bottom:calc(var(--tb) + 138px)}
 .quiet #listenNote,.still #listenNote{display:none}
 @media(prefers-reduced-motion:reduce){#listenNote{display:none}}
 #game #listen:empty,#game #direction:empty,#game #soundText:empty,#game #toast:empty,#game #raceCue:empty,#game #pursuit:empty,#game #coach:empty{display:none}
-@media(min-width:720px){
- html:not(.touch) #game.chase :is(#toast,#raceCue){bottom:auto;top:max(13%,calc(var(--topY) + 52px))}
-}
 #toast:empty,#raceCue:empty{display:none}
 /* Panels • tack, settings and the route book */
 #game dialog,#books,#notes{
@@ -306,7 +333,8 @@ html.touch #game #listenNote{left:50%;top:auto;bottom:calc(var(--tb) + 138px)}
  #game #standing #leg{letter-spacing:0}
  #game #clock{font-size:15px}
  #game #pursuit,#game #coach{font-size:13px}
- #game #toast,#game #raceCue{font-size:16px;padding:9px 14px}
+ #game #toast,#game #raceCue{font-size:13.5px;padding:5px 12px}
+ html:not(.touch) #game:not(.racing):not(.jungle):not(.seeking):has(#tips:not(.away)) #toast{bottom:calc(var(--lowY) + 44px)}
 }
 @media(max-width:940px){
  html:not(.touch) #game #tips{font-size:12px;padding-inline:7px;gap:4px}
@@ -317,6 +345,7 @@ html.touch #game #listenNote{left:50%;top:auto;bottom:calc(var(--tb) + 138px)}
 }
 @media(max-width:700px){
  html:not(.touch) #game #tips{bottom:calc(var(--lowY) + 95px);max-width:96vw;flex-wrap:wrap}
+ html:not(.touch) #game:not(.racing):not(.jungle):not(.seeking):has(#tips:not(.away)) #toast{bottom:var(--lowY)}
 }
 @media(max-width:560px){
  #game #sTabs button,#game #pages button{font-size:12px}
@@ -364,13 +393,19 @@ html.touch #game #touch #sprint{right:5px;bottom:82px;width:61px;height:61px;--p
 html.touch #game #notes{top:calc(var(--tg) + 60px);left:auto;right:var(--rhs)}
 html.touch #game #notes p{font-size:14px}
 html.touch #game :is(#direction,#listen){top:auto;left:50%;bottom:calc(var(--tb) + 60px);transform:translateX(-50%);width:max-content;max-width:46vw;font-size:14px;padding:6px 9px}
-html.touch #game :is(#raceCue,#toast){font-size:15px;bottom:auto;top:calc(var(--tg) + 48px);max-width:43vw;padding:8px 12px}
+html.touch #game :is(#raceCue,#toast,#coach){top:auto;bottom:calc(var(--tb) + 6px);left:50%;right:auto;transform:translateX(-50%);font-size:13px;max-width:min(48vw,calc(100vw - 295px));padding:5px 11px;white-space:normal}
+html.touch #game:not(.riding):not(.racing):not(.seeking):not(.jungle):not(.touring):not(.recovering):has(#visit:not([hidden])) #toast{bottom:calc(var(--tb) + 52px)}
+html.touch #game.touring #toast{bottom:calc(var(--tb) + 46px)}
+html.touch #game.seeking:has(#find:not([hidden])) #toast{bottom:calc(var(--tb) + 52px)}
+html.touch #game.jungle:has(#echoCall:not([hidden])) #toast{bottom:calc(var(--tb) + 100px)}
+html.touch #game.racing:has(#raceCue:not(:empty)) #coach{bottom:calc(var(--tb) + 44px)}
+html.touch #game:not(.rearing) #soundText{top:auto;bottom:calc(var(--tb) + 46px)}
+html.touch #game:not(.rearing):is(:has(#toast:not(:empty),#raceCue:not(:empty)),:not(.riding):not(.racing):not(.seeking):not(.jungle):not(.recovering):has(#visit:not([hidden]))) #soundText{bottom:calc(var(--tb) + 92px)}
 html.touch #game #waypoint{top:var(--tg);min-height:44px}
 html.touch #game #distance{font-size:17px}
 html.touch #game #navArrow{width:18px;height:18px}
 html.touch #game #rejoin{top:calc(var(--tg) + 148px);left:var(--lhs);transform:none;min-height:36px;padding:4px 12px;font-size:13px}
-html.touch #game.racing #raceCue{left:auto;right:var(--rhs);top:calc(var(--tg) + 57px);transform:none;max-width:43vw}
-html.touch #game :is(#coach,#trailNote){max-width:48vw;font-size:13px;white-space:normal}
+html.touch #game #trailNote{max-width:48vw;font-size:13px;white-space:normal}
 html.touch #game #trailNote button{min-height:44px}
 html.touch #game #find{bottom:calc(var(--tb) + 6px);max-width:48vw}
 @media(max-height:395px){
@@ -385,11 +420,11 @@ html.touch #game #find{bottom:calc(var(--tb) + 6px);max-width:48vw}
  html.touch #game #rideStats{width:150px;padding:4px 8px 8px}
  html.touch #game #rideStats #speed{font-size:22px}
  html.touch #game #rideStats .pace small{font-size:11px}
- html.touch #game :is(#raceCue,#toast){top:calc(var(--tg) + 63px);max-width:39vw;font-size:14px}
+ html.touch #game :is(#raceCue,#toast,#coach){max-width:calc(100vw - 260px);font-size:12.5px}
  html.touch #game #ribbon{margin:8px 3px}
 }
 @media(max-width:680px){
- html.touch #game :is(#raceCue,#toast){top:calc(var(--tg) + 67px);max-width:41vw;font-size:14px}
+ html.touch #game :is(#raceCue,#toast,#coach){max-width:min(48vw,calc(100vw - 260px));font-size:12.5px}
 }
 @media(max-width:520px){
  html.touch #game #touch button{width:62px;height:62px}
@@ -399,9 +434,13 @@ html.touch #game #find{bottom:calc(var(--tb) + 6px);max-width:48vw}
  html.touch #game #rideStats{top:calc(var(--tg) + 74px);width:145px;padding:6px 8px 9px}
  html.touch #game :is(#raceEntry,#quest,#valleyMap){width:163px;font-size:14px}
  html.touch #game #notes{width:47vw;padding:7px 9px}
- html.touch #game :is(#toast,#raceCue),html.touch #game.racing #raceCue{top:27%;max-width:86vw;left:50%;right:auto;transform:translateX(-50%)}
+ html.touch #game :is(#toast,#raceCue,#coach),html.touch #game.racing #raceCue{top:auto;bottom:calc(var(--tb) + 92px);max-width:88vw;left:50%;right:auto;transform:translateX(-50%)}
  html.touch #game :is(#find,#trailNote,#direction,#listen){max-width:85vw;bottom:30%;white-space:normal}
  html.touch #game #visit{bottom:calc(var(--tb) + 99px)}
+ html.touch #game #echoCall{bottom:calc(var(--tb) + 92px)}
+ html.touch #game:not(.riding):not(.racing):not(.seeking):not(.jungle):not(.touring):not(.recovering):has(#visit:not([hidden])) #toast{bottom:calc(var(--tb) + 150px)}
+ html.touch #game.racing:has(#raceCue:not(:empty)) #coach,html.touch #game.jungle:has(#echoCall:not([hidden])) #toast{bottom:calc(var(--tb) + 142px)}
+ html.touch #game:not(.rearing) #soundText{bottom:calc(var(--tb) + 142px)}
  html.touch #game #sprintHud{width:49vw}
  html.touch #game #standing{gap:5px;padding:6px}
  html.touch #game #standing>div:first-child{padding-right:5px}
@@ -517,9 +556,6 @@ html.touch #game #listen:not(:empty){bottom:calc(var(--tb) + 111px)}
  html.touch #game #rideStats{top:calc(var(--tg) + 82px)}
  html.touch #game #rejoin{top:calc(var(--tg) + 160px)}
  html.touch #game.racing #rideStats{top:calc(var(--tg) + 143px)}
-}
-@media(min-width:521px) and (max-width:760px){
- html.touch #game #toast,html.touch #game #raceCue{top:calc(var(--tg) + 65px);width:max-content;max-width:36vw}
 }
 @media(max-width:600px){#game #races .courseStat{min-height:22px}}
 /* Compensate for the scaled HUD in tight frames. */

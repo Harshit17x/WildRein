@@ -1,7 +1,0 @@
-> wildrein@0.1.0 bake:valley
-> node tools/world/bake.mjs
-
-flora 425832
-ao 96312
-grit 135408
-alpine 221846

@@ -1,4 +1,10 @@
 import * as T from 'three'
+import {arrival} from './jungle/voyage.ts'
+import {guide} from './jungle/guide.ts'
+import {Expedition,unlocked} from './jungle/expedition.ts'
+import {jungleWorld} from './jungle/world.ts'
+import {start as jungleGate} from './jungle/land.ts'
+import './jungle/guide.css'
 import { Clock } from './app/clock.ts'
 import { Session } from './app/session.ts'
 import {connect,type Portal} from './platform/crazygames.ts'
@@ -207,7 +213,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  mystery.restore()
  function visit(){
-  if(!session.paused&&!race&&!loading&&!mystery.on&&!yard.active&&!ui.home.open&&!panel.podium.open)yard.open()
+  if(!jungle&&!session.paused&&!race&&!loading&&!mystery.on&&!yard.active&&!ui.home.open&&!panel.podium.open)yard.open()
  }
  $('visit').onclick=visit
  const stages=new Map<number,Awaited<ReturnType<typeof track>>>(),crew=new T.Group()
@@ -239,8 +245,79 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   else if(kind==='post')audio.cue('post')
   else if(kind==='sketch')audio.cue('sketch')
  })
+ let jungle:Expedition|undefined,forest:ReturnType<typeof jungleWorld>|undefined
+ const guidebook=portalBuild?undefined:guide(game,store,travelJungle,leaveJungle,()=>map.close(),i=>{
+  if(!jungle)return
+  if(i<=-20){
+   const id=-20-i
+   if(id>=12||!(jungle.book.explored&1<<id))return
+   jungle.reset();jungle.checkpoint=arrival(id)
+   placeInJungle(jungle.checkpoint,jungle.checkpoint.yaw);audio.cue('travel');return
+  }
+  if(i<0){
+   const slot=-1-i,s=jungle.secrets[slot]
+   if(!s||!(jungle.book.rumours&1<<slot))return
+   jungle.reset();jungle.checkpoint={x:s.x,z:s.z+9}
+   placeInJungle(jungle.checkpoint);audio.cue('travel');return
+  }
+  if(!(jungle.book.known&1<<i))return
+  const site=jungle.sites[i]
+  const z=site.z+(site.kind==='trial'?24:site.kind==='vault'?46:9)
+  jungle.reset();jungle.checkpoint={x:site.x,z}
+  placeInJungle(jungle.checkpoint);audio.cue('travel')
+ })
+ function placeInJungle(at:{x:number,z:number},yaw=0){
+  if(!jungle)return
+  const {height,material}=jungle.ground.sampleSupport(at.x,at.z)
+  Object.assign(h,horse(at.x,at.z,yaw),{y:height,surface:material,breed:store.p.mount,jungle:jungle.ground})
+  Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges()
+ }
+ async function travelJungle(){
+  if(!guidebook||!mare||jungle||session.paused||loading||yard.active||mystery.on||ui.home.open||panel.podium.open)return
+  if(map.book.open)map.close()
+  if(race)leave()
+  audio.unlock();audio.cue('travel')
+  if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
+  const request=++loadId
+  loading=true;changed();mounting.textContent='Entering the Forgotten Jungle…';mounting.hidden=false
+  try{
+   await new Promise<void>(done=>requestAnimationFrame(()=>done()))
+   await yieldToBrowser()
+   if(request!==loadId||session.paused)return
+   const expedition=new Expedition(store,s=>{
+    if(s.includes('snapping'))audio.cue('turn')
+    else if(s.startsWith('The stone sings'))audio.chime(0,false,s.includes('1 /')?.75:1)
+    else if(s.startsWith('Gate '))audio.cue('split')
+    else audio.chime(0,s.includes('gold')||s.includes('Starwake'),s.startsWith('The Rain Choir')?1.25:1)
+   })
+   const region=jungleWorld(expedition)
+   forest=region;jungle=expedition
+   Object.assign(returnPoint,h)
+   region.scene.add(mare.root)
+   guidebook.mode(true);placeInJungle(jungleGate);applied=-1
+  }catch(e){console.warn(e);ui.say('Jungle unavailable · Try again',4)}
+  finally{loading=false;mounting.hidden=true;last=0;changed()}
+ }
+ function leaveJungle(){
+  if(!jungle||!mare||!forest)return
+  if(map.book.open)map.close()
+  scene.add(mare.root);dust.reset();dust.draw(scene,0);audio.stopCall()
+  Object.assign(h,returnPoint);Object.assign(prev,h)
+  guidebook!.mode(false)
+  forest.dispose()
+  jungle=forest=undefined;applied=-1
+  clear();view.reset();ui.reset();audio.resetEdges();audio.cue('travel');changed()
+ }
  function showMap(){
+  if(jungle){
+   if(!session.paused&&!loading){guidebook!.open(jungle,h);map.open()}
+   return
+  }
   if(!loading&&!session.paused&&!yard.active&&!mystery.on&&!ui.home.open&&!panel.podium.open&&(!race||race.tour))map.open()
+ }
+ if(guidebook)$('echoCall').onclick=()=>{
+  if(!jungle||session.paused||map.book.open)return
+  audio.unlock();a.press('KeyH','touch');a.release('KeyH','touch')
  }
  $('valleyMap').onclick=showMap
  $('trailExit').onclick=leave
@@ -267,7 +344,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   entry.blur()
  }
  async function enter(id=0,tour=false){
-  if(yard.active||mystery.on||loading||race||!mare||session.paused||ui.home.open)return
+  if(jungle||yard.active||mystery.on||loading||race||!mare||session.paused||ui.home.open)return
   audio.unlock()
   if(stages.has(id)&&(tour||group)){
    selectCourse(id);stage=stages.get(id);launch(tour);return
@@ -354,6 +431,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
  function reset(recover=false,guided=false){
   dust.reset();audio.resetEdges()
+  if(jungle){jungle.reset();if(!recover)jungle.checkpoint={...jungleGate};placeInJungle(jungle.checkpoint,jungle.checkpoint.yaw);return}
   if(mystery.on){mystery.recover();return}
   if(race){
    if(recover){race.recover();view.reset();clear();Object.assign(prev,h)}
@@ -479,7 +557,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(session.paused)return
   if(race?.tour&&map.near&&code==='KeyE'){if(!e.repeat)map.collect();return}
-  if(!loading&&!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
+  if(!portalBuild&&code==='KeyJ'&&!e.repeat&&!race){if(jungle)leaveJungle();else void travelJungle();return}
+  if(!jungle&&!loading&&!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
   if(mystery.on&&(code==='KeyQ'||code==='KeyE'&&mystery.action)){
    e.preventDefault();if(!e.repeat)mystery.perform(code==='KeyQ');return
   }
@@ -610,6 +689,20 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(race.player.delay===84){view.reset();Object.assign(prev,h);audio.resetEdges()}
    return
   }
+  if(jungle){
+   stepHorse(h,command,jungle.ground,events)
+   dust.burst(h,events,rideTime(1))
+   for(const e of events)audio.event(e,h,view.yaw)
+   events.length=0
+   const call=!!command.neigh&&jungle.canCall
+   if(call)void audio.neigh(h.breed)
+   const back=jungle.tick(h,prev,call)
+   if(back){
+    placeInJungle(back,jungle.side<0?Math.PI:0)
+    jungle.message('The bridge gave way · Try a faster crossing',h.tick)
+   }
+   return
+  }
   if(mystery.river){
    stepHorse(h,command,mystery.ford,events)
    dust.burst(h,events,rideTime(1))
@@ -673,7 +766,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={get jungle(){return jungle},get forest(){return forest},store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  // Teach only the immediate action. Hazard cues and active messages have priority.
  function guidance(){
@@ -712,6 +805,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    stage.update(view.camera.position,race.player.s,time,!renderer.shadowMap.enabled)
    if(!race.tour)group?.draw(race,alpha,!renderer.shadowMap.enabled,view.mode===2||frame.rear?view.camera:undefined)
    panel.update(race,duck=>audio.signal(duck))
+  }else if(jungle&&forest){
+   forest.draw(frame,time,quality.value==='safe',view.camera)
+   guidebook!.draw(jungle,h)
   }else if(mystery.river){
    mystery.draw(view.camera.position,elapsed)
   }else{
@@ -725,11 +821,11 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    }
    environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
    effects.update(frame,time)
-   ui.update(h,now,lookout.caption(h),guidance())
+   ui.update(h,now,lookout.caption(h),guidance(),!!(store.p.book.days||store.p.sequence||store.p.seals.length))
    if(mystery.on)mystery.draw(view.camera.position,elapsed)
   }
   if(applied!==store.p.revision){
-   applied=store.p.revision;dress?.(store.p);yard.warning()
+   applied=store.p.revision;dress?.(store.p,undefined,undefined,undefined,!!jungle&&jungle.book.phantom&&unlocked(jungle.book.done));yard.warning()
   }
   $('visit').hidden=mystery.on||!!race
   const chase=view.mode===2&&!frame.rear,external=chase||!!frame.rear
@@ -744,7 +840,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   effects3p?.(frame,chase,!view.comfort&&quality.value!=='safe',view.yaw)
   audio.update(h,view.mode,view.yaw)
-  const activeScene=race&&stage?stage.scene:mystery.river?mystery.scene!:scene
+  const activeScene=forest?forest.scene:race&&stage?stage.scene:mystery.river?mystery.scene!:scene
   dust.draw(activeScene,time)
   if(first)performance.mark("render-start")
   renderer.render(activeScene,view.camera)

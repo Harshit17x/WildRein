@@ -38,7 +38,27 @@ test('desktop 907x510, compact 821x462 115% HUD, fonts, key remapping and ready 
  expect(gap).toBeLessThanOrEqual(13)
  // Zero overlaps on left, right, and bottom
  expect(layout.stats.x+layout.stats.width).toBeLessThan(layout.tips.x)
+ await expect(page.locator('#tips')).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+ await expect(page.locator('#toast')).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
  await page.screenshot({path:'.cache/qa/ui-trail-907.png'})
+
+ // First-ride #tips fades out cleanly, then "Hold W..." settles into bottom subtitle level and disappears.
+ await expect(page.locator('#tips')).toHaveClass(/away/,{timeout:6500})
+ await expect(page.locator('#toast')).toContainText('Oak Bridge')
+ await page.waitForFunction(()=>{
+  const tips=document.getElementById('tips')!
+  const b=document.getElementById('toast')!.getBoundingClientRect()
+  const t=tips.getBoundingClientRect()
+  return parseFloat(getComputedStyle(tips).opacity)<0.05&&b.y>=t.y-4
+ },{timeout:3000})
+ const dropped=await page.evaluate(()=>{
+  const b=document.getElementById('toast')!.getBoundingClientRect()
+  return {y:b.y,bottom:b.y+b.height}
+ })
+ expect(dropped.bottom).toBeGreaterThan(510*0.86)
+ expect(dropped.y).toBeGreaterThanOrEqual(layout.tips.y-4)
+ await page.screenshot({path:'.cache/qa/ui-subtitle-drop.png'})
+ await expect(page.locator('#toast')).toHaveText('',{timeout:5500})
 
  // Going off trail docks #rejoin cleanly on the left edge instead of the screen center
  await page.evaluate(()=>{
@@ -75,16 +95,25 @@ test('desktop 907x510, compact 821x462 115% HUD, fonts, key remapping and ready 
  expect(keyCheck.kbdRight).toBeLessThanOrEqual(keyCheck.btnRight+0.5)
  expect(Math.round(keyCheck.height)).toBe(50)
 
- // Trigger real Rain Pool Jump ready state without opacity mask
+ // Trigger real Rain Pool Jump ready state at bottom subtitle level (both first-person & chase)
  await page.keyboard.down('w')
  await page.waitForFunction(()=>document.querySelector('#toast')?.classList.contains('ready'),undefined,{timeout:16000})
  const readyCheck=await page.evaluate(()=>{
-  const t=document.getElementById('toast')!
-  return {text:t.textContent,opacity:getComputedStyle(t).opacity,ready:t.classList.contains('ready')}
+  const t=document.getElementById('toast')!,b=t.getBoundingClientRect()
+  return {text:t.textContent,opacity:getComputedStyle(t).opacity,ready:t.classList.contains('ready'),bottom:b.y+b.height}
  })
  expect(readyCheck.text).toContain('Jump now')
  expect(readyCheck.opacity).toBe('1')
+ expect(readyCheck.bottom).toBeGreaterThan(510*0.82)
  await page.screenshot({path:'.cache/qa/ui-ready-907.png'})
+ await page.keyboard.press('c')
+ const chaseBottom=await page.evaluate(()=>{
+  const b=document.getElementById('toast')!.getBoundingClientRect()
+  return b.y+b.height
+ })
+ expect(chaseBottom).toBeGreaterThan(510*0.72)
+ await page.keyboard.press('c')
+ await page.keyboard.press('c')
  await page.keyboard.up('w')
 
  // 821x462 compact frame with 115% HUD scaling
@@ -125,6 +154,13 @@ test('touch layouts at 800x450 and 640x360 with safe-area insets and clear Sprin
   expect(Math.round(sizes.duck.width)).toBe(70)
   expect(Math.round(sizes.sprint.width)).toBe(61)
   expect(Math.round(sizes.mute.width)).toBe(44)
+  const touchPrompt=await page.evaluate(()=>{
+   const t=document.getElementById('toast')!.getBoundingClientRect()
+   const v=document.getElementById('visit')!.getBoundingClientRect()
+   return {toastBottom:t.y+t.height,visitTop:v.y,bg:getComputedStyle(document.getElementById('toast')!).backgroundColor}
+  })
+  expect(touchPrompt.bg).toBe('rgba(0, 0, 0, 0)')
+  expect(touchPrompt.toastBottom).toBeLessThanOrEqual(touchPrompt.visitTop)
   await page.screenshot({path:'.cache/qa/ui-touch-800.png'})
 
   // Verify SDK safe-area CSS custom properties shift edge controls cleanly
@@ -145,6 +181,12 @@ test('touch layouts at 800x450 and 640x360 with safe-area insets and clear Sprin
   })
   expect(short.sprintLeft-short.mapRight).toBeGreaterThanOrEqual(24)
   expect(short.statsBottom).toBeLessThan(short.stickTop)
+  const shortPrompt=await page.evaluate(()=>{
+   const t=document.getElementById('toast')!.getBoundingClientRect()
+   const v=document.getElementById('visit')!.getBoundingClientRect()
+   return {toastBottom:t.y+t.height,visitTop:v.y}
+  })
+  expect(shortPrompt.toastBottom).toBeLessThanOrEqual(shortPrompt.visitTop)
   await page.screenshot({path:'.cache/qa/ui-touch-640.png'})
  }finally{await page.close()}
 })

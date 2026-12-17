@@ -14,9 +14,10 @@ export interface RideEvent {
  surface:Surface
  speed:number
 }
+type JungleSurface=Course & {waterfall?:(p:{x:number,z:number})=>{x:number,z:number}|undefined}
 export function horse(x=0,z=0,yaw=0){
  return {x,z,yaw,y:world.sampleSupport(x,z).height,speed:0,turn:0,braking:0,vy:0,grounded:true,
-  breed:0,rear:0,tick:0,river:false,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
+  breed:0,rear:0,tick:0,jungle:undefined as JungleSurface|undefined,river:false,racing:false,listen:0,gait:'rest' as Gait,cycle:0,stamina:100,exhausted:false,sprinting:false,
   reinTicks:0,balance:0,balanceLock:0,launchTick:-100,foldTick:-100,exitUntil:0,exitLow:false,askTick:-100,pushTicks:0,
   backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,rallyTicks:0,lastClear:'' as ''|'none'|'clean'|'perfect',lastGain:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
@@ -36,7 +37,7 @@ function emit(h:RideState,events:RideEvent[],type:RideEvent['type'],foot=''){
  let surface=h.surface
  if(type==='hoof'&&!h.racing&&!h.river){
   const {x,z}=hoofPoint(h,foot.slice(0,2) as Foot)
-  surface=materialAt(x,z)
+  surface=h.jungle?.sampleSupport(x,z).material??materialAt(x,z)
  }
  events.push({type,tick:h.tick,foot,surface,speed:h.speed})
 }
@@ -63,6 +64,7 @@ function contacts(h:RideState,meters:number,events:RideEvent[]){
  }
 }
 export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEvent[],startForce=1){
+ h.jungle='jungle' in course?course:undefined
  h.racing='race' in course
  h.river='wake' in course
  h.tick++
@@ -122,7 +124,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  }
  const speed=Math.abs(h.speed)
  const limit=Math.min(1.484,spec.traction*traction*(h.balance?1.18:1)/Math.max(1,speed))
- const turn=steering*limit*(h.breed===1?.95:1)*clamp(speed/1.35,h.river?.8:0,1)*(h.backing?-1:1)
+ const turn=steering*limit*(h.breed===1?.95:1)*clamp(speed/1.35,(h.river||h.jungle) ? .8 : 0,1)*(h.backing?-1:1)
  h.turn+=(turn-h.turn)*(h.grounded?h.balance?.19:.12:.035)
  h.yaw+=h.turn*dt
  if(cmd.jump)h.queued=8
@@ -154,7 +156,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  }
  // A very late or early landing can start a tick inside the expanded rail.
  // Resolve on the occupied side before a ground step can pass through it.
- if(!h.racing&&!h.river&&h.vy<0 && h.y-ground.height<=railHeight &&
+ if(!h.jungle&&!h.racing&&!h.river&&h.vy<0 && h.y-ground.height<=railHeight &&
     Math.abs(next.z+F)<.54 && Math.abs(next.x-trailX(F))<railW+.48){
   next.z=-F+Math.sign(h.z+F||1)*.541
   h.speed=0
@@ -162,6 +164,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  }
  const support=course.sampleSupport(next.x,next.z)
  const moved=support.valid?Math.hypot(next.x-h.x,next.z-h.z):0
+ if(h.jungle&&h.grounded&&h.surface!=='water'&&support.material==='water'&&speed>2)emit(h,out,'splash')
  if(support.valid){h.x=next.x;h.z=next.z;h.surface=support.material}
  else h.speed=0
  h.distance+=moved
@@ -171,6 +174,6 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
   h.y=floor;h.grounded=true;h.vy=0;h.landing=.36;h.landTick=h.tick
   emit(h,out,'land')
  }
- if(!h.racing&&!h.river)passEfforts(h,lastX,lastZ,out)
+ if(!h.jungle&&!h.racing&&!h.river)passEfforts(h,lastX,lastZ,out)
  contacts(h,moved,out)
 }

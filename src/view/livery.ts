@@ -126,15 +126,15 @@ export function livery(mare:ReturnType<typeof mount>){
    reinPos.needsUpdate=true
   }
  }
- const apply=(p:Profile,id=p.mount,dye=p.dye,style=p.outfit)=>{
+ const apply=(p:Profile,id=p.mount,dye=p.dye,style=p.outfit,phantom=false)=>{
   const n=p.bonds[id].length
-  const key=[id,dye,style,n,p.seals.includes(10),p.book.ribbon].join('/')
+  const key=[phantom,id,dye,style,n,p.seals.includes(10),p.book.ribbon].join('/')
   if(key===previous)return
   previous=key
   for(const item of parts)item.mesh.geometry=item.base
-  if(id===3&&!pearl)pearl=tideCoat(mare)
-  pearl?.(id===3,p.seals.includes(10))
-  const col=new T.Color()
+  if(!phantom&&id===3&&!pearl)pearl=tideCoat(mare)
+  pearl?.(!phantom&&id===3,p.seals.includes(10))
+  const col=new T.Color(),phantomRoots=new T.Color(0x203555)
   ribbon.visible=p.book.ribbon>=0
   if(ribbon.visible){
    col.setHex(thread[p.book.ribbon])
@@ -144,12 +144,14 @@ export function livery(mare:ReturnType<typeof mount>){
   }
   const accent=dye?pigments[dye]:[0x275d58,0xae6934,0x34548c][style]
   for(const {mesh,base,g,c,name} of parts){
-   if(name!=='Felt'&&(id===3||id===0))continue
+   if(!phantom&&name!=='Felt'&&(id===3||id===0))continue
    const a=base.attributes.color,pos=base.attributes.position
    for(let i=0;i<c.count;i++){
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
     const lum=a.getX(i)*.61+a.getY(i)*.31+a.getZ(i)*.08
     if(name==='Felt')col.setHex(accent).multiplyScalar(.73+lum*1.3)
+    else if(phantom&&name==='Hair')col.setHex(0x63f8dc).lerp(phantomRoots,Math.min(1,Math.abs(x)*3.5)).multiplyScalar(.46+lum*3)
+    else if(phantom&&name==='Hide')col.setHex(y<.19||z< -1.25&&Math.abs(x)<.041?0x8affde:0x192943).multiplyScalar(.4+lum*3.1)
     else if(name==='Leather')col.setHex(id===2?0x472730:0x694032).multiplyScalar(.42+lum*2.9)
     else if(name==='Hair')col.setHex(id===2?0x151422:0xdbc7a8).multiplyScalar(.54+lum*4.7)
     else{

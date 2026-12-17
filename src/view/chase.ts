@@ -17,7 +17,7 @@ function clearance(h:RideState,racing:boolean,reach:number){
    const g=o.gate,x=h.x-g.x,z=h.z-g.z
    if(Math.abs(x*g.dz-z*g.dx)<g.w+3)distance=Math.min(distance,Math.abs(x*g.dx+z*g.dz))
   }
- }else if(!h.river){
+ }else if(!h.river&&!h.jungle){
   for(const o of overhead)if(Math.abs(h.x-o.x)<o.width+3)distance=Math.min(distance,Math.abs(h.z+o.s))
  }
  return ease((distance-reach-1)/8)
@@ -50,13 +50,13 @@ export class Chase {
   const side=(.92+.24*(1-room)+.22*this.bank*pace+.025*pace*Math.sin(phase)+shiver)*Math.min(1,cam.aspect)
   const dx=c*side-s*reach,dz=s*side+c*reach
   // Compress against solid scenery, then let the arm extend smoothly on exit.
-  const hit=racing?null:world.sweep(h,{x:h.x+dx,z:h.z+dz},.24,true,h.river?river:tall)
+  const hit=racing?null:h.jungle?h.jungle.sweep(h,{x:h.x+dx,z:h.z+dz},.24,true):world.sweep(h,{x:h.x+dx,z:h.z+dz},.24,true,h.river?river:tall)
   const limit=hit?.time??1
   this.arm=Math.min(limit,this.arm+(limit-this.arm)*blend(4))
   const lift=(1-this.arm)*3.1
   const rise=clamp(1.47*scale-pitch*3,-.8,3.25)
   const cx=h.x+dx*this.arm,cz=h.z+dz*this.arm
-  const groundY=racing?courseHeight(cx,cz):h.river?ground(cx,cz):terrain(cx,cz)
+  const groundY=racing?courseHeight(cx,cz):h.river?ground(cx,cz):h.jungle?.sampleSupport(cx,cz).height??terrain(cx,cz)
   const baseY=this.height+1.63+.14*room+rise*room+lift+bounce-impact
   const y=Math.max(baseY,groundY+.45)
   cam.position.set(cx,y,cz)

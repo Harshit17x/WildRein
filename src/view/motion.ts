@@ -86,7 +86,7 @@ export function animator(model:T.Object3D){
   state.f=f;state.y=y;state.fold=fold
   if(terrain&&(h.grounded||flight>.72||flight<.21)){
    const px=h.x+cs*side+sn*(home+f),pz=h.z+sn*side-cs*(home+f)
-   const sample=h.river?{height:ground(px,pz),valid:true}:(h.racing?circuit:world).sampleSupport(px,pz)
+   const sample=h.river?{height:ground(px,pz),valid:true}:(h.jungle??(h.racing?circuit:world)).sampleSupport(px,pz)
    // Release from the actual slope on departure, and match it again before landing.
    const groundWeight=h.grounded?1:1-smooth(flight/.21)+smooth((flight-.72)/.28)
    if(sample.valid){
