@@ -1,11 +1,13 @@
 import * as T from 'three'
 import {B,F,M,halfDeck,deckW,railW,trailX,terrain,millX,millZ,fenceRuns,stoneFence} from '../../world/surface.ts'
 import {pitchedRoof,voussoirs} from '../joinery.ts'
-import {waymarks} from './waymarks.ts'
+import {waymarks,signs} from './waymarks.ts'
 import {survey} from '../../world/land.ts'
 import {rocks} from '../../world/planting.ts'
 import {Batch,randomSource} from '../geometry.ts'
-import {wind,type Maps} from './assets.ts'
+import type {Maps} from './assets.ts'
+import {wind} from './wind.ts'
+import {pack,unpack} from '../generation/buffers.ts'
 
 const wood=0x935934,oak=0x613923,dark=0x3c271d,red=0xba261b,cream=0xffedc7,iron=0x3d3830,brass=0xe3a849
 const stone=[0x88765d,0x988671,0xaa9c85,0xb8a78b,0x867963]
@@ -171,7 +173,7 @@ function cottages(scene:T.Scene,maps:Maps){
   m.position.set(x,terrain(x,-s),-s);m.scale.setScalar(r);m.rotation.y=a
  }
 }
-function cloth(scene:T.Scene,time:{value:number}){
+function cloth(){
  const p:number[]=[],cols:number[]=[],idx:number[]=[],move:number[]=[]
  const banner=(x:number,y:number,z:number,tail:boolean)=>{
   const rows=8,n=24,w=tail?3.46:2.06,h=tail?1.05:.71
@@ -187,25 +189,13 @@ function cloth(scene:T.Scene,time:{value:number}){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3))
   g.setAttribute('cloth',new T.Float32BufferAttribute(move,1));g.setIndex(idx)
-  const m=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
-  m.onBeforeCompile=s=>{
-   s.uniforms.clock=time
-   s.vertexShader='uniform float clock;attribute float cloth;\n'+wind+'\n'+s.vertexShader.replace('#include <begin_vertex>',`
-   #include <begin_vertex>
-   float sway=gust(position,clock);
-   transformed.z+=cloth*(.34*sway+.32*sin(11.*cloth-5.*clock+position.y));
-   transformed.y+=cloth*(.23*sway+.14*sin(cloth*9.-clock*3.8));
-   `)
-  }
-  scene.add(new T.Mesh(g,m))
+  return pack(g)
  }
  return {banner,finish}
 }
 
-export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
- const rand=randomSource(1720),streamers=cloth(scene,time),woodMat=grain(maps),rockMat=grain(maps,true)
- const tower=arch(scene,maps)
- cottages(scene,maps)
+export function structures(){
+ const rand=randomSource(1720),streamers=cloth()
  const b=new Batch(),masonry=new Batch()
  function post(x:number,y:number,z:number,h:number,gold=false){
   b.box(x,y+h*.45,z,.204,h*1.12,.204,oak)
@@ -262,9 +252,7 @@ export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
   const w=2*railW/17
   for(const y of [.14,.37])b.box(trailX(F)-railW+(j+.5)*w,terrain(trailX(F),-F)+y,-F,w,.16,.17,j%2?cream:red)
  }
- waymarks(scene,b)
- streamers.finish()
- b.finish(scene,true,woodMat);masonry.finish(scene,false,rockMat)
+ const markers=waymarks(b)
  const rubble=new Batch()
  for(const [x,s,r] of rocks()){
   const y=terrain(x,-s)
@@ -275,14 +263,38 @@ export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
   const r=.35+rand()**3*1.17
   rubble.rock(r,r*.66,r,choose(i),x,Math.max(-1.4,terrain(x,-s)),-s,rand(),i)
  }
- rubble.finish(scene,false,rockMat)
  const wall=new Batch()
  for(const [u,v,j] of stoneFence){
    const y=terrain(u,-v)
    for(let k=0;k<3;k++)wall.box(u,y+.31*k-.14,-v,.886,.324,.69,choose(k+j),0,.12*Math.cos(j*.4),.044*Math.sin(j))
    wall.box(u,y+.72,-v,.938,.142,.91,choose(j-2),0,.094*Math.cos(j*.4),.035)
  }
- wall.finish(scene,false,rockMat)
+ return {markers,cloth:streamers.finish(),wood:pack(b.bake()),masonry:pack(masonry.bake()),
+  rubble:pack(rubble.bake()),wall:pack(wall.bake())}
+}
+
+export function landmarks(scene:T.Scene,maps:Maps,time:{value:number}){
+ arch(scene,maps)
+ cottages(scene,maps)
  const wheel=mill(scene,maps)
- return {wheel,tower}
+ const woodMat=grain(maps),rockMat=grain(maps,true)
+ function install(data:ReturnType<typeof structures>){
+  signs(scene,data.markers)
+  const m=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
+  m.onBeforeCompile=s=>{
+   s.uniforms.clock=time
+   s.vertexShader='uniform float clock;attribute float cloth;\n'+wind+'\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   float sway=gust(position,clock);
+   transformed.z+=cloth*(.34*sway+.32*sin(11.*cloth-5.*clock+position.y));
+   transformed.y+=cloth*(.23*sway+.14*sin(cloth*9.-clock*3.8));
+   `)
+  }
+  scene.add(new T.Mesh(unpack(data.cloth),m))
+  const bridge=new T.Mesh(unpack(data.wood),woodMat)
+  bridge.castShadow=bridge.receiveShadow=true
+  scene.add(bridge)
+  for(const raw of [data.masonry,data.rubble,data.wall])scene.add(new T.Mesh(unpack(raw),rockMat))
+ }
+ return {wheel,install}
 }

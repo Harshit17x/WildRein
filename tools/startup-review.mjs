@@ -3,20 +3,20 @@ import {preview} from 'vite'
 import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-const serve=outDir=>preview({base:'/perf93/',build:{outDir},preview:{host:'127.0.0.1',port:0}})
+const serve=outDir=>preview({base:'/perf94/',build:{outDir},preview:{host:'127.0.0.1',port:0}})
 const current=await serve('dist')
-// Optionally point the fourth argument at an untouched build of 9.2.
+// Optionally point the fourth argument at an untouched build of 9.3.
 // Alternate order to distribute first-in-browser and GPU cache effects.
 const prior=process.argv[4]?await serve(process.argv[4]):undefined
 const b=await chromium.launch({channel:'chrome'})
 const runs=Number(process.argv[2]||1),report=[]
 const warm=process.argv[3]==='warm'
 try{
- for(let i=0;i<runs;i++)for(const slow of (warm||process.argv[3]==='quick')?[false]:[false,true]){
+ for(let i=0;i<runs;i++)for(const slow of (warm||process.argv[3]==='quick')?[false]:process.argv[3]==='stress'?[true]:[false,true]){
   const builds=prior?[current,prior]:[current]
   if(i%2===0)builds.reverse()
   for(const server of builds){
-   console.log("Test",i+1,server===prior?"9.2":"9.3",slow?"stress":"local")
+   console.log("Test",i+1,server===prior?"9.3":"9.4",slow?"stress":"local")
    const p=await b.newPage({viewport:{width:907,height:510},deviceScaleFactor:1})
    const errors=[]
    p.on('pageerror',e=>errors.push(e.message))
@@ -45,6 +45,8 @@ try{
    await p.keyboard.down('w')
    await p.waitForFunction(()=>window.t1!==undefined&&rideReview.h.speed>1)
    const opening=await p.evaluate(()=>({
+    marks:Object.fromEntries(performance.getEntriesByType('mark').map(m=>[m.name,Math.round(m.startTime)])),
+    workers:['trails','grove'].map(name=>Math.round(performance.getEntriesByName(name+'-worker')[0]?.startTime||0)),
     valley:Math.round(performance.getEntriesByName('valley-ready')[0].startTime),
     ready:Math.round(rideReview.ms),keyToFrame:Math.round(t1),moving:Math.round(performance.now()-t0),
     cached:performance.getEntriesByType('resource').filter(e=>e.transferSize===0&&e.decodedBodySize>0).length,
@@ -57,7 +59,7 @@ try{
    await p.evaluate(()=>{blocks=[];window.raceRequest=performance.now()})
    await p.keyboard.press('g')
    await p.waitForFunction(()=>window.rideReview?.race?.tick>-177,null,{timeout:60000})
-   const race=await p.evaluate(()=>({race:Math.round(performance.now()-raceRequest),raceBlocks:blocks.sort((a,b)=>b[1]-a[1]).slice(0,3)}))
+   const race=await p.evaluate(()=>({race:Math.round(performance.now()-raceRequest),courseWorker:Math.round((performance.getEntriesByName("course-worker")[0]?.startTime||raceRequest)-raceRequest),raceBlocks:blocks.sort((a,b)=>b[1]-a[1]).slice(0,3)}))
    await p.waitForFunction(()=>rideReview.audio.banks.size===14)
    if(!slow){
     // Exit via the real pause menu, then time the already prepared course.
@@ -69,14 +71,17 @@ try{
     await p.waitForFunction(()=>rideReview.race?.tick>-177)
     race.returnGrid=await p.evaluate(()=>Math.round(performance.now()-raceRequest))
    }
-   const row={run:i+1,phase:server===prior?'9.2':'9.3',slow,...opening,...race}
+   const row={run:i+1,phase:server===prior?'9.3':'9.4',slow,...opening,...race}
    assert.equal(row.horse.length,1)
-   console.log(JSON.stringify(row))
+   if(server===current){
+    assert.ok(row.workers.every(t=>t>0)&&row.courseWorker>0,'scenery worker fallback')
+   }
+   console.log(JSON.stringify({ready:row.ready,race:row.race,returnGrid:race.returnGrid}))
    assert.deepEqual(errors,[])
    report.push(row)
    await p.context().close()
    const file=warm?'warm':prior?'comparison':process.argv[3]==='quick'?'quick':'startup'
-   await writeFile('review/P09.3/'+file+'.json',JSON.stringify({browser:b.version(),report},null,2)+'\n')
+   await writeFile('review/P09.4/'+file+'.json',JSON.stringify({browser:b.version(),report},null,2)+'\n')
   }
  }
 }finally{await b.close();await current.close();await prior?.close()}

@@ -6,7 +6,18 @@ import {reins} from './reins.ts'
 import {randomSource} from './geometry.ts'
 import type {RideState} from '../ride/horse.ts'
 
-export async function mareAsset(){
+// The exported clips are reference poses for the art pipeline. Riding
+// uses animator() on the complete skin, including mane and ear tip bones.
+export async function parseMount(data:ArrayBuffer,study=false){
+ const loader=new GLTFLoader()
+ if(!study)loader.register(parser=>({
+  name:'WildreinProceduralPose',
+  beforeRoot(){delete parser.json.animations;return null}
+ }))
+ return loader.parseAsync(data,'')
+}
+
+export async function mareAsset(study=false){
  const embedded=document.querySelector('#mare-bytes')
  let bytes:Uint8Array<ArrayBuffer>
  if(embedded){
@@ -20,7 +31,7 @@ export async function mareAsset(){
  }
  const data=bytes[0]===31&&bytes[1]===139?
    await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes.buffer
- const {scene,animations}=await new GLTFLoader().parseAsync(data,'')
+ const {scene,animations}=await parseMount(data,study)
  const noise=new Uint8Array(256*256),rand=randomSource(933)
  for(let i=0;i<noise.length;i++)noise[i]=rand()*255
  const grain=new T.DataTexture(noise,256,256,T.RedFormat)

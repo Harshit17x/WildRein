@@ -6,13 +6,13 @@ import assert from 'node:assert/strict'
 const which=process.argv[2]||'chrome'
 const browser=await chromium.launch({channel:which})
 const touch=which==='msedge'||process.argv.includes('--touch')
-const dir='review/P09.3/',prefix=dir+(touch?'touch-':'')
+const dir='review/P09.4/',prefix=dir+(touch?'touch-':'')
 try{
  const page=await browser.newPage({offline:true,hasTouch:touch,viewport:touch?{width:800,height:450}:{width:1152,height:648}})
  const errors=[],rows=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
- await page.goto(pathToFileURL('output/Wildrein-Phase-9.3.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Phase-9.4.html').href+'?review')
  await page.waitForFunction(()=>window.rideReview?.frames>4)
  if(touch){
   await page.locator('#pause').tap()

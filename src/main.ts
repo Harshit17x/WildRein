@@ -42,6 +42,7 @@ import {riders} from './race/opponent.ts'
 import {horses,rank,ranks,levels} from './progress/profile.ts'
 import {nextCourses} from './progress/performance.ts'
 
+import {prepareLand,prepareCourse} from './view/generation/client.ts'
 import {yieldToBrowser} from './app/yield.ts'
 // Submit shader work while the CPU is building the rest of the scene.
 // A missing parallel extension uses the existing on-demand renderer path.
@@ -57,13 +58,20 @@ async function prepareValley(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,
  const {maps,ready}=landscape(texture=>{
   if(!gl.isContextLost())renderer.initTexture(texture)
  })
+ const geometry=prepareLand()
+ performance.mark('land-sent')
  const camera=new T.PerspectiveCamera()
  let landShaders:ReturnType<typeof warmPrograms>
- const building=valley(scene,maps,()=>{landShaders=warmPrograms(renderer,scene,camera,scene)})
- const coat=horse.then(asset=>warmPrograms(renderer,asset.scene,camera,scene))
+ const building=valley(scene,maps,geometry,()=>{landShaders=warmPrograms(renderer,scene,camera,scene)})
+ const coat=horse.then(asset=>{
+  performance.mark('horse-parsed')
+  return warmPrograms(renderer,asset.scene,camera,scene)
+ })
+ void ready.then(()=>performance.mark("textures"))
+ const effects=obstacles(scene)
  const [environment]=await Promise.all([building,ready,coat])
  await landShaders
- return {scene,maps,environment,renderer}
+ return {scene,maps,environment,renderer,effects}
 }
 const portalBuild=import.meta.env.MODE==='basic'
 const game=$('game')
@@ -81,7 +89,7 @@ else {
  const inspect=!portalBuild&&(location.hash==='#study'||document.body.hasAttribute('data-study'))
  const connection=portalBuild?connect():undefined
  performance.mark('saddling')
- const horseAsset=mareAsset()
+ const horseAsset=mareAsset(inspect)
  Promise.all([horseAsset,inspect?undefined:prepareValley(canvas,gl,horseAsset),connection]).then(([asset,prepared,portal])=>{
   performance.mark('valley-ready')
   game.replaceChildren()
@@ -99,12 +107,13 @@ else {
  })
 }
 
-function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,{maps,scene,environment,renderer}:Awaited<ReturnType<typeof prepareValley>>,portal?:Portal){
+function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAsset>>,held:Set<string>,{maps,scene,environment,renderer,effects}:Awaited<ReturnType<typeof prepareValley>>,portal?:Portal){
  const debug=!portalBuild&&new URLSearchParams(location.search).has('review')
- const view=new RiderCamera(),effects=obstacles(scene)
+ const view=new RiderCamera()
  const dust=hoofDust(maps,asset.grain)
  const mare=debug&&location.search.includes('proxy')?undefined:mount(scene,asset)
  const drawHorse:ReturnType<typeof mount>['draw']=mare?.draw??proxy(scene)
+ performance.mark('mounted')
  const audio=new RideSound()
  portal?.bindMute(value=>audio.platformMute(value))
  // Collapse same-turn menu transfers into one edge, e.g. home to map.
@@ -282,7 +291,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     group=await field(crew,asset,data)
     if(request===loadId)await warmPrograms(renderer,crew,view.camera,scene)
    }
-   const jobs=await Promise.allSettled([stages.get(id)??track(maps),prepareField()])
+   const jobs=await Promise.allSettled([stages.get(id)??track(maps,prepareCourse(id)),prepareField()])
    if(jobs[0].status==='rejected')throw jobs[0].reason
    stage=jobs[0].value
    stages.set(id,stage)
@@ -737,6 +746,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   audio.update(h,view.mode,view.yaw)
   const activeScene=race&&stage?stage.scene:mystery.river?mystery.scene!:scene
   dust.draw(activeScene,time)
+  if(first)performance.mark("render-start")
   renderer.render(activeScene,view.camera)
   if(race?.result){
    if(document.pointerLockElement)document.exitPointerLock()

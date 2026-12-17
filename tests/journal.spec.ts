@@ -4,9 +4,9 @@ import {obstacles} from '../src/race/course.ts'
 
 const shot=async(page:Page,key:string)=>{
  await page.evaluate(()=>document.fonts.ready)
- await page.screenshot({path:'review/P09.3/'+key+'.jpg',quality:90})
+ await page.screenshot({path:'review/P09.4/'+key+'.jpg',quality:90})
 }
-const offline=pathToFileURL('output/Wildrein-Phase-9.3.html').href+'?review'
+const offline=pathToFileURL('output/Wildrein-Phase-9.4.html').href+'?review'
 async function finish(page:Page){
  await page.waitForFunction(()=>!!(window as any).rideReview.race)
  await page.evaluate(hazards=>{

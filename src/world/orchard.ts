@@ -20,7 +20,9 @@ export function orchard(east:number,join:number){
   for(let j=Math.max(0,b-15);j<=Math.min(111,b+15);j++)
    for(let i=Math.max(0,a-15);i<=Math.min(95,a+15);i++){
     const k=j*96+i
-    field[k]=Math.min(field[k],Math.hypot(i-16-p.x,j+244-p.s))
+    const dx=i-16-p.x,ds=j+244-p.s
+    const d2=dx*dx+ds*ds
+    if(d2<field[k]*field[k])field[k]=Math.sqrt(d2)
    }
  }
  function distance(x:number,s:number){

@@ -13,7 +13,7 @@ try{
   const page=await browser.newPage({offline:true,viewport:{width:907,height:510}})
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,180))})
-  await page.goto(pathToFileURL('output/Wildrein-Phase-9.3.html').href+'?review')
+  await page.goto(pathToFileURL('output/Wildrein-Phase-9.4.html').href+'?review')
   await page.waitForFunction(()=>window.rideReview?.frames>4)
   const key=s=>page.keyboard.press(s),click=id=>page.locator('#'+id).click()
   await key('p')
@@ -99,7 +99,7 @@ try{
    console.log(quality,i,valley.geometries,valley.textures,valley.programs,race.median)
   }
   results.push({quality,cycles,errors})
-  await writeFile('review/P09.3/cycles.json',JSON.stringify(results,null,2)+'\n')
+  await writeFile('review/P09.4/cycles.json',JSON.stringify(results,null,2)+'\n')
   assert.deepEqual(errors,[])
   // Adaptive can disable shadows midway, compiling the second family of
   // materials once. Compare after the same shader variants have been seen.

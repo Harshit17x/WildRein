@@ -4,9 +4,9 @@ import {pathToFileURL} from 'node:url'
 import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'chrome'})
-const dir='review/P09.3/',reference={},report=[]
+const dir='review/P09.4/',reference={},report=[]
 try{
- for(const phase of ['9.2','9.3']){
+ for(const phase of ['9.3','9.4']){
   const page=await browser.newPage({viewport:{width:907,height:510},offline:true})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -70,7 +70,7 @@ try{
     }
     return {stats,bytes,mean:sum/(a.length*.75),changed:changed/(a.length/4),bright:bright/(a.length/4)}
    },reference[name]?.image)
-   if(phase==='9.2')reference[name]=sample
+   if(phase==='9.3')reference[name]=sample
    else report.push({name,baseline:reference[name].stats,baselineBytes:reference[name].bytes,...sample})
    console.log(phase,name,JSON.stringify(sample.stats),sample.mean,sample.changed)
    await page.screenshot({path:dir+name+'-'+phase+'.jpg',quality:90})
@@ -98,6 +98,7 @@ try{
  await writeFile(dir+'visual.json',JSON.stringify(report,null,2)+'\n')
  for(const row of report){
   assert.deepEqual(row.stats,row.baseline)
+  assert.equal(row.bytes,row.baselineBytes)
   assert.ok(row.bright>.4&&row.mean<1&&row.changed<.015,row.name+' differs from reference')
  }
 }finally{await browser.close()}

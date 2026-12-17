@@ -1,5 +1,5 @@
 import survey from '../../assets-src/valley/survey.json' with {type:'json'}
-import {B,F,M,roadDistance,terrain,ease,halfDeck,trailX,trailWidth,millX,millZ} from './surface.ts'
+import {B,F,M,roadDistance,terrain,terrainRow,ease,halfDeck,trailX,trailWidth,millX,millZ} from './surface.ts'
 export {survey}
 export const chunk=64
 export const cellIds=[-1,0,1,2,3,4,5]
@@ -9,10 +9,10 @@ const offsets=[-330,-240,-180,-140,-115,-99,-86,-76,-67,
  ...Array.from({length:26},(_,i)=>-62+i*2),-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,
  0,1,2,3,4,5,6,7,8,9,10,12,14,16,19,22,25,29,34,39,44,49,54,60,67,76,86,99,115,140,180,240,330]
 export function columns(s:number){
- const c=trailX(s)
+ const c=trailX(s),height=terrainRow(s)
  return offsets.map(offset=>{
   const x=c+offset
-  return [x,terrain(x,-s),-s] as const
+  return [x,height(x),-s] as const
  })
 }
 export function bypass(s:number){

@@ -1,9 +1,9 @@
 import {test,expect,type Page} from '@playwright/test'
 import {pathToFileURL} from 'node:url'
-const root='review/P09.3/'
+const root='review/P09.4/'
 async function boot(page:Page){
  await page.context().setOffline(true)
- await page.goto(pathToFileURL('output/Wildrein-Phase-9.3.html').href+'?review')
+ await page.goto(pathToFileURL('output/Wildrein-Phase-9.4.html').href+'?review')
  await page.waitForFunction(()=>!!(window as any).rideReview?.frames)
  await page.evaluate(()=>{
   const w=window as any,r=w.rideReview

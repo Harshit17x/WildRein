@@ -29,3 +29,24 @@ test('no parallel shader extension and a failed rival download still permit a fu
  expect([attempts,sienna]).toEqual([2,1])
  expect(errors).toEqual([])
 })
+
+for(const blocked of [false,true])test('valley and five rivals load with workers '+(blocked?'blocked':'enabled'),async({page})=>{
+ const errors:string[]=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ if(blocked)await page.addInitScript(()=>{
+  Object.defineProperty(window,'createImageBitmap',{value:undefined})
+  Object.defineProperty(window,'Worker',{value:class{
+   constructor(){throw new DOMException('Workers disabled','SecurityError')}
+  }})
+ })
+ await page.goto('./?review')
+ await page.waitForFunction(()=>!!(window as any).rideReview?.frames)
+ await page.keyboard.press('g')
+ await page.waitForFunction(()=>(window as any).rideReview?.race?.tick>-177)
+ expect(await page.evaluate((path)=>{
+  const r=(window as any).rideReview
+  return [r.group.crew.length,r.environment.scene.children.filter((o:any)=>o.name.startsWith('Resident trail')).length,
+   ...['trails','grove','course'].map(name=>performance.getEntriesByName(name+'-'+path).length)]
+ },blocked?'local':'worker')).toEqual([5,7,1,1,1])
+ expect(errors).toEqual([])
+})

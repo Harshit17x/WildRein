@@ -50,7 +50,30 @@ export class Batch{
   this.items.push(geom.translate(x,y,z))
  }
  rock(w:number,h:number,d:number,col:T.ColorRepresentation,x:number,y:number,z:number,rx=0,ry=0,rz=0){
-  this.add(stone.clone().scale(w,h,d),col,x,y,z,rx,ry,rz)
+  // Match the old Float32 scale, rotation and translation passes while
+  // writing each vertex only once. One flat face normal per triangle.
+  const rotation=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ'))
+  const scaleN=new T.Matrix3().getNormalMatrix(new T.Matrix4().makeScale(w,h,d))
+  const rotateN=new T.Matrix3().getNormalMatrix(rotation)
+  const a=stone.attributes,m=rotation.elements,v=new T.Vector3()
+  const pos=new Float32Array(a.position.count*3),nor=new Float32Array(pos.length)
+  const round=Math.fround
+  for(let i=0;i<a.position.count;i++){
+   const j=i*3,u=round(a.position.getX(i)*w),b=round(a.position.getY(i)*h),c=round(a.position.getZ(i)*d)
+   pos[j]=x+round(m[0]*u+m[4]*b+m[8]*c)
+   pos[j+1]=y+round(m[1]*u+m[5]*b+m[9]*c)
+   pos[j+2]=z+round(m[2]*u+m[6]*b+m[10]*c)
+   if(i%3===0){
+    v.fromBufferAttribute(a.normal,i).applyNormalMatrix(scaleN)
+    v.set(round(v.x),round(v.y),round(v.z)).applyNormalMatrix(rotateN)
+    v.set(round(v.x),round(v.y),round(v.z)).normalize()
+   }
+   v.toArray(nor,j)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.BufferAttribute(pos,3))
+  g.setAttribute('normal',new T.BufferAttribute(nor,3))
+  this.items.push(paint(g,col))
  }
  box(x:number,y:number,z:number,w:number,h:number,d:number,col:T.ColorRepresentation,rx=0,ry=0,rz=0){
   const rotation=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ'))
@@ -65,7 +88,7 @@ export class Batch{
  append(parts:Batch,turn:number){
   this.items.push(parts.bake().rotateZ(turn))
  }
- private bake(){
+ bake(){
   const items=this.items
   this.items=[]
   // Cloth has extra shader attributes, including pinned vertices.
@@ -108,10 +131,13 @@ export class Batch{
  }
 }
 export function meshData(pos:number[],colors:number[],indices:number[],mat:T.Material){
+ return new T.Mesh(meshGeometry(pos,colors,indices),mat)
+}
+export function meshGeometry(pos:number[],colors:number[],indices:number[]){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  g.setIndex(indices)
  g.computeVertexNormals()
- return new T.Mesh(g,mat)
+ return g
 }

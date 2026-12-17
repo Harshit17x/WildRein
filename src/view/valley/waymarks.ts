@@ -1,10 +1,11 @@
+import {pack,unpack} from '../generation/buffers.ts'
 import * as T from 'three'
 import {Batch,randomSource} from '../geometry.ts'
 import {trailX,terrain,loop,roadDistance,M,orchardFence} from '../../world/surface.ts'
 import {homeWidth} from '../../ride/trail.ts'
 
 const wood=0x613721,green=0x104036,cream=0xfff1c1,gold=0xffbc42
-export function waymarks(scene:T.Scene,b:Batch){
+export function waymarks(b:Batch){
  const rand=randomSource(662),apple=new T.BufferGeometry().copy(new T.IcosahedronGeometry(.14))
  const points=loop.points
  function local(x:number,s:number,a:number){
@@ -38,8 +39,7 @@ export function waymarks(scene:T.Scene,b:Batch){
   prev=[x,y,-s]
  }
  // One atlas contains the two timber gate inscriptions and the mill marker.
- const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=384
- const ctx=canvas.getContext('2d')!
+ const labels:string[]=[]
  const glyphs=new Batch(),positions:number[]=[],uv:number[]=[],indices:number[]=[]
  function gate(x:number,s:number,a:number,width:number,name:string,row:number){
   const p=local(x,s,a)
@@ -62,10 +62,7 @@ export function waymarks(scene:T.Scene,b:Batch){
   if(row===0)for(const k of [-1,1])for(let i=0;i<3;i++)for(let j=0;j<2;j++)
    glyphs.box(...p(k*(width-.24+i*.33),top-.24+.48*j,.183),.33,.48,.04,(i+j)%2?cream:green,0,-a)
   const w=width*.84
-  ctx.fillStyle='#123f35';ctx.fillRect(0,row*128,1024,128)
-  ctx.fillStyle='#ffd68a';ctx.fillRect(0,row*128+4,1024,6);ctx.fillRect(0,row*128+118,1024,6)
-  ctx.fillStyle='#fff4cb';ctx.font='bold 87px Georgia';ctx.textAlign='center'
-  ctx.fillText(name,512,row*128+93,942)
+  labels[row]=name
   const j=positions.length/3
   for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
    positions.push(...p((2*u-1)*w,top+(v-.5)*.99,.18))
@@ -96,13 +93,10 @@ export function waymarks(scene:T.Scene,b:Batch){
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(indices)
- const ink=new T.CanvasTexture(canvas);ink.colorSpace=T.SRGBColorSpace;ink.anisotropy=4
- scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:ink})))
  for(let j=0;j<24;j++)for(let k=0;k<2;k++){
   const x=homeWidth*((j+.5)/12-1),z=.2-k*.4
   glyphs.box(x,terrain(x,z)+.024,z,homeWidth/12,.035,.4,(j+k)%2?cream:green)
  }
- glyphs.finish(scene,false)
  // Orchard rows frame the ridge. Keep branches and the road shoulder separate.
  for(const [x,s] of [[20,325],[31,324],[41,322],[17,312],[26,304],[37,300],[42,309],[-4,316],[-2,301],[5,288],[16,282]]){
   if(roadDistance(x,s)<8)continue
@@ -118,4 +112,19 @@ export function waymarks(scene:T.Scene,b:Batch){
    }
   }
  }
+ return {labels,sign:pack(geo),glyphs:pack(glyphs.bake())}
+}
+
+export function signs(scene:T.Scene,data:ReturnType<typeof waymarks>){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=384
+ const ctx=canvas.getContext('2d')!
+ data.labels.forEach((name,row)=>{
+  ctx.fillStyle='#123f35';ctx.fillRect(0,row*128,1024,128)
+  ctx.fillStyle='#ffd68a';ctx.fillRect(0,row*128+4,1024,6);ctx.fillRect(0,row*128+118,1024,6)
+  ctx.fillStyle='#fff4cb';ctx.font='bold 87px Georgia';ctx.textAlign='center'
+  ctx.fillText(name,512,row*128+93,942)
+ })
+ const ink=new T.CanvasTexture(canvas);ink.colorSpace=T.SRGBColorSpace;ink.anisotropy=4
+ scene.add(new T.Mesh(unpack(data.sign),new T.MeshBasicMaterial({map:ink})))
+ scene.add(new T.Mesh(unpack(data.glyphs),new T.MeshLambertMaterial({vertexColors:true})))
 }

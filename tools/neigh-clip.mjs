@@ -12,7 +12,7 @@ try{
  const page=await browser.newPage({viewport:{width:1152,height:648},offline:!dev})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.goto((dev?'http://127.0.0.1:5173/':pathToFileURL(chase?'output/Wildrein-Phase-9.3.html':'output/Wildrein-Neigh.html').href)+'?review')
+ await page.goto((dev?'http://127.0.0.1:5173/':pathToFileURL(chase?'output/Wildrein-Phase-9.4.html':'output/Wildrein-Neigh.html').href)+'?review')
  await page.waitForFunction(()=>window.rideReview?.frames>3)
  await page.keyboard.press('w')
  await page.evaluate(chase=>{
@@ -72,5 +72,5 @@ try{
  })
  const raw=(chase?'.cache/chase-':'.cache/neigh-')+channel+'.webm'
  await writeFile(raw,Buffer.from(data,'base64'))
- if(!dev)execFileSync('ffmpeg',['-y','-loglevel','error','-i',raw,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-r','30','-c:a','aac','-b:a','160k','-movflags','+faststart',chase?'review/P09.3/ride.mp4':'review/Neigh/start.mp4'])
+ if(!dev)execFileSync('ffmpeg',['-y','-loglevel','error','-i',raw,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-r','30','-c:a','aac','-b:a','160k','-movflags','+faststart',chase?'review/P09.4/ride.mp4':'review/Neigh/start.mp4'])
 }finally{await browser.close()}
