@@ -7,7 +7,8 @@ import {silks} from './silks.ts'
 import type {Sprint} from '../race/race.ts'
 import type {RideState} from '../ride/horse.ts'
 import {station,circuit} from '../race/course.ts'
-import {clamp,ease} from '../world/surface.ts'
+import type {HomePair} from '../ride/homePair.ts'
+import {world,clamp,ease} from '../world/surface.ts'
 
 // Fade the closest trailing rivals as they cross the sightline. A screen-space
 // pattern keeps depth testing intact and doesn't need sorted transparent geometry.
@@ -174,5 +175,37 @@ export async function field(scene:T.Group,asset:Asset,indices:Awaited<ReturnType
    rider(state,time,race.pack,e,far)
   }
  }
- return {draw,crew,reference}
+ // Lend the actual race rig to the Valley. Never leave the ghost, other
+ // riders or track contact shadows in the free ride scene.
+ let guest:typeof crew[number]|undefined
+ function returnRider(){
+  if(!guest)return
+  scene.add(guest.m.root,guest.contact)
+  guest=undefined
+ }
+ function home(valley:T.Scene,pair:HomePair,player:RideState,alpha:number,t:number,camera:T.Camera,safe:boolean){
+  const row=crew[pair.id-1]
+  if(row!==guest){
+   returnRider()
+   if(!row)return
+   guest=row;valley.add(row.m.root,row.contact)
+  }
+  if(!row)return
+  const {state,m,rider,contact,mesh,versions,material}=row
+  const {body:b,prev:a}=pair
+  Object.assign(state,b)
+  for(const k of ['x','y','z','speed','cycle','vy'] as const)state[k]=a[k]+(b[k]-a[k])*alpha
+  const {x,z}=state,r=Math.hypot(x-player.x,z-player.z)
+  const opacity=Math.min(ease((r-.75)/1.12),coverage(camera.position,player,state),ease((90-r)/20))
+  contact.visible=m.root.visible=opacity>.01
+  if(!m.root.visible)return
+  material.opacity=rider.mesh.material.opacity=opacity
+  mesh.geometry=versions[safe||r>22?1:0]
+  mesh.castShadow=mesh.receiveShadow=!safe
+  contact.position.set(x,world.sampleSupport(x,z).height+.035,z)
+  contact.rotation.set(0,0,0)
+  m.draw(state,t,1,0,true)
+  rider(state,t,undefined,undefined,safe||r>22,1,b.listen*.84)
+ }
+ return {draw,crew,reference,home,returnRider}
 }

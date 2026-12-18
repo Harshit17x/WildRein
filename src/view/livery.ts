@@ -2,6 +2,8 @@ import * as T from 'three'
 import {Batch} from './geometry.ts'
 import type {mount} from './horse.ts'
 import {tideCoat} from './tide.ts'
+import {bit} from '../progress/cup.ts'
+import {riders} from '../race/opponent.ts'
 import {thread} from '../progress/journal.ts'
 import {pigments,type Profile} from '../progress/profile.ts'
 
@@ -28,6 +30,24 @@ export function livery(mare:ReturnType<typeof mount>){
   b.add(new T.IcosahedronGeometry(.031),0xffc462,k*.435,-.121,.217)
  }
  const tassel=b.finish(saddle)
+ for(const k of [-1,1]){
+  b.box(k*.427,-.193,-.115,.038,.36,.54,0x105166)
+  for(const z of [-.33,-.11,.11]){
+   b.box(k*.451,-.213,z,.02,.129,.129,0xffc046,.785)
+   b.beam([k*.431,-.354,z],[k*.445,-.49,z],.024,0xffb435,.008)
+  }
+ }
+ const cloth=b.finish(saddle)
+ cloth.visible=false;cloth.name='Caravan sun cloth'
+ // A three-fold tail behind each saddle bag leaves the Valley rosette visible.
+ for(const side of [-1,1])for(let fold=-1;fold<=1;fold++){
+  const x=side*(.403-.009*Math.abs(fold)),z=.55+fold*.058
+  b.box(x,-.15,z,.023,.32,.058,0xffffff,fold*.12)
+  b.box(x+side*.006,-.246,z+fold*.011,.025,.022,.06,0xfec661,fold*.12)
+  b.box(x+side*.006,-.06,z,.025,.03,.041,0x6c4432,.785)
+ }
+ const cupSilk=b.finish(saddle,false),silkBase=cupSilk.geometry.attributes.color.array.slice()
+ cupSilk.name='Three Silks'
  for(const k of [-1,1])for(let i=0;i<5;i++){
   const x=.452*k,z=.14-.064*i
   b.box(x,-.18,z,.024,.042,.042,0xffc669,.785)
@@ -126,15 +146,26 @@ export function livery(mare:ReturnType<typeof mount>){
    reinPos.needsUpdate=true
   }
  }
- const apply=(p:Profile,id=p.mount,dye=p.dye,style=p.outfit,phantom=false)=>{
+ const apply=(p:Profile,id=p.mount,dye=p.dye,style=p.outfit,phantom=false,bone=false)=>{
   const n=p.bonds[id].length
-  const key=[phantom,id,dye,style,n,p.seals.includes(10),p.book.ribbon,p.delivery?.wear].join('/')
+  const key=[p.sun?.wear,bone,phantom,id,dye,style,n,p.seals.includes(10),p.book.ribbon,p.delivery?.wear,p.cup?.wear,p.cup?.gold].join('/')
   if(key===previous)return
   previous=key
+  cloth.visible=!!p.sun?.wear
   for(const item of parts)item.mesh.geometry=item.base
-  if(!phantom&&id===3&&!pearl)pearl=tideCoat(mare)
-  pearl?.(!phantom&&id===3,p.seals.includes(10))
+  if(!bone&&!phantom&&id===3&&!pearl)pearl=tideCoat(mare)
+  pearl?.(!bone&&!phantom&&id===3,p.seals.includes(10))
   const col=new T.Color(),phantomRoots=new T.Color(0x203555)
+  const wear=p.cup?.wear??0
+  cupSilk.visible=!!wear
+  if(wear){
+   const attr=cupSilk.geometry.attributes.color,braid=p.cup!.gold&bit(wear)
+   for(let i=0;i<attr.count;i++){
+    col.setHex(silkBase[3*i+2]>.99?riders[wear].silk:silkBase[3*i]>.8?(braid?0xffcc52:riders[wear].trim):0x6c4432)
+    attr.setXYZ(i,col.r,col.g,col.b)
+   }
+   attr.needsUpdate=true
+  }
   ribbon.visible=p.book.ribbon>=0
   if(ribbon.visible){
    col.setHex(thread[p.book.ribbon])
@@ -142,14 +173,20 @@ export function livery(mare:ReturnType<typeof mount>){
    for(let i=0;i<attr.count;i++)if(baseThread[i*3+2]>.99)attr.setXYZ(i,col.r,col.g,col.b)
    attr.needsUpdate=true
   }
-  const accent=dye?pigments[dye]:[0x275d58,0xae6934,0x34548c][style]
+  const accent=p.sun?.wear?0x156079:dye?pigments[dye]:[0x275d58,0xae6934,0x34548c][style]
   for(const {mesh,base,g,c,name} of parts){
-   if(!phantom&&name!=='Felt'&&(id===3||id===0))continue
+   if(!bone&&!phantom&&name!=='Felt'&&(id===3||id===0))continue
    const a=base.attributes.color,pos=base.attributes.position
    for(let i=0;i<c.count;i++){
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
     const lum=a.getX(i)*.61+a.getY(i)*.31+a.getZ(i)*.08
     if(name==='Felt')col.setHex(accent).multiplyScalar(.73+lum*1.3)
+    else if(bone&&name==='Hair')col.setHex(0xadf7ff).multiplyScalar(.79+lum*2.8)
+    else if(bone&&name==='Hide'){
+     const mask=y>1.22&&z< -1.22&&Math.abs(x)<.094+.028*Math.cos(18*y)
+     const ribs=Math.abs(z)<.53&&y>.72&&y<1.38&&Math.abs(x)>.24&&Math.cos(z*34-y*3.8)>.67
+     col.setHex(y<.36||mask||ribs?0xffedcf:0x32304f).multiplyScalar(.6+lum*2.6)
+    }
     else if(phantom&&name==='Hair')col.setHex(0x63f8dc).lerp(phantomRoots,Math.min(1,Math.abs(x)*3.5)).multiplyScalar(.46+lum*3)
     else if(phantom&&name==='Hide')col.setHex(y<.19||z< -1.25&&Math.abs(x)<.041?0x8affde:0x192943).multiplyScalar(.4+lum*3.1)
     else if(name==='Leather')col.setHex(id===2?0x472730:0x694032).multiplyScalar(.42+lum*2.9)

@@ -53,6 +53,12 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <div class="caps">Wildrein &nbsp; / &nbsp; Emerald Valley</div><h1 id="pauseTitle">Ride paused</h1>
  <div id="pages"><button data-page="ridePage">Ride</button><button data-page="controlsPage">Controls</button><button data-page="soundPage">Sound & HUD</button></div>
  <div id="settingsBody"><div id="ridePage">
+ <div id="pauseQuick">
+  <button type="button" id="pauseAtlas">World Atlas</button>
+  <button type="button" id="pauseStable">Stable</button>
+  <button type="button" id="pauseJournal">Journal</button>
+  <button type="button" id="pauseReturn" hidden>Return to Valley</button>
+ </div>
  <p>Jump the rain pool and split rail. Duck under the oak and hanging canvas. Follow the gold arrows around the orchard. Cross the checked line at Stable Rise to finish.</p>
  <label>Camera<select id="cameraMode"><option value="0">Head · First person</option><option value="2">Chase · Third person</option><option value="1">Body · First person</option></select></label>
  <label>Comfort mode <input type="checkbox" id="comfort"></label>

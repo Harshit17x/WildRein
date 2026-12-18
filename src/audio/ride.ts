@@ -60,6 +60,11 @@ export class RideSound {
   const dx=b.x-h.x,dz=b.z-h.z
   const pan=panRelativeToCamera(dx,dz,h.yaw+listenerYaw)
   const amp=1/(1+.032*Math.hypot(dx,dz))
+  if(kind==='boots'){
+   this.play('thump',.64*amp,pan,0,1.36)
+   this.play('creak',.32*amp,pan,.045,1.32)
+   return
+  }
   if(kind==='rustle'){
    this.play('canvas',.45*amp,pan,0,.74)
    this.play('snort',.62*amp,pan,.15,.88)

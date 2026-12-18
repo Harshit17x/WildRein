@@ -134,6 +134,7 @@ export class Expedition{
   if(!save.p.jungle.seed)save.change(p=>{p.jungle.seed=1+Math.floor(Math.random()*999999998)})
   this.sites=encounters(save.p.jungle.seed)
  }
+ get procession(){return this.save.p.wood?.partner!==undefined}
  get book(){return this.save.p.jungle}
  get site(){return this.sites[this.active]}
  get target(){return this.site?.points[this.step]}

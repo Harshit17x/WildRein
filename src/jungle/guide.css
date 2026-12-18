@@ -4,15 +4,38 @@
  font:700 16px var(--wr-title);letter-spacing:.05px
 }
 #game .forestBtn:hover{background:#346659}
-#game #jungleRide{position:absolute;right:var(--rhs);top:calc(var(--topY) + 186px);min-width:192px;padding:10px;border-radius:23px 11px 11px 23px}
-#game #jungleTravel{margin-bottom:12px;width:100%;text-align:left}
-#game #jungleRide kbd{margin-left:7px}
+#game #jungleRide{
+ position:absolute;right:var(--rhs);top:calc(var(--topY) + 186px);width:192px;height:50px;
+ padding:0 7px 0 4px;gap:5px;display:flex;align-items:center;border-radius:28px 11px 11px 28px;
+ background:var(--grain),linear-gradient(155deg,#1d5347,#0d2e28);border:1.5px solid #e0b774;
+ color:var(--cream);text-shadow:0 2px 2px #140b06b0;box-shadow:var(--rim);
+ white-space:nowrap;font:700 16px/1.1 var(--wr-title);letter-spacing:-.25px
+}
+#game #jungleRide svg{display:none}
+#game #jungleRide span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:11.8px;letter-spacing:-.35px}
+#game #jungleRide::before{
+ content:"";width:40px;height:40px;flex:none;border-radius:50%;border:1px solid #ffd692;
+ background:url(../ui/assets/map.svg) center/70% no-repeat,radial-gradient(circle at 50% 30%,#2c6d5c,#102621);
+ box-shadow:inset 0 1px 5px #16090194,0 1px 1px #ffe5a159,0 0 0 1px #3d2012;z-index:1
+}
+#game #jungleRide::after{
+ content:"";position:absolute;inset:4px 4px 5px 22px;border:1px dashed #ffc58470;border-left:0;
+ border-radius:0 7px 7px 0;pointer-events:none
+}
+#game #jungleRide kbd{margin-left:auto}
 #game:not(.jungle) #chart,#game:is(.jungle,.riding,.racing,.seeking,.stabled) #jungleRide,
-#atlas.reading #jungleTravel,#game.jungle :is(#atlasHead,#atlasBody,#rideBook,#jungleTravel,#quest,#raceEntry,#visit,#direction,#trailHelp){display:none!important}
+#game.jungle :is(#quest,#raceEntry,#visit,#direction,#trailHelp){display:none!important}
+#game.jungle #atlas:not(.browsingAll):not(.reading):not(.cupOpen) :is(#atlasBody,#worldFilters){display:none}
+#game.jungle #atlas:is(.browsingAll,.reading,.cupOpen) :is(#chart,#dispatch){display:none!important}
+.regionBanner{display:flex;align-items:center;gap:10px;padding:7px 9px;margin:0 0 10px;border-radius:9px;background:#0c2623;border:1px solid #d9b57452}
+.regionBanner img{width:84px;height:48px;object-fit:cover;border-radius:6px;flex:none;border:1px solid #ffe4aa4a}
+.regionBanner b{display:block;font:700 13.5px/1.2 var(--wr-title);color:#ffdf9e}
+.regionBanner small{display:block;font-size:11.5px;line-height:1.25;color:#d6e4d8}
+.subVistaBanner{display:block;width:100%;aspect-ratio:16 / 9;object-fit:cover;border-radius:8px;margin-bottom:10px;border:1px solid #e0b77466}
 #game.jungle #valleyMap{display:flex;top:calc(var(--topY) + 66px)}
 #game.jungle #chart{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);align-items:center;gap:24px}
 #game #forestMap{position:static;width:100%;height:auto;aspect-ratio:1;border:1px solid #b69e62;border-radius:12px;margin-top:14px}
-#fieldNotes{padding:25px 0 0;line-height:1.4}
+#fieldNotes{padding:4px 0 0;line-height:1.4}
 #fieldNotes h2{font:700 24px var(--wr-title);margin:7px 0;color:#fff4cd}
 #fieldNotes p{font-size:15px;margin:.8em 0}
 #forestGoal{color:#ffdc93}

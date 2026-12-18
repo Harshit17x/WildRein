@@ -11,7 +11,7 @@ const tones=['#ff926d','#ffcf67','#74e3da']
 const knot=(i:number)=>'<svg viewBox="0 0 40 48" aria-hidden="true"><path fill="currentColor" d="M10 21L3 45l9-4 6 6 4-22 4 22 5-6 7 4-8-24z"/><circle cx="20" cy="17" r="16" fill="currentColor"/><circle cx="20" cy="17" r="12" fill="none" stroke="#fff0b7" stroke-dasharray="2 2"/><path fill="#fff0b7" d="M20 7l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" transform="rotate('+i*12+' 20 17)"/></svg>'
 
 // This panel shares the atlas dialog and pause boundary. Never interpolate player names into markup.
-export function journal(save:Save,vistas:string[]){
+export function journal(save:Save,vistas:string[],title:()=>string=()=>'Emerald Valley'){
  const page=$('rideBook'),toggle=$('journalTab'),dialog=$<HTMLDialogElement>('atlas')
  let refresh=0
  function cancel(){window.clearTimeout(refresh)}
@@ -19,9 +19,9 @@ export function journal(save:Save,vistas:string[]){
  function open(active:boolean){
   cancel()
   dialog.classList.toggle('reading',active)
-  toggle.textContent=active?'← Routes':'Rider journal'
+  toggle.textContent=active?'← Maps':'Rider journal'
   toggle.setAttribute('aria-expanded',String(active))
-  $('atlasHead').querySelector('h1')!.textContent=active?'Rider journal':'Emerald Valley'
+  $('atlasHead').querySelector('h1')!.textContent=active?'Rider journal':title()
   page.hidden=!active
   dialog.scrollTop=0
   if(!active)return

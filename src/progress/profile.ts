@@ -1,3 +1,6 @@
+import {validSun,type SunBook} from '../sun/story.ts'
+import {validWood,type Memory} from '../hollow/story.ts'
+import {validCup,type Cup} from './cup.ts'
 import {newBook,validBook} from './journal.ts'
 import type {Access} from '../input/preferences.ts'
 export const horses=[
@@ -14,7 +17,7 @@ export function cleanName(text:string,id:number){
  return Array.from(text.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,18).join('')||horses[id].name
 }
 export function fresh(){
- return {coast:undefined as {high:boolean,marks:number,post:number,lit?:number,skiff?:number,beach?:number,ridge?:number,bells?:number,heard?:boolean}|undefined,
+ return {sun:undefined as SunBook|undefined,wood:undefined as Memory|undefined,cup:undefined as Cup|undefined,coast:undefined as {high:boolean,marks:number,post:number,lit?:number,skiff?:number,beach?:number,ridge?:number,bells?:number,heard?:boolean}|undefined,
   delivery:undefined as {partner:number,won:boolean,wear?:boolean,waited:boolean,splits:number[],lens:number}|undefined,
   homeRail:undefined as {sketch:boolean,lantern?:number,gear:(null|{outfit:number,dye:number})[],songs:number[]}|undefined,
   saddle:undefined as {post:number,partner:number}|undefined,jungle:{seed:0,known:0,done:0,times:[0,0],phantom:false,rumours:0,awakened:0,explored:0,stars:0,starwake:false},book:newBook(),version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
@@ -25,6 +28,7 @@ export type Profile=ReturnType<typeof fresh>
 export function valid(p:Profile){
  const n=(v:number,max=999999999)=>Number.isSafeInteger(v)&&v>=0&&v<=max
  const list=(a:number[],max:number)=>Array.isArray(a)&&a.length<=max+1&&a.every(v=>n(v,max))&&new Set(a).size===a.length
+ if(!p||!validCup(p)||!validWood(p)||!validSun(p))return false
  const bay=p?.coast
  if(bay!==undefined&&(!bay||typeof bay.high!=='boolean'||!n(bay.marks,3)||!n(bay.post,3)||
   bay.beach!==undefined&&(!n(bay.beach)||!bay.beach)||bay.ridge!==undefined&&(!n(bay.ridge)||!bay.ridge)||

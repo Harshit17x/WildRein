@@ -61,6 +61,9 @@ export class Voyage{
   this.post(post);this.step=this.until=this.signal=0;this.finish=-1
   this.free=this.done||post===2&&this.taken;this.settled=false
  }
+ atFort(h:Point){
+  return !this.watch&&this.save.p.sun?.step===5&&Math.hypot(h.x-14,h.z+46)<6.8
+ }
  atFork(h:Point){return range(h,lookout)<14}
  atBoat(h:Point,radius=10){return Math.hypot(h.x-skiff.x,h.z+skiff.s)<radius}
  inspectBoat(h:RideState){

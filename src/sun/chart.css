@@ -1,0 +1,26 @@
+#game:not(.sunland) #sunMap,#game.sunland #chart,#game #sunAct[hidden],#game #sunAct [hidden],#game #sunMap [hidden],#game #atlas:is(.browsingAll,.reading,.cupOpen) #sunMap{display:none!important}
+#game #sunTravel{width:100%;text-align:left;margin-bottom:12px;background:linear-gradient(122deg,#95462c,#4a2530)}
+#game.sunland #atlas{width:min(880px,95vw);background:radial-gradient(ellipse at left top,#783e2b,#291a23 75%)}
+#sunMap{display:grid;grid-template-columns:36% 1fr;gap:25px;color:#fff0ce}
+#sunMap h1{font-size:24px}
+#sunMap svg{width:100%;max-height:54vh;border:1px solid #a37b52;border-radius:10px;background:#322132;fill:#fff4bc;font:15px Georgia;paint-order:stroke;stroke:#291a23;stroke-width:3}
+#sunMap h2{color:#ffc97b;font:700 26px var(--wr-title);margin:8px 0}
+#sunMap article{font-size:16px;line-height:1.4;padding:9px 28px 0 0}
+#sunLetter{white-space:pre-line}
+#game #sunMap button{margin:3px 3px 3px 0;font-size:15px;padding:10px 14px;background:#603332;white-space:normal}
+#game #sunStops button{width:100%;text-align:left;background:#234750}
+#game #sunMap #sunFold{background:#ffd387;color:#311d21}
+#game #sunAct{position:absolute;top:calc(var(--topY) + 130px);right:var(--rhs);display:flex;gap:6px}
+#game #sunAct button{min-height:44px;background:#47302c;color:#fff5cf}
+html.touch #game.sunland #valleyMap:not([hidden]){top:calc(var(--tg) + 56px);right:var(--rhs)}
+html.touch #game.sunland #sunAct{top:calc(var(--tg) + 112px)}
+@media(max-width:620px){#sunMap{grid-template-columns:1fr;gap:3px}#sunMap svg{max-height:32vh}#sunMap article{padding:0}}
+#game #rainActions[hidden],#game #rainActions button[hidden],#game:not(.sunland) #rainActions{display:none!important}
+#game #rainActions{position:absolute;right:var(--rhs);top:calc(var(--topY) + 130px);display:grid;grid-template-columns:repeat(2,auto);gap:6px}
+#game #rainActions button{min-height:44px;background:#143945;color:#fff4ca;border:1px solid #efbd65;font-size:15px;padding:7px 12px}
+#game #rainActions button:hover,#game #rainActions button:focus-visible{background:#94612b}
+#game #sunMap :is(#rainRoad,#rainExit){background:#176168}
+#game #sunNotes summary{cursor:pointer;color:#ffce86;margin:10px 0}
+html.touch #game.sunland #rainActions{top:calc(var(--tg) + 112px)}
+@media(max-width:650px){#game #rainActions button{font-size:13px;padding:4px 8px}}
+@media(max-height:360px){html.touch #game.sunland #rainActions{grid-template-columns:repeat(4,auto)}}

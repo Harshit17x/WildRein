@@ -6,6 +6,7 @@ import {glow,glowMap} from '../jungle/gorge.ts'
 import {ease} from '../world/surface.ts'
 import {shutters,bed} from './bay.ts'
 import type {Voyage} from './voyage.ts'
+import {fort} from './vault.ts'
 import {landmarks} from './landmarks.ts'
 import {signals} from './signals.ts'
 import {grove,shore} from './shore.ts'
@@ -104,6 +105,7 @@ export function coastWorld(v:Voyage,asset:Parameters<typeof mount>[1]){
  sun.shadow.normalBias=.035;sun.shadow.bias=-.00027
  scene.add(sun.target)
  scene.add(sun,new T.HemisphereLight(high?0xc2cfff:0xfff5e1,0xc89071,high?1.39:1.59))
+ const vault=fort(scene,map,v)
  const sea=shore(scene,v.ground),harbour=landmarks(scene,v.ground,map),tower=beacon(scene,v,map)
  grove(scene,v.ground)
  const route=signals(scene,v,map)
@@ -143,7 +145,7 @@ export function coastWorld(v:Voyage,asset:Parameters<typeof mount>[1]){
   const age=v.finish<0?20:(h.tick-v.finish)/60
   sun.position.set(h.x+25,h.y+38,h.z-42)
   sun.target.position.set(h.x,h.y,h.z)
-  sea(cam,t);harbour(t);tower(t,age);route?.(h,t)
+  sea(cam,t);harbour(t);vault?.(t);tower(t,age);route?.(h,t)
   for(const bird of birds)bird(t)
   herd.forEach(({rig,body},i)=>{
    if(v.watch?.trail&&i===2){

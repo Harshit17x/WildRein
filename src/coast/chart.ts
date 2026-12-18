@@ -1,4 +1,5 @@
 import {$,setWaypointArrow} from '../ui/ride.ts'
+import {subVistas} from '../ui/worlds.ts'
 import {keyName,usesTouch} from '../ui/options.ts'
 import type {RideState} from '../ride/horse.ts'
 import {titles,clockText,lightTime,echoes,type Ride} from './watch.ts'
@@ -40,7 +41,7 @@ function note(v:Voyage){
 }
 
 export function seaChart(game:HTMLElement,enter:()=>void,leave:()=>void,close:()=>void,place:(post:number)=>void,act:()=>void,select:(mode?:Ride,resume?:boolean)=>void){
- $('jungleTravel').insertAdjacentHTML('afterend','<button id="coastTravel" class="forestBtn">Corsair’s Paradise · The lighthouse under the sea →</button>')
+ if(!$('coastTravel'))$('worldCards').insertAdjacentHTML('beforeend','<button id="coastTravel" class="forestBtn">Corsair’s Paradise · The lighthouse under the sea →</button>')
  $('atlas').insertAdjacentHTML('beforeend',`
  <section id="seaChart">
   <article><div id="waterline" class="caps"></div><h1>Corsair’s Paradise</h1>
@@ -63,18 +64,25 @@ export function seaChart(game:HTMLElement,enter:()=>void,leave:()=>void,close:()
   </svg>
   <p id="tideGuide"></p>
   <div id="coastTrips">
-   <div class="caps">Beacon Run · Beat the moving light</div>
-   <div class="racePair"><button id="beachRun" class="forestBtn">Sand</button><button id="ridgeRun" class="forestBtn">Ridge</button></div>
-   <button id="bellTrail" class="forestBtn"></button>
+   <div class="subTripCard">
+    <img src="${subVistas.beacon}" alt="">
+    <div class="subTripBody"><div class="caps">Beacon Run · Beat the moving light</div><div class="racePair"><button id="beachRun" class="forestBtn">Sand</button><button id="ridgeRun" class="forestBtn">Ridge</button></div></div>
+   </div>
+   <div class="subTripCard">
+    <img src="${subVistas.bells}" alt="">
+    <div class="subTripBody"><div class="caps">Underwater bells · Tidewalker</div><button id="bellTrail" class="forestBtn"></button></div>
+   </div>
   </div>
   <div id="tripControls" hidden>
    <button class="forestBtn" id="retryWatch"></button>
    <button class="forestBtn" id="endWatch">End ride · Return to the coast</button>
   </div>
+  <button id="fortTrip" class="forestBtn" hidden>Visit Brinewick Fort · Saddle vault</button>
   <button id="returnFork" class="forestBtn">Ride from the lookout</button>
   <button id="coastGuide" class="forestBtn"></button>
   </article>
-  <article><div class="caps" id="paperTitle">The lighthouse under the sea</div><h2 id="bayChapter"></h2>
+  <article><div class="regionBanner"><img src="${subVistas.coast}" alt=""><div><b>Tidal Mystery · Two Routes</b><small>Inspect Bell Lookout to switch low sand &amp; high floating pier.</small></div></div>
+  <div class="caps" id="paperTitle">The lighthouse under the sea</div><h2 id="bayChapter"></h2>
   <div id="shipsPapers"></div>
   <button id="foldSea" class="forestBtn">Continue riding</button>
   <button id="backValley" class="forestBtn">Return to Emerald Valley</button></article>
@@ -99,6 +107,8 @@ export function seaChart(game:HTMLElement,enter:()=>void,leave:()=>void,close:()
  }
  function open(v:Voyage,h:RideState,inspect=false){
   const [x,y]=plot(h.x,-h.z),high=v.ground.high,w=v.watch
+  $('fortTrip').hidden=!!w||v.save.p.sun?.step!==5
+  $('fortTrip').onclick=()=>{close();place(-1)}
   $('coastTrips').hidden=!!w||inspect
   $('tripControls').hidden=!w
   $('raceLine').setAttribute('points',w?line(w.road.path.map(p=>[p.x,-p.z])):'')
@@ -134,7 +144,8 @@ export function seaChart(game:HTMLElement,enter:()=>void,leave:()=>void,close:()
    if(w.trail){
     add('“When a foal went missing, we rang a bell under the water. The sound travelled farther than a shout.” — The keeper')
     for(let i=0;i<w.next;i++)add(echoes[i])
-    if(w.result)add(v.book.heard?'The mare answered '+name+' twice. Kit has put a second halter beside Wren’s. Who left the old one here?':'Call from the overlook. Someone is still listening.')
+    if(w.result&&v.book.heard&&v.save.p.wood?.partner!==undefined)add('The name on the bell is Morrow. Nell says the little girl on the roof still hears her coming up the steps.')
+    else if(w.result)add(v.book.heard?'The mare answered '+name+' twice. Kit has put a second halter beside Wren’s. Who left the old one here?':'Call from the overlook. Someone is still listening.')
     if(!v.save.p.owned.includes(3))add(name+' is on loan. '+v.save.p.names[v.save.p.mount]+' will be waiting when you return.')
    }else{
     add('“We used to race the lamp home. The slowest one had to oil the chain. I can still smell it on my gloves.” — Nell')
@@ -145,7 +156,34 @@ export function seaChart(game:HTMLElement,enter:()=>void,leave:()=>void,close:()
    paper.scrollTop=0
    return
   }
-  if(inspect&&v.atBoat(h)&&v.book.skiff!==undefined){
+  if(inspect&&v.atFort(h)){
+   ink('bayChapter','The saddle vault')
+   const dress=()=>{
+    paper.replaceChildren()
+    add('Under the lapis saddle cloth is a snow flower pressed flat in a letter. “Find me on the winter post. — A.”')
+    add('Nell · “Mum always signed her name in full. Who is A?”')
+    const button=document.createElement('button')
+    button.className='forestBtn';button.id='sunWear'
+    button.textContent=v.save.p.sun!.wear?'Put the sun cloth away':'Wear the sun cloth'
+    button.onclick=()=>{v.save.change(p=>{p.sun!.wear=!p.sun!.wear});close()}
+    paper.append(button)
+   }
+   if(v.save.p.sun!.vault)dress()
+   else{
+    add('Nell’s key fits. Which mark held the last shadow in the Singing Cut?')
+    const clue=document.createElement('p')
+    for(const mark of ['Feather','Sun','Wing']){
+     const button=document.createElement('button')
+     button.className='forestBtn';button.id='dial'+mark;button.textContent=mark
+     button.onclick=()=>{
+      if(mark!=='Wing'){clue.textContent='The lock clicks back. The last shadow leaned right, like a wing.';return}
+      v.save.change(p=>{p.sun!.vault=true;p.sun!.wear=true});dress()
+     }
+     paper.append(button)
+    }
+    paper.append(clue)
+   }
+  }else if(inspect&&v.atBoat(h)&&v.book.skiff!==undefined){
    ink('bayChapter','Two taps in fog')
    add(skiffNote(v))
    add('The brass ring knocks twice against the gunwale. For a moment you can almost hear a mare answering from Saltwind.')
@@ -178,6 +216,7 @@ export function seaChart(game:HTMLElement,enter:()=>void,leave:()=>void,close:()
    return ''
   }
   if(!h.grounded||Math.abs(h.speed)>2)return ''
+  if(v.atFort(h))return v.save.p.sun!.vault?'Change sun cloth':'Read the sundial'
   if(v.atBoat(h))return v.book.skiff===undefined?'Inspect the skiff':'Read the ribbon'
   if(!v.done&&h.z> -16&&!v.book.marks)return 'Read the accusation'
   if(v.atFork(h))return v.book.high?'Wait for low tide':'Wait for high tide'
@@ -205,7 +244,7 @@ export function seaChart(game:HTMLElement,enter:()=>void,leave:()=>void,close:()
    if(panel.lastElementChild!.textContent!==detail)panel.lastElementChild!.textContent=detail
    let hint=''
    if(trail){
-    if(w.result)hint=v.book.heard?'Two calls from the far shore. Kit will need another halter.':'A green halter on the stones. Call to the mare.'
+    if(w.result)hint=v.book.heard&&v.save.p.wood?.partner!==undefined?'Morrow answers twice. The bell has a name again.':v.book.heard?'Two calls from the far shore. Kit will need another halter.':'A green halter on the stones. Call to the mare.'
     else if(w.wait)hint='Listening · '+Math.round(w.wait/78*100)+'%'
     else if(w.next&&w.ticks-w.split<264)hint=echoes[w.next-1]
     else if(w.next===4)hint='Follow the wet prints up to the pool'
@@ -216,11 +255,12 @@ export function seaChart(game:HTMLElement,enter:()=>void,leave:()=>void,close:()
    ink('toast',hint)
    return
   }
-  ink('destination',s<47?'Brinewick':s<84?'Bell Lookout':s>487?'Lantern Yard':h.x< -78?'Lantern Ridge':h.x< -35?'Red Pennant Bluff':s>263&&s<336?'Daybreak':'The Drowned Road')
+  ink('destination',v.atFort(h)?'Brinewick Fort':s<47?'Brinewick':s<84?'Bell Lookout':s>487?'Lantern Yard':h.x< -78?'Lantern Ridge':h.x< -35?'Red Pennant Bluff':s>263&&s<336?'Daybreak':'The Drowned Road')
   setWaypointArrow(q?Math.atan2(q[0]-h.x,h.z+q[1])-h.yaw:null)
-  ink('distance',v.book.high?'High tide':'Low tide')
+  ink('distance',v.atFort(h)?'':v.book.high?'High tide':'Low tide')
   let hint=''
-  if(v.atBoat(h,22))hint=v.book.skiff===undefined?'Something green under the seat · Stop beside the skiff':'Two taps in fog · The ribbon is still here'
+  if(v.atFort(h))hint=v.save.p.sun!.vault?'The lid lifts · A snow flower in the lining':'Nell’s key turns · Read the fort sundial'
+  else if(v.atBoat(h,22))hint=v.book.skiff===undefined?'Something green under the seat · Stop beside the skiff':'Two taps in fog · The ribbon is still here'
   else if(v.until>h.tick)hint=v.hint
   else if(!v.book.marks&&s<13&&h.tick<360)hint='“The keeper turned his light away. My ship went onto the reef.”'
   else if(v.done&&s>555)hint='A letter for Kit · Stop to read Nell’s reply'

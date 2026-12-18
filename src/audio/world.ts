@@ -85,6 +85,19 @@ export class AmbientEngine {
   }
  }
 
+ private owl(ac:AudioContext,bus:GainNode,pan:number){
+  const p=ac.createStereoPanner();p.pan.value=pan;p.connect(bus)
+  const base=373+this.rand()*28
+  for(const [delay,length,pitch] of [[0,.31,1],[.44,.14,1.07],[.68,.67,.91]]){
+   const osc=ac.createOscillator(),g=ac.createGain(),start=ac.currentTime+delay
+   osc.frequency.setValueAtTime(base*pitch*.92,start)
+   osc.frequency.linearRampToValueAtTime(base*pitch,start+.065)
+   osc.frequency.linearRampToValueAtTime(base*pitch*.87,start+length)
+   g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.032,start+.054)
+   g.gain.exponentialRampToValueAtTime(.0001,start+length)
+   osc.connect(g).connect(p);osc.start(start);osc.stop(start+length)
+  }
+ }
  private cricket(ac:AudioContext,bus:GainNode,pan:number){
   const t0=ac.currentTime,pulses=3+Math.floor(this.rand()*2)
   const panner=ac.createStereoPanner();panner.pan.value=pan;panner.connect(bus)
@@ -150,8 +163,9 @@ export class AmbientEngine {
   const listener=h.yaw+(ctx.listenerYaw??0),chase=ctx.cameraMode===2
   const listenMute=1-Math.abs(h.listen)*.67
   const air=h.grounded?0:clamp(Math.abs(h.vy)/6,0,1)
-  const windGain=(.036+.31*v*v+.01*Math.sin(t)+.08*air*v)*(1-h.duck*.48)*listenMute*(chase?.9:.96)
-  const windCutoff=clamp((420+1380*v*v+420*air-h.duck*320)*(chase?.9:1),260,3200)
+  const storm=h.jungle&&'storm' in h.jungle&&typeof h.jungle.storm==='number'?h.jungle.storm:0
+  const windGain=(.036+.24*storm+.31*v*v+.01*Math.sin(t)+.08*air*v)*(1-h.duck*.48)*listenMute*(chase?.9:.96)
+  const windCutoff=clamp((420+710*storm+1380*v*v+420*air-h.duck*320)*(chase?.9:1),260,3200)
   this.wind.gain.setTargetAtTime(windGain,t,.13)
   this.windLow.frequency.setTargetAtTime(windCutoff,t,.14)
   this.windPan.pan.setTargetAtTime(clamp(-h.turn*.25+(ctx.listenerYaw??0)*.14,-.45,.45),t,.16)
@@ -164,6 +178,24 @@ export class AmbientEngine {
    riverGain=.05+shore*(.13+.16*wash)
    riverCut=1000+wash*2100
    riverPan=.51*panRelativeToCamera(1,Math.sin(t*.22),listener)
+  }else if(h.jungle&&'cistern' in h.jungle){
+   riverGain=.29+.08*Math.sin(t*1.6)
+   riverPan=.49*Math.sin(h.z*.026+t*.46)
+   riverCut=1750+580*Math.cos(t*.73)
+  }else if(h.jungle&&'storm' in h.jungle){
+   riverGain=.17*ease(1-Math.min(Math.hypot(h.x-27,h.z+88),Math.hypot(h.x+141,h.z+380),Math.hypot(h.x-82,h.z+845),Math.hypot(h.x+38,h.z+1156))/55)
+   if(t>this.nextBird&&storm<.3){this.nextBird=t+7+this.rand()*6;this.chirp(ac,ambienceBus,(this.rand()-.5)*1.4)}
+  }else if(h.jungle&&'hollow' in h.jungle){
+   if(t>this.nextBird){
+    this.nextBird=t+8+this.rand()*9;this.owl(ac,ambienceBus,(this.rand()-.5)*1.6)
+   }
+   if(t>this.nextCricket){
+    this.nextCricket=t+2+this.rand()*3.2
+    play('leaves',.16,this.rand()-.5,0,.6);this.cricket(ac,ambienceBus,(this.rand()-.5)*1.5)
+   }
+   riverGain=.15*ease(1-Math.abs(h.z+520)/95)
+   riverPan=panRelativeToCamera(-h.x,-520-h.z,listener)*.65
+   riverCut=1300
   }else if(h.jungle){
    const prox=h.jungle.waterfall?.(h)
    if(prox){

@@ -15,14 +15,17 @@ import {medal,stopwatch} from './sprint.ts'
 import {$} from './ride.ts'
 import {playOnce} from './motion.ts'
 import type {Sprint} from '../race/race.ts'
+import type {WorldCardMount,WorldSpec} from './worlds.ts'
 
-const routes=[sprint,mill,banks],inks=['#ffac79','#ffd981','#88e4df'],vistas=[vistaSail,vistaMill,vistaBanks]
+const routes=[sprint,mill,banks],inks=['#ffac79','#ffd981','#88e4df']
+export const vistas=[vistaSail,vistaMill,vistaBanks]
 const names=['Red Sail','Millwheel','Two Banks']
 const details=['1.26 km · Point to point','2 × 1.16 km · Lantern circuit','1.45 km · River circuit']
+const typeLabels=['Race Course + Seals','2-Lap Race Circuit','Race Loop + Seals']
 const scenes=[
- 'Abbey stone arches, alpine peaks & orchard slopes',
- 'Crimson festival lanterns along golden mill hills',
- 'Turquoise Willow bend, pine cliffs & kiln'
+ 'Fast orchard gallop under abbey stone arches toward Oak Bridge and alpine ridges. Jump pools and rails cleanly, or choose Explore to sketch four brass seals.',
+ 'Two full laps through sunlit meadow hills strung with crimson festival lanterns and windmill sails. Sprint the straights and time twelve jumps and ducks cleanly.',
+ 'Turquoise Willow bend, pine cliffs, and glazed kiln loop along the river bank. Race five rivals or ride slowly in Explore to search for two hidden river seals.'
 ]
 const cardScenes=[
  'Abbey arches · Orchard descent',
@@ -73,13 +76,22 @@ const shapes=routes.map((a,i)=>buildShape(a.anchors,i!==0,inks[i]))
 
 export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean,post?:number)=>void,freeze:(on:boolean)=>void,sound:()=>void,cue?:(kind:'open'|'close'|'travel'|'post'|'sketch')=>void){
  game.insertAdjacentHTML('beforeend',`
- <button id="valleyMap"><svg viewBox="0 0 24 24" width="20" stroke="#ffce85" fill="none" stroke-width="1.6"><path d="M2 5L9 2L16 5L22 2V19L16 22L9 19L2 22ZM9 2V19M16 5V22"/></svg><span>Valley map</span><kbd>V</kbd></button>
+ <button id="valleyMap" title="World Atlas &amp; Routes · V" aria-label="Open World Atlas and routes"><svg viewBox="0 0 24 24" width="20" stroke="#ffce85" fill="none" stroke-width="1.6"><path d="M2 5L9 2L16 5L22 2V19L16 22L9 19L2 22ZM9 2V19M16 5V22"/></svg><span>Valley map</span><kbd>V</kbd></button>
  <dialog id="atlas" aria-label="Emerald Valley routes">
  <button id="fold" aria-label="Close map">×</button>
  <div id="atlasHead">
-  <div><div class="caps">Wildrein &nbsp; / &nbsp; Route book</div><h1>Emerald Valley</h1></div>
+  <div><div class="caps" id="atlasKicker">Wildrein &nbsp; / &nbsp; World atlas</div><h1 id="atlasTitle">Emerald Valley</h1></div>
   <div id="contract"></div>
-  <button id="journalTab" aria-controls="rideBook">Rider journal</button>
+  <div id="atlasTabs">
+   <button id="modeAreaBtn" hidden>Area map</button>
+   <button id="modeAtlasBtn" hidden>All maps &amp; worlds</button>
+   <button id="journalTab" aria-controls="rideBook">Rider journal</button>
+  </div>
+ </div>
+ <div id="worldFilters" hidden>
+  <button data-filter="all" aria-pressed="true">All destinations</button>
+  <button data-filter="race" aria-pressed="false">Races &amp; Championships</button>
+  <button data-filter="story" aria-pressed="false">Story &amp; Free Roam</button>
  </div>
  <div id="rideBook" hidden></div>
  <div id="atlasBody">
@@ -88,49 +100,152 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
     <img id="vistaImg" alt="">
     <figcaption id="vistaCaption">
      <div id="vistaMeta">
-      <span id="vistaKind" class="caps"></span>
+      <div class="vistaBadges"><span id="vistaType" class="typePill badgeRace"></span><span id="vistaKind" class="caps"></span></div>
       <h2 id="vistaName"></h2>
       <p id="vistaScene"></p>
      </div>
      <div id="vistaMap"></div>
     </figcaption>
    </figure>
+   <div id="vistaBar">
+    <div id="vistaChips"></div>
+    <div id="vistaSubs" hidden></div>
+    <div id="vistaActions"></div>
+   </div>
    <div id="atlasFoot">
     <div class="caps">Travel posts &nbsp; · &nbsp; Visit to open</div>
     <div id="posts"></div><div id="card"></div>
    </div>
   </section>
-  <div id="races"></div>
+  <div id="atlasCatalog">
+   <div class="catalogGroup" id="racesGroup">
+    <div class="catalogHead"><h3>Races &amp; Championships</h3><small>Timed runs against 5 rivals, seal tours &amp; cup series</small></div>
+    <div id="races"></div>
+    <div id="cupMount"></div>
+   </div>
+   <div class="catalogGroup" id="storiesGroup" hidden>
+    <div class="catalogHead"><h3>Story Expeditions &amp; Open Worlds</h3><small>Free-roam regions, mysteries &amp; companion adventures</small></div>
+    <div id="worldCards"></div>
+   </div>
+  </div>
  </div>
  </dialog>
  <div id="trailNote" hidden><span></span><button id="takeSeal">Sketch</button><button id="trailExit">Leave trail</button></div>`)
  const book=$<HTMLDialogElement>('atlas'),mark=$<HTMLButtonElement>('takeSeal'),note=$('trailNote')
- const read=journal(save,vistas)
- let focused=0,until=0,news='',previewed=0
- function preview(i:number){
-  previewed=i
-  const vista=$('vista')
-  vista.style.setProperty('--accent',inks[i])
-  const img=$<HTMLImageElement>('vistaImg')
-  if(img.dataset.route!==String(i)){
-   img.dataset.route=String(i)
-   img.src=vistas[i]
-   img.alt=contracts.events[i]+' — '+scenes[i]
-   playOnce(img,[{opacity:.6,transform:'scale(1.018)'},{opacity:1,transform:'scale(1)'}],240)
-  }
-  $('vistaKind').textContent=profiles[i]
-  $('vistaName').textContent=contracts.events[i]
-  $('vistaScene').textContent=scenes[i]
-  $('vistaMap').innerHTML=shapes[i]
+ const inRegion=()=>game.classList.contains('jungle')||game.classList.contains('coasting')||game.classList.contains('hollow')||game.classList.contains('sunland')
+ const regionTitle=()=>game.classList.contains('coasting')?'Corsair’s Paradise':game.classList.contains('hollow')?'Hollowwood':game.classList.contains('sunland')?'Kingdom of the Lost Sun':game.classList.contains('jungle')?'The Forgotten Jungle':'Emerald Valley'
+ const read=journal(save,vistas,()=>inRegion()&&!book.classList.contains('browsingAll')?regionTitle():'Emerald Valley')
+ let focused=0,until=0,news='',previewed=0,worldsMount:WorldCardMount|undefined
+
+ function setActiveCards(routeKey:number|string){
   for(const card of $('races').children){
-   const on=(card as HTMLElement).dataset.route===String(i)
+   const on=(card as HTMLElement).dataset.route===String(routeKey)
+   card.classList.toggle('active',on)
+   card.setAttribute('aria-current',on?'true':'false')
+  }
+  for(const card of book.querySelectorAll<HTMLElement>('.worldCard')){
+   const on=card.dataset.world===String(routeKey)
    card.classList.toggle('active',on)
    card.setAttribute('aria-current',on?'true':'false')
   }
  }
- function open(showJournal=false){
-  if(book.open)return
+
+ function showVista(imgSrc:string,alt:string,key:string,animate=true){
+  const img=$<HTMLImageElement>('vistaImg')
+  if(img.dataset.route!==key){
+   img.dataset.route=key
+   img.src=imgSrc
+   img.alt=alt
+   if(animate)playOnce(img,[{opacity:.6,transform:'scale(1.018)'},{opacity:1,transform:'scale(1)'}],240)
+  }
+ }
+
+ function preview(i:number){
+  previewed=i
+  const vista=$('vista')
+  vista.style.setProperty('--accent',inks[i])
+  showVista(vistas[i],contracts.events[i]+' — '+cardScenes[i],String(i))
+  const typeEl=$('vistaType')
+  typeEl.textContent=typeLabels[i]
+  typeEl.className='typePill badgeRace'
+  $('vistaKind').textContent=profiles[i]
+  $('vistaName').textContent=contracts.events[i]
+  $('vistaScene').textContent=scenes[i]
+  $('vistaMap').innerHTML=shapes[i]
+  const p=save.p,finds=contracts.finds.filter(f=>f.route===i)
+  const chips=[
+   p.best[i]?medal(i,p.best[i])+' · Best '+stopwatch(p.best[i]):'5 rivals · Unraced',
+   i===1?'2 laps · No seals':finds.filter(f=>p.seals.includes(f.id)).length+'/'+finds.length+' seals sketched',
+   cardScenes[i]
+  ]
+  $('vistaChips').innerHTML=chips.map(c=>'<span>'+c+'</span>').join('')
+  $('vistaSubs').hidden=true;$('vistaSubs').replaceChildren()
+  $('vistaActions').innerHTML=
+   '<button class="heroPrimary" data-hero-race="'+i+'">Race '+contracts.events[i]+' →</button>'+
+   (finds.length?'<button class="heroSecondary" data-hero-tour="'+i+'">Explore Seals</button>':'')
+  $('atlasFoot').hidden=false
+  setActiveCards(i)
+ }
+
+ function previewWorld(spec:WorldSpec){
+  previewed=-1
+  const vista=$('vista')
+  vista.style.setProperty('--accent',spec.accent)
+  showVista(spec.vista,spec.title+' — '+spec.cardSummary,spec.id)
+  const typeEl=$('vistaType')
+  typeEl.textContent=spec.typeTag
+  typeEl.className='typePill '+(spec.category==='race'?'badgeRace':'badgeStory')
+  $('vistaKind').textContent=spec.kind
+  $('vistaName').textContent=spec.title
+  $('vistaScene').textContent=spec.summary
+  $('vistaMap').innerHTML=spec.svg
+  $('vistaChips').innerHTML=spec.chips(save.p).map(c=>'<span>'+c+'</span>').join('')
+  const subs=$('vistaSubs')
+  if(spec.subs.length){
+   subs.hidden=false
+   subs.innerHTML=spec.subs.map((s,idx)=>
+    '<button type="button" class="subPreviewCard" data-sub="'+idx+'" aria-pressed="'+(idx===0)+'">'+
+    '<img src="'+s.vista+'" alt=""><div><b>'+s.title+'</b><small>'+s.kind+'</small></div></button>'
+   ).join('')
+   subs.onclick=e=>{
+    const btn=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-sub]')
+    if(!btn)return
+    const sub=spec.subs[Number(btn.dataset.sub)]
+    if(!sub)return
+    for(const el of subs.querySelectorAll<HTMLButtonElement>('[data-sub]'))el.setAttribute('aria-pressed',String(el===btn))
+    showVista(sub.vista,sub.title+' — '+sub.summary,spec.id+'-'+btn.dataset.sub)
+    $('vistaKind').textContent=sub.kind
+    $('vistaName').textContent=sub.title
+    $('vistaScene').textContent=sub.summary
+   }
+  }else{
+   subs.hidden=true;subs.replaceChildren()
+  }
+  $('vistaActions').innerHTML='<button class="heroPrimary" data-hero-world="'+spec.buttonId+'">'+spec.actionLabel(save.p)+'</button>'
+  $('atlasFoot').hidden=true
+  setActiveCards(spec.id)
+ }
+
+ function syncRegionChrome(){
+  const reg=inRegion(),browsing=book.classList.contains('browsingAll')
+  $('modeAreaBtn').hidden=!reg
+  $('modeAtlasBtn').hidden=!reg
+  $('modeAreaBtn').setAttribute('aria-pressed',String(reg&&!browsing&&book.classList.contains('reading')===false))
+  $('modeAtlasBtn').setAttribute('aria-pressed',String(browsing))
+  if(book.classList.contains('reading'))$('atlasTitle').textContent='Rider journal'
+  else if(reg&&!browsing)$('atlasTitle').textContent=regionTitle()
+  else $('atlasTitle').textContent='Emerald Valley'
+  $('atlasKicker').textContent=reg&&!browsing?'Wildrein  /  Area chart & story':'Wildrein  /  World atlas'
+ }
+
+ function open(showJournal=false,showAll=false){
+  if(book.open){
+   if(showAll){book.classList.add('browsingAll');book.classList.remove('reading','cupOpen');syncRegionChrome()}
+   return
+  }
   freeze(true)
+  const reg=inRegion()
+  book.classList.toggle('browsingAll',reg&&showAll)
   const p=save.p,today=featured().course
   const returning=p.book.days>0||p.sequence>0||p.seals.length>0
   $('races').innerHTML=names.map((_n,i)=>{
@@ -139,26 +254,40 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
    return '<article data-route="'+i+'" style="--accent:'+inks[i]+'">'+
     '<div class="courseHead">'+
      '<img class="courseThumb" src="'+vistas[i]+'" alt="" loading="eager">'+
-     '<div class="courseInfo"><strong>'+contracts.events[i]+'</strong><small>'+details[i]+'</small><small class="courseScene">'+cardScenes[i]+'</small><small>'+pb+'</small></div>'+
+     '<div class="courseInfo"><div class="cardTop"><span class="typePill badgeRace">'+(finds.length?'Race + Explore':'2-Lap Race')+'</span></div><strong>'+contracts.events[i]+'</strong><small>'+details[i]+'</small><small class="courseScene">'+cardScenes[i]+'</small><small>'+pb+'</small></div>'+
      '<div class="courseTrack">'+shapes[i]+'</div>'+
     '</div>'+
     '<div class="courseActions"><button data-race="'+i+'">Race</button>'+
     (finds.length?'<button data-tour="'+i+'">Explore · '+finds.filter(f=>p.seals.includes(f.id)).length+'/'+finds.length+(finds.length===1?' seal':' seals')+'</button>':'<small class="courseStat">Two laps · 12 obstacles</small>')+
     '</div></article>'
   }).join('')
-  $('contract').textContent=(p.challenge?'Mara beaten · Violet pennant earned':'Beat Mara on Two Banks to win her violet pennant')+'  /  '+p.seals.length+' of 10 seals'
-  $('posts').innerHTML=contracts.posts.map((n,i)=>'<button data-post="'+i+'" '+(p.posts&1<<i?'':'disabled')+'>'+n+((p.posts&1<<i)?'':' · Locked')+'</button>').join('')
+  $('contract').textContent=(p.challenge?'Mara beaten · Violet pennant earned':'Beat Mara on Two Banks for her violet pennant')+'  ·  '+p.seals.length+'/10 valley seals'
+  $('posts').innerHTML=contracts.posts.map((n,i)=>'<button data-post="'+i+'" '+(p.posts&1<<i?'':'disabled')+'><span>'+n+'</span>'+((p.posts&1<<i)?'':'<small>Locked</small>')+'</button>').join('')
   $('card').innerHTML=(returning?'<svg viewBox="0 0 140 72" width="112"><path fill="#e7b96c" d="M0 0H140V72H0Z"/><circle fill="#ffeeac" cx="98" cy="28" r="16"/><path fill="#618171" d="M0 60L32 20L65 56L113 38L140 60V72H0"/><path fill="#23453c" d="M0 51L140 66V72H0 M26 60L32 20L46 20L53 60Z"/><path stroke="#fff1c4" stroke-width="5" d="M20 14L59 42M25 48L53 8"/></svg>':'')+
    '<span>'+(returning?'Today · '+names[today]+' duel in Rider journal. '+(p.book.days<7&&p.book.last<dayNumber()?'Earn a ribbon on your ride. ':''):'Choose Explore for a quiet ride. Slow down beside a brass ring and sketch it. ')+(p.sketch?'Willow sketch · Take the left channel past the flood rail.':'Look for a shallow path at Willow.')+'</span>'
   if(p.sketch)$('card').insertAdjacentHTML('beforeend','<svg width="96" viewBox="0 0 90 54" aria-label="Sketch of the left channel around the rail"><path stroke="#77ccce" stroke-width="13" fill="none" d="M49 52Q-8 30 39 3"/><path d="M49 52Q66 22 39 3" fill="none" stroke="#eacc93" stroke-width="19"/><path d="M31 26H72" stroke="#b63d29" stroke-dasharray="6 3" stroke-width="6"/><path d="M35 48Q1 31 32 10L28 22M32 10L19 11" fill="none" stroke="white" stroke-width="2"/></svg>')
+  worldsMount?.refresh(p)
   preview(route)
   read(showJournal)
+  syncRegionChrome()
   book.showModal()
+  $('atlasCatalog').scrollTop=0;$('atlasStage').scrollTop=0;book.scrollTop=0
   cue?.('open')
  }
- function close(){book.close();freeze(false);cue?.('close')}
+ function close(){book.classList.remove('browsingAll');book.close();freeze(false);cue?.('close')}
  book.oncancel=e=>{e.preventDefault();close()}
  $('fold').onclick=close
+ $('modeAreaBtn').onclick=()=>{
+  book.classList.remove('browsingAll','cupOpen')
+  read(false)
+  syncRegionChrome()
+ }
+ $('modeAtlasBtn').onclick=()=>{
+  book.classList.remove('cupOpen')
+  read(false)
+  book.classList.add('browsingAll')
+  syncRegionChrome()
+ }
  $('races').onpointerover=e=>{
   if(e.pointerType==='touch')return
   const card=(e.target as HTMLElement).closest<HTMLElement>('article[data-route]')
@@ -178,6 +307,13 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
   }
   if(b.disabled||b.id==='fold')return
   const d=b.dataset
+  if(d.filter==='race'&&book.querySelector('#storiesGroup .worldCard.active'))preview(0)
+  if(d.heroWorld){$(d.heroWorld)?.click();return}
+  if(d.heroRace!==undefined||d.heroTour!==undefined){
+   close();cue?.('travel')
+   pick(Number(d.heroRace??d.heroTour),d.heroTour!==undefined)
+   return
+  }
   if(d.start===undefined&&d.race===undefined&&d.tour===undefined&&d.post===undefined)return
   close()
   cue?.('travel')
@@ -221,5 +357,8 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
   if(note.firstElementChild!.textContent!==text)note.firstElementChild!.textContent=text
  }
  function mode(tour:boolean){focused=until=0;note.hidden=!tour;mark.hidden=true;game.classList.toggle('touring',tour)}
- return {open,close,book,update,visit,mode,collect,get near(){return !!focused},get previewed(){return previewed}}
+ function bindCatalog(factory:(previewWorld:(spec:WorldSpec)=>void)=>WorldCardMount){
+  worldsMount=factory(previewWorld)
+ }
+ return {open,close,book,update,visit,mode,collect,bindCatalog,syncRegionChrome,get near(){return !!focused},get previewed(){return previewed}}
 }

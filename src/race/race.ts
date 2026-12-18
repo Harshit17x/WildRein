@@ -1,3 +1,4 @@
+import {matchPace,togetherTicks} from '../progress/cup.ts'
 import {Trace} from './trace.ts'
 import {StartingCall} from './call.ts'
 import {clearance} from '../ride/rhythm.ts'
@@ -10,6 +11,8 @@ import {Brain,guide,nextEffort} from './opponent.ts'
 
 export type Result={place:number,order:number[],times:number[],distances:number[],ticks:number,clean:number,xp:number,passes:number}
 export class Sprint {
+ cupRival=0
+ pairedTicks=0
  paceGap?:number
  readonly trace=new Trace()
  readonly call=new StartingCall()
@@ -95,6 +98,7 @@ export class Sprint {
    if(r.id)cmd.jump=false
   }
   this.separate()
+  if(this.cupRival&&this.pairedTicks<togetherTicks&&matchPace(this))this.pairedTicks++
   this.trace.write(this.tick,e.s,e.d,e.h.vy,!e.h.grounded,e.h.duck>.45,e.h.cycle,!!e.delay)
   this.order.sort(compare)
   for(const r of this.pack.slice(1)){

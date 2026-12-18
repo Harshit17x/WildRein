@@ -1,4 +1,5 @@
 import {keyName,usesTouch} from '../ui/options.ts'
+import {subVistas} from '../ui/worlds.ts'
 import {setWaypointArrow,$} from '../ui/ride.ts'
 import type {RideState} from '../ride/horse.ts'
 import type {Profile} from '../progress/profile.ts'
@@ -50,7 +51,7 @@ export function dispatchDesk(game:HTMLElement,close:()=>void,act:Dispatch,showMa
     (book?.waited?'<p>“You stayed until he caught his breath. I’d ride with you again.”</p>':'')+
     (book&&p.saddle?.post===3?'<p class="decoded"><b>Joined sketch</b> · Nell’s beam meets the fourth lamp. Under the fold, two words in the keeper’s hand. <em>Foals first.</em></p>':'')+
     (book?.lens?p.coast?.lit!==undefined?'<p>The light held. Nell took the oars. Her answer is waiting on the sea chart.</p>':'<p>Through the returned lens, the fourth light falls on a tiny boat. Who took the oars?</p>':'')+
-    '</div><div class="niaOptions"><div class="caps">Outer post road &nbsp; / &nbsp; 1,079 m</div>'+times+comparison+
+    '</div><div class="niaOptions"><img class="subVistaBanner" src="'+subVistas.nia+'" alt="Nia and Sorrel racing along the outer jungle road"><div class="caps">Outer post road &nbsp; / &nbsp; 1,079 m</div>'+times+comparison+
     (book?'<p>Best ride · '+record+'</p>':'')+
     (n.mode?action('postResume',n.finished?returnLabel(n.mode):'Resume ride')+(!n.finished?action('postRecover',n.mode==='practice'?'Retry this bend':'Return to last gate'):'')+action('postLeave','End ride · Explore here'):'')+
     action('sealRun',book?'Race Nia again':'Race Nia · Sealed letter')+

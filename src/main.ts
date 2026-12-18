@@ -1,4 +1,10 @@
 import * as T from 'three'
+import {SunRoad} from './sun/story.ts'
+import {sunWorld} from './sun/world.ts'
+import {sunChart} from './sun/chart.ts'
+import {GhostRoad} from './hollow/story.ts'
+import {hollowWorld} from './hollow/world.ts'
+import {woodMap} from './hollow/map.ts'
 import type {Ride} from './coast/watch.ts'
 import {Voyage} from './coast/voyage.ts'
 import {seaChart} from './coast/chart.ts'
@@ -20,6 +26,7 @@ import {OakVisit,post as oakPost} from './discovery/oak.ts'
 import {oakLights,signalHouse} from './view/oak.ts'
 import {saddleUp,seeking,lightBridge} from './progress/keepsakes.ts'
 import { Lookout } from './ride/lookout.ts'
+import {HomePair} from './ride/homePair.ts'
 import { Trail,length as trailLength } from './ride/trail.ts'
 import { world } from './world/surface.ts'
 import { landscape } from './view/valley/assets.ts'
@@ -35,6 +42,7 @@ import { RideSound } from './audio/ride.ts'
 import { panRelativeToCamera } from './audio/synth.ts'
 import {mapped,options,usesTouch,keyName} from './ui/options.ts'
 import { $,hud } from './ui/ride.ts'
+import {mountWorldCards} from './ui/worlds.ts'
 
 import {Save} from './progress/save.ts'
 import {settle,bond} from './progress/rewards.ts'
@@ -52,6 +60,8 @@ import {sprintHud} from './ui/sprint.ts'
 import './ui/valley.css'
 import './ui/engagement.css'
 import {dayNumber,featured,recordRace,ribbonNews,stamp} from './progress/journal.ts'
+import {championship,headline} from './ui/cup.ts'
+import {bit,postHeat,score,togetherTicks,homecoming} from './progress/cup.ts'
 import {riders} from './race/opponent.ts'
 import {horses,rank,ranks,levels} from './progress/profile.ts'
 import {nextCourses} from './progress/performance.ts'
@@ -147,6 +157,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const a=new Actions(),clock=new Clock()
  renderer.info.autoReset=false
  game.append(canvas)
+ const pair=new HomePair()
  const trail=new Trail(),lookout=new Lookout()
  const ui=hud(game,trail,duck=>audio.signal(duck))
  const panel=sprintHud(game),entry=$<HTMLButtonElement>('raceEntry')
@@ -187,7 +198,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(map.book.open)map.close()
   if(ui.home.open||panel.podium.open)return
   session.pause(reason);clear();audio.setMute(audio.muted,true)
-  if(!menu.open){settings.open();menu.showModal()}
+  if(!menu.open){
+   const away=!!(sun||wood||coast||jungle||race)
+   $('pauseStable').hidden=away||mystery.on||ui.home.open||panel.podium.open
+   $('pauseReturn').hidden=!away
+   settings.open();menu.showModal()
+  }
   if(reason==='blur'||reason==='hidden')hadLock=false
   if(document.pointerLockElement)document.exitPointerLock()
  }
@@ -218,6 +234,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  })
  $('quitQuest').onclick=()=>{mystery.leave();resume()}
  function placeAtMill(){
+  pair.tick(h,0)
   trail.reset();trail.next=3
   Object.assign(h,trail.recover());Object.assign(prev,h);view.reset();ui.reset()
  }
@@ -226,7 +243,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  mystery.restore()
  function visit(){
-  if(!coast&&!jungle&&!session.paused&&!race&&!loading&&!mystery.on&&!yard.active&&!ui.home.open&&!panel.podium.open)yard.open()
+  if(!sun&&!wood&&!coast&&!jungle&&!session.paused&&!race&&!loading&&!mystery.on&&!yard.active&&!ui.home.open&&!panel.podium.open)yard.open()
  }
  $('visit').onclick=visit
  const stages=new Map<number,Awaited<ReturnType<typeof track>>>(),crew=new T.Group()
@@ -234,11 +251,19 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  function prepareIndices(){
   return indices??=fieldIndices().catch(error=>{indices=undefined;throw error})
  }
+ let preparing:ReturnType<typeof field>|undefined,missedVisit=false
+ function prepareRiders(){
+  return preparing??=prepareIndices().then(data=>field(crew,asset,data)).then(rows=>group=rows).catch(error=>{
+   preparing=undefined
+   throw error
+  })
+ }
  const mounting=document.createElement('div')
  mounting.id='mounting';mounting.hidden=true;mounting.setAttribute('role','status')
  game.append(mounting)
  let loadId=0
  const map=atlas(game,store,(id,tour,post)=>{
+  if(sun||wood||coast||jungle)leaveWorld()
   if(race)leave()
   if(post===0||post===1){
    reset()
@@ -258,8 +283,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   else if(kind==='post')audio.cue('post')
   else if(kind==='sketch')audio.cue('sketch')
  })
+ if(!portalBuild)map.bindCatalog(previewWorld=>mountWorldCards(store,previewWorld))
  let jungle:Expedition|undefined,forest:ReturnType<typeof jungleWorld>|undefined
- const guidebook=portalBuild?undefined:guide(game,store,travelJungle,leaveJungle,()=>map.close(),i=>{
+ const guidebook=portalBuild?undefined:guide(game,store,()=>void travelJungle(),leaveJungle,()=>map.close(),i=>{
   if(!jungle)return
   if(i===-50&&jungle.wren.memory){
    const beside=jungle.wren.arrival
@@ -296,23 +322,108 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    j.checkpoint={x:h.x,z:h.z,yaw:h.yaw}
   }
   resetDeliveryView()
- },showMap)
+ },()=>showMap())
  function resetDeliveryView(){
   Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges();audio.cue('travel')
  }
  let coast:Voyage|undefined,bayWorld:ReturnType<typeof coastWorld>|undefined
+ let wood:GhostRoad|undefined,woods:ReturnType<typeof hollowWorld>|undefined
  const chart=portalBuild?undefined:seaChart(game,travelCoast,leaveCoast,()=>map.close(),placeCoast,coastAction,selectRide)
+ const pages=portalBuild?undefined:woodMap(game,enterWood,leaveWood,()=>map.close(),placeWood,side=>{
+  if(!wood||session.paused||map.book.open)return
+  audio.unlock();wood.choose(side);audio.cue('turn')
+ },()=>{
+  if(!wood||session.paused||map.book.open)return
+  audio.unlock();a.press('KeyH','touch');a.release('KeyH','touch')
+ })
+ let sun:SunRoad|undefined,desert:ReturnType<typeof sunWorld>|undefined
+ const hours=portalBuild?undefined:sunChart(game,enterSun,leaveSun,()=>map.close(),placeSun,()=>{
+  if(!sun||session.paused||map.book.open)return
+  audio.unlock();a.press('KeyH','touch');a.release('KeyH','touch')
+ },guest=>{
+  if(!sun||session.paused||map.book.open||!sun.seat(h,guest))return
+  audio.unlock();audio.chime(0,true,1.16,2)
+ },()=>!!sun&&!session.paused&&!map.book.open)
+ function placeSun(i:number){
+  if(!sun)return
+  const {x,z,yaw}=sun.reset(i),support=sun.track.sampleSupport(x,z)
+  Object.assign(h,horse(x,z,yaw),{breed:store.p.mount,y:support.height,surface:support.material,jungle:sun.track})
+  Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges()
+ }
+ function leaveWorld(){
+  if(sun)leaveSun()
+  if(wood)leaveWood()
+  if(coast)leaveCoast()
+  if(jungle)leaveJungle()
+  if(race)leave()
+  if(mystery.on)mystery.leave()
+ }
+ function enterSun(){
+  if(sun){if(map.book.open)map.close();return}
+  if(!guidebook||!hours||!mare||loading||session.paused||yard.active||ui.home.open||panel.podium.open)return
+  if(map.book.open)map.close()
+  leaveWorld()
+  audio.unlock();audio.cue('travel')
+  if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
+  sun=new SunRoad(store);desert=sunWorld(sun,asset)
+  Object.assign(returnPoint,h);desert.scene.add(mare.root)
+  guidebook.mode(true);hours.mode(true)
+  placeSun(sun.book.step?sun.book.step:-1)
+  applied=-1;changed()
+ }
+ function leaveSun(){
+  if(!sun||!desert||!mare)return
+  if(map.book.open)map.close()
+  scene.add(mare.root);dust.reset();dust.draw(scene,0);audio.stopCall()
+  Object.assign(h,returnPoint);Object.assign(prev,h)
+  hours!.mode(false);guidebook!.mode(false)
+  desert.dispose();sun=desert=undefined;applied=-1
+  clear();view.reset();ui.reset();audio.resetEdges();audio.cue('travel');changed()
+ }
+ function placeWood(post:number){
+  if(!wood)return
+  const {x,z,yaw}=wood.reset(post),support=wood.ground.sampleSupport(x,z)
+  Object.assign(h,horse(x,z,yaw),{breed:store.p.mount,y:support.height,surface:support.material,jungle:wood.ground})
+  Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges()
+ }
+ function enterWood(){
+  if(wood){if(map.book.open)map.close();return}
+  if(!guidebook||!pages||!mare||loading||session.paused||yard.active||ui.home.open||panel.podium.open)return
+  if(map.book.open)map.close()
+  leaveWorld()
+  audio.unlock();audio.cue('travel')
+  if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
+  const journey=new GhostRoad(store)
+  woods=hollowWorld(journey,asset);wood=journey
+  Object.assign(returnPoint,h);woods.scene.add(mare.root)
+  guidebook.mode(true);pages.mode(true)
+  placeWood(wood.book.seen?wood.book.step:-1)
+  applied=-1;changed()
+ }
+ function leaveWood(){
+  if(!wood||!woods||!mare)return
+  if(map.book.open)map.close()
+  scene.add(mare.root);dust.reset();dust.draw(scene,0);audio.stopCall()
+  Object.assign(h,returnPoint);Object.assign(prev,h)
+  pages!.mode(false);guidebook!.mode(false)
+  woods.dispose();woods=wood=undefined;applied=-1
+  clear();view.reset();ui.reset();audio.resetEdges();audio.cue('travel');changed()
+ }
  function placeCoast(post:number){
   if(!coast)return
-  coast.reset(post)
-  const {x,z,yaw}=coast.landing,{height,material}=coast.ground.sampleSupport(x,z)
+  if(post===-1){
+   if(coast.watch||store.p.sun?.step!==5)return
+   coast.free=true
+  }else coast.reset(post)
+  const {x,z,yaw}=post===-1?{x:14,z:-41,yaw:0}:coast.landing,{height,material}=coast.ground.sampleSupport(x,z)
   Object.assign(h,horse(x,z,yaw),{y:height,surface:material,breed:coast.mount,jungle:coast.ground})
   Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges()
  }
  function travelCoast(){
-  if(!guidebook||!chart||!mare||coast||jungle||loading||session.paused||yard.active||mystery.on||ui.home.open||panel.podium.open)return
+  if(coast){if(map.book.open)map.close();return}
+  if(!guidebook||!chart||!mare||loading||session.paused||yard.active||ui.home.open||panel.podium.open)return
   if(map.book.open)map.close()
-  if(race)leave()
+  leaveWorld()
   audio.unlock();audio.cue('travel')
   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
   const v=new Voyage(store)
@@ -355,7 +466,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     coast.watch.reply(h)
     void audio.neigh(3)
    }else showMap()
-  }else if(coast.inspectBoat(h)){
+  }else if(coast.atFort(h)||coast.inspectBoat(h)){
    chart.open(coast,h,true);map.open()
   }else if(coast.changeTide(h)){
    rebuildCoast(1);audio.chime(0,true)
@@ -369,10 +480,16 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   Object.assign(h,horse(at.x,at.z,yaw),{y:height,surface:material,breed:store.p.mount,jungle:jungle.ground})
   Object.assign(prev,h);view.reset();ui.reset();clear();dust.reset();audio.resetEdges()
  }
- async function travelJungle(){
-  if(!guidebook||!mare||coast||jungle||session.paused||loading||yard.active||mystery.on||ui.home.open||panel.podium.open)return
-  if(map.book.open)map.close()
+ const cupDesk=portalBuild?undefined:championship(store,id=>{
+  map.close()
   if(race)leave()
+  void enter(id,false,true)
+ },()=>void travelJungle(true))
+ async function travelJungle(visit=false){
+  if(jungle&&!visit){if(map.book.open)map.close();return}
+  if(!guidebook||!mare||session.paused||loading||yard.active||ui.home.open||panel.podium.open)return
+  if(map.book.open)map.close()
+  leaveWorld()
   audio.unlock();audio.cue('travel')
   if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}
   const request=++loadId
@@ -391,7 +508,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    forest=region;jungle=expedition
    Object.assign(returnPoint,h)
    region.scene.add(mare.root)
-   guidebook.mode(true);placeInJungle(jungleGate);applied=-1
+   guidebook.mode(true)
+   if(visit&&homecoming(store.p)){
+    const at=jungle.wren.arrival
+    jungle.checkpoint=at;placeInJungle(at,at.yaw)
+   }else placeInJungle(jungleGate)
+   applied=-1
   }catch(e){console.warn(e);ui.say('Jungle unavailable · Try again',4)}
   finally{loading=false;mounting.hidden=true;last=0;changed()}
  }
@@ -405,24 +527,35 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   jungle=forest=undefined;applied=-1
   clear();view.reset();ui.reset();audio.resetEdges();audio.cue('travel');changed()
  }
- function showMap(){
+ function showMap(showAll=false){
+  cupDesk?.refresh()
+  if(sun){
+   if(!session.paused&&!loading){hours!.open(sun,h);map.open(false,showAll)}
+   return
+  }
+  if(wood){
+   if(!session.paused&&!loading){pages!.open(wood,h);map.open(false,showAll)}
+   return
+  }
   if(coast){
-   if(!session.paused&&!loading){chart!.open(coast,h);map.open()}
+   if(!session.paused&&!loading){chart!.open(coast,h);map.open(false,showAll)}
    return
   }
   if(jungle){
-   if(!session.paused&&!loading){guidebook!.open(jungle,h);map.open()}
+   if(!session.paused&&!loading){guidebook!.open(jungle,h);map.open(false,showAll)}
    return
   }
-  if(!loading&&!session.paused&&!yard.active&&!mystery.on&&!ui.home.open&&!panel.podium.open&&(!race||race.tour))map.open()
+  if(!loading&&!session.paused&&!yard.active&&!mystery.on&&!ui.home.open&&!panel.podium.open&&(!race||race.tour))map.open(false,showAll)
  }
  if(guidebook)$('echoCall').onclick=()=>{
   if(!jungle||session.paused||map.book.open)return
   audio.unlock();a.press('KeyH','touch');a.release('KeyH','touch')
  }
- $('valleyMap').onclick=showMap
+ $('valleyMap').onclick=()=>showMap()
  $('trailExit').onclick=leave
- function launch(tour=false){
+ let pairedCue=false
+ function launch(tour=false,cup=false){
+  pairedCue=false
   changed()
   if(!stage||(!group&&!tour))return
   if(!race)Object.assign(returnPoint,h)
@@ -430,7 +563,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   trackside(false)
   if(!tour)audio.prepareCall()
   race=new Sprint(startSeed++,tour)
+  if(cup&&!tour&&store.p.cup?.heats.length===route)race.cupRival=store.p.cup.rival
   group?.reference(!tour&&store.p.book.ghost?store.p.book.traces[route]:'')
+  group?.returnRider()
   crew.visible=!tour;stage.scene.add(crew)
   map.mode(tour)
   raceDay=dayNumber();raceNumber=store.p.sequence+1
@@ -444,11 +579,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(!tour)audio.startTone(false)
   entry.blur()
  }
- async function enter(id=0,tour=false){
-  if(coast||jungle||yard.active||mystery.on||loading||race||!mare||session.paused||ui.home.open)return
+ async function enter(id=0,tour=false,cup=false){
+  if(sun||wood||coast||jungle)leaveWorld()
+  if(yard.active||mystery.on||loading||race||!mare||session.paused||ui.home.open)return
   audio.unlock()
   if(stages.has(id)&&(tour||group)){
-   selectCourse(id);stage=stages.get(id);launch(tour);return
+   selectCourse(id);stage=stages.get(id);launch(tour,cup);return
   }
   const request=++loadId
   performance.mark('grid-request')
@@ -464,9 +600,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    // both jobs before another course can replace the shared route table.
    async function prepareField(){
     if(tour||group)return
-    const data=await prepareIndices()
-    if(request!==loadId)return
-    group=await field(crew,asset,data)
+    await prepareRiders()
     if(request===loadId)await warmPrograms(renderer,crew,view.camera,scene)
    }
    const jobs=await Promise.allSettled([stages.get(id)??track(maps,prepareCourse(id)),prepareField()])
@@ -475,7 +609,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    stages.set(id,stage)
    if(jobs[1].status==='rejected')throw jobs[1].reason
    if(request!==loadId||session.paused||mystery.on||ui.home.open)return
-   launch(tour)
+   launch(tour,cup)
    performance.mark('grid-ready')
   }catch(error){
    console.warn(error);ui.say('Race unavailable  ·  Try again',4)
@@ -500,6 +634,17 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  $('resultJournal').onclick=()=>{leave();map.open(true)}
  function suggestRide(before:typeof store.p){
   const p=store.p,unlocked=p.owned.find(id=>!before.owned.includes(id))
+  $('again').textContent=race?.cupRival?'Single rematch':'Rematch ↻'
+  if(race?.cupRival&&p.cup&&cupDesk){
+   const c=p.cup,r=riders[c.rival],{you,them}=score(c),heat=c.heats.at(-1)!
+   $('nextTag').textContent='Three Silks  ·  '+headline(c)+'  ·  You '+you+' – '+them+' '+r.name
+   $('nextDetail').textContent=c.heats.length===3?r.name+' left a silk for '+p.names[heat.horse]+'.':
+    (heat.paired?'Paired ◆ · ':'')+(heat.place<heat.other?'“I saw your line. I’ll try it next time.”':'“Ride with me. I’ll show you the turn.”')+' — '+r.name
+   $('continueRace').textContent=c.heats.length===3?'Open your letter →':'Next · '+contracts.events[c.heats.length]+' →'
+   $('continueRace').onclick=()=>{leave();map.open();cupDesk.open()}
+   $('alternateRace').hidden=true
+   return
+  }
   const [missing=-1,alternative]=nextCourses(p.best)
   const goal=featured(),day=dayNumber(),rival=riders[goal.rival]
   const duel=p.book.duel<day
@@ -532,6 +677,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  $('assist').onchange=()=>{if(race){race.assisted=$<HTMLInputElement>('assist').checked;race.player.lane=race.player.d}}
  function reset(recover=false,guided=false){
   oak.reset();dust.reset();audio.resetEdges()
+  if(sun){placeSun(sun.below?recover?-3:-4:sun.replay?-2:recover?sun.book.step:-1);return}
+  if(wood){placeWood(wood.run?-2:recover?wood.book.step:-1);return}
   if(coast?.watch){selectRide(coast.watch.mode,recover);return}
   if(coast){placeCoast(recover?coast.book.post:0);return}
   if(jungle?.delivery.mode){
@@ -544,11 +691,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(mystery.on){mystery.recover();return}
   if(race){
    if(recover){race.recover();view.reset();clear();Object.assign(prev,h)}
-   else launch(race.tour)
+   else launch(race.tour,!!race.cupRival)
    return
   }
   if(!recover)store.change(p=>{p.ground='rise'})
   if(!recover||trail.complete){trail.reset();lookout.reset();recover=false}
+  pair.tick(h,0)
   const backAtRail=recover&&trail.stopped&&!session.paused
   Object.assign(h,recover?trail.recover(guided):horse());Object.assign(prev,h);view.reset()
   clear(false,backAtRail);ui.reset();effects.reset();if(recover)lookout.reset()
@@ -585,6 +733,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(choice==='homeStable')visit()
  }
  for(const id of ['homeAgain','homeMap','homeRace','homeStable'])$(id).onclick=()=>depart(id)
+ $('pauseAtlas').onclick=()=>{resume();showMap(true)}
+ $('pauseStable').onclick=()=>{resume();visit()}
+ $('pauseJournal').onclick=()=>{resume();map.open(true)}
+ $('pauseReturn').onclick=()=>{leaveWorld();resume()}
  $('steady').onclick=()=>{audio.unlock();audio.cue('saddle');reset(true,true)}
  $('rejoin').onclick=()=>{audio.unlock();audio.cue('saddle');reset(true)}
  $('recover').onclick=()=>{if(yard.active)yard.close();reset(true);resume()}
@@ -614,6 +766,11 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const settings=options(menu,store.p.access,audio,()=>recordSettings())
  for(const code of held)if(rideKeys.includes(mapped(code)))a.press(mapped(code))
  function recordSettings(){
+  if(check('assist').checked){
+   if(coast)coast.free=false
+   if(wood)wood.free=false
+   if(sun)sun.free=false
+  }
   store.change(p=>{
    p.access=structuredClone(settings.value)
    p.settings={mute:audio.muted,comfort:view.comfort,camera:view.mode,quality:quality.value,zoom:view.zoom,
@@ -666,12 +823,13 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    return
   }
   if(session.paused)return
+  if(sun&&hours&&/^Digit[1-4]$/.test(code)&&!e.repeat&&hours.pick(Number(code.slice(-1))-1))return
   if(race?.tour&&map.near&&code==='KeyE'){if(!e.repeat)map.collect();return}
   if(!portalBuild&&code==='KeyJ'&&!e.repeat&&!race){if(jungle)leaveJungle();else void travelJungle();return}
   if(coast&&code==='KeyE'&&chart?.action(coast,h)){
    e.preventDefault();if(!e.repeat)coastAction();return
   }
-  if(!coast&&!jungle&&!loading&&!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
+  if(!sun&&!wood&&!coast&&!jungle&&!loading&&!race&&code==='KeyN'&&!e.repeat&&!mystery.on){mystery.begin();return}
   if(mystery.on&&(code==='KeyQ'||code==='KeyE'&&mystery.action)){
    e.preventDefault();if(!e.repeat)mystery.perform(code==='KeyQ');return
   }
@@ -769,7 +927,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(race.player.delay===84)dust.reset()
    dust.burst(h,race.events[0],rideTime(1))
    if(t%60===0&&t<=0)audio.startTone(t===0)
-   if(t===46&&!race.tour&&route===featured(raceDay).course&&store.p.book.duel<raceDay)panel.message('Today · Beat '+riders[featured(raceDay).rival].name,t)
+   if(race.cupRival&&race.pairedTicks===togetherTicks&&!pairedCue){
+    pairedCue=true;audio.cue('waxSeal');panel.message('◆ Paired with '+riders[race.cupRival].mount,t)
+   }
+   if(t===46&&!race.cupRival&&!race.tour&&route===featured(raceDay).course&&store.p.book.duel<raceDay)panel.message('Today · Beat '+riders[featured(raceDay).rival].name,t)
    if(t===1&&race.call.strong&&!flyTriggered){flyTriggered=true;audio.cue('fly')}
    if(laps>1&&!hadLapBell&&race.player.s>=lap){hadLapBell=true;audio.cue('finalLap')}
    if(race.player.splits.length>lastSplitCount){
@@ -800,6 +961,52 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     if(hit.type==='brush')panel.message('Clipped  ·  '+hit.foot,t)
    }
    if(race.player.delay===84){view.reset();Object.assign(prev,h);audio.resetEdges()}
+   return
+  }
+  if(sun){
+   sun.guide(h,command)
+   stepHorse(h,command,sun.track,events)
+   dust.burst(h,events,rideTime(1))
+   for(const e of events)audio.event(e,h,view.yaw)
+   events.length=0
+   if(command.neigh)void audio.neigh(h.breed)
+   sun.tick(h,!!command.neigh)
+   if(sun.below){
+    const r=sun.below
+    if(r.signal==='note')audio.chime((r.chime-1)*.63,false,[.74,1,1.35][r.chime])
+    if(r.signal==='miss')audio.cue('turn')
+    if(r.signal==='clear')audio.cue('split')
+    if(r.signal==='release'||r.signal==='finish'||r.signal==='gift')audio.chime(0,true,r.signal==='gift'?1.34:.87,2)
+    r.signal=''
+    return
+   }
+   switch(sun.signal){
+    case 'early':audio.cue('turn');break
+    case 'herd':audio.chime(.72,false,.68);break
+    case 'shade':audio.courier('brass',h,{x:sun.goal.x,z:-sun.goal.s-5},view.yaw);break
+    case 'mark':audio.chime(sun.goal.side*.68,false,.82);break
+    case 'open':case 'friend':audio.chime(0,true,.76+sun.book.step*.13,2);break
+    case 'answer':audio.courier('answer',h,{x:h.x+2.7,z:-sun.friend},view.yaw);break
+    case 'reply':audio.chime(.24,true,.81+.17*sun.replies,2);break
+    case 'letter':audio.cue('quill');break
+   }
+   return
+  }
+  if(wood){
+   wood.guide(h,command)
+   stepHorse(h,command,wood.ground,events)
+   dust.burst(h,events,rideTime(1))
+   for(const e of events)audio.event(e,h,view.yaw)
+   events.length=0
+   if(command.neigh)void audio.neigh(h.breed)
+   wood.tick(h,prev,!!command.neigh)
+   if(wood.cue==='finish')audio.finish(wood.run!.score<=wood.run!.target?1:2,false)
+   if(wood.cue==='fault'||wood.cue==='lost')audio.cue('turn')
+   if(wood.cue==='mirror')audio.chime(wood.fork===1?.65:-.65,false,.72,1)
+   if(wood.cue==='gate'||wood.cue==='home')audio.chime(0,true,.68+wood.book.step*.09,2)
+   if(wood.cue==='scrap')audio.cue('quill')
+   if(wood.cue==='answer')audio.courier('answer',h,{x:1,z:-996},view.yaw)
+   if(h.tick%750===342)audio.courier('brass',h,{x:h.x+Math.sin(h.tick)*9,z:h.z-19},view.yaw)
    return
   }
   if(coast){
@@ -881,6 +1088,20 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(lookout.update(h,view.yaw)&&!oak.caption&&oak.age>5)audio.chime()
    if(oak.hold)h.listen=-Math.min(1,oak.hold/24)
   }
+  const companion=portalBuild||mystery.on||trail.leg<6?0:store.p.cup?.wear??0
+  if(!companion)missedVisit=false
+  if(companion&&!group&&!preparing&&!missedVisit)void prepareRiders().catch(()=>{
+   missedVisit=true;ui.say('Riding solo · Could not load your companion')
+  })
+  if(pair.tick(h,group?companion:0)){
+   const r=riders[pair.id]
+   ui.say(r.name+' · “Come on, '+store.p.names[store.p.mount]+'. Last stretch together.”')
+   audio.courier('greet',h,pair.body,view.yaw)
+  }
+  if(pair.id&&pair.events.length&&Math.hypot(h.x-pair.body.x,h.z-pair.body.z)<32){
+   for(const event of pair.events)audio.rival(h,pair.body,event,view.yaw)
+   dust.burst(pair.body,pair.events,rideTime(1),true)
+  }
   const beforeTrail=store.p,lastStage=trail.next
   const milestone=mystery.on?'':trail.advance(h,prev)
   if(lastStage!==trail.next||trail.complete){
@@ -889,6 +1110,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     bond(p,trail.complete?5:lastStage)
     if(!mystery.on&&trail.next===3){p.ground='mill';p.posts|=2}
     if(!mystery.on&&trail.complete){
+     if(p.cup&&pair.id&&pair.together)p.cup.homes|=bit(pair.id)
      p.ground='rise';p.book.home++;p.book.trail=Math.max(p.book.trail,trail.clean)
      stamp(p)
     }
@@ -926,7 +1148,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    $('trailPrize').textContent=ribbonNews(beforeTrail,p)||'Best trail · '+p.book.trail+' / 8 clean'
    $('homeStable').textContent=tier===ranks.length-1?'See tack':'Stable'
    $('tomorrowRide').textContent=store.warning||'Tomorrow (UTC) · '+riders[next.rival].name+' at '+contracts.events[next.course]
-   $('homeNext').textContent=store.p.owned.includes(1)?'Five rivals await at Red Sail. Open the valley map for today’s duel.':'Finish your first race in any place to unlock Alba, the Royal White.'
+   const invitation=portalBuild?'Five rivals await at Red Sail. Open the valley map for today’s duel.':'Valley map · Three races, one rival. Ride for the Three Silks Cup.'
+   $('homeNext').textContent=p.owned.includes(1)?invitation:'Finish your first race in any place to unlock Alba, the Royal White.'
+   if(pair.id&&pair.together){
+    const r=riders[pair.id]
+    $('homeNext').textContent=r.name+' walks '+r.mount+' in beside '+p.names[p.mount]+'. “Same time, whenever you’re ready.”'
+   }
    $('destination').textContent='Stable Rise'
    audio.finish(1,true)
    audio.setMute(audio.muted,true,true)
@@ -934,7 +1161,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   if(debug&&h.tick%6===0)samples.push([h.tick,h.x,h.z,h.speed,h.gait,h.stamina,h.y,h.surface,{...command}])
  }
- const diagnostics={get coast(){return coast},get bayWorld(){return bayWorld},get jungle(){return jungle},get forest(){return forest},store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
+ const diagnostics={get sun(){return sun},get wood(){return wood},get woods(){return woods},get coast(){return coast},get bayWorld(){return bayWorld},get jungle(){return jungle},get forest(){return forest},store,yard,mystery,silks,get race(){return race},get stage(){return stage},get group(){return group},setSeed:(seed:number)=>{startSeed=seed},environment,asset,lookout,mare,pair,company:()=>mount(scene,asset,false),frame,trail,h,record,samples,intervals:[] as number[],clock,view,renderer,audio,session,frames:0,ms:0}
  if(debug)Object.assign(window,{rideReview:diagnostics})
  // Teach only the immediate action. Hazard cues and active messages have priority.
  function guidance(){
@@ -944,7 +1171,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(!trail.next&&h.distance<38)return 'Nell’s sketch · Pass the pool on the right'
   }
   if(mystery.on||trail.next||h.distance>38)return ''
-  const {book,sequence,seals}=store.p
+  const {book,sequence,seals,cup}=store.p
+  if(!portalBuild&&h.distance<1){
+   if(homecoming(store.p)&&cup?.returnHorse===undefined)return 'Three Silks Cup · A letter from Saltwind in the Valley map'
+   if(cup&&cup.heats.length<3)return 'Valley map · '+riders[cup.rival].name+' is waiting at '+contracts.events[cup.heats.length]
+   if(!cup&&sequence)return 'Valley map · Choose your rival for the Three Silks Cup'
+  }
   if(book.days||sequence||seals.length){
    if(h.distance>1)return ''
    const next=featured()
@@ -980,6 +1212,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    stage.update(view.camera.position,race.player.s,time,!renderer.shadowMap.enabled)
    if(!race.tour)group?.draw(race,alpha,!renderer.shadowMap.enabled,view.mode===2||frame.rear?view.camera:undefined)
    panel.update(race,duck=>audio.signal(duck))
+  }else if(sun&&desert){
+   desert.draw(frame,time,quality.value==='safe',!!view.comfort)
+   hours!.draw(sun,h)
+  }else if(wood&&woods){
+   woods.draw(frame,time,quality.value==='safe')
+   pages!.draw(wood,h)
   }else if(coast&&bayWorld){
    if(!view.comfort&&view.mode!==2&&!frame.rear){
     const lift=Math.max(0,Math.min(1,(-frame.z-504)/70,(648+frame.z)/46))
@@ -1001,6 +1239,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     warmed=true
     void prepareIndices().catch(()=>{}) // A race request will retry if the network recovers.
    }
+   group?.home(scene,pair,frame,alpha,time,view.camera,quality.value==='safe')
    environment.draw(view.camera.position,time,quality.value,renderer.shadowMap.enabled)
    effects.update(frame,time)
    if(!portalBuild&&store.p.coast?.lit!==undefined){
@@ -1014,7 +1253,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(mystery.on)mystery.draw(view.camera.position,elapsed)
   }
   if(applied!==store.p.revision){
-   applied=store.p.revision;dress?.(store.p,coast?.mount,undefined,undefined,!!jungle&&jungle.book.phantom&&unlocked(jungle.book.done));yard.warning()
+   applied=store.p.revision;dress?.(store.p,coast?.mount,undefined,undefined,!!jungle&&jungle.book.phantom&&unlocked(jungle.book.done),!!wood?.book.coat);yard.warning()
   }
   $('visit').hidden=mystery.on||!!race
   const chase=view.mode===2&&!frame.rear,external=chase||!!frame.rear
@@ -1029,7 +1268,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   }
   effects3p?.(frame,chase,!view.comfort&&quality.value!=='safe',view.yaw)
   audio.update(h,view.mode,view.yaw)
-  const activeScene=bayWorld?bayWorld.scene:forest?forest.scene:race&&stage?stage.scene:mystery.river?mystery.scene!:scene
+  const activeScene=desert?desert.scene:woods?woods.scene:bayWorld?bayWorld.scene:forest?forest.scene:race&&stage?stage.scene:mystery.river?mystery.scene!:scene
   dust.draw(activeScene,time)
   if(first)performance.mark("render-start")
   renderer.render(activeScene,view.camera)
@@ -1039,6 +1278,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    store.change(p=>{
     if(!settle(p,raceNumber,route,result.place,result.ticks))return false
     recordRace(p,route,result,raceDay)
+    if(race!.cupRival)postHeat(p,route,result,race!.pairedTicks===togetherTicks)
     if(!old.best[route]||result.ticks<old.best[route])p.book.traces[route]=race!.trace.encode()
     if(route===contracts.challenge.event&&result.order.indexOf(0)<result.order.indexOf(contracts.challenge.rival))p.challenge=true
    })

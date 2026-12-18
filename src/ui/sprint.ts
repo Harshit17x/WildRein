@@ -1,3 +1,4 @@
+import {matchPace,togetherTicks} from '../progress/cup.ts'
 import './sprint.css'
 import {animateLaurel,FRAMES,playOnce} from './motion.ts'
 import {CaptionFeed} from './caption.ts'
@@ -77,8 +78,8 @@ export function sprintHud(game:HTMLElement){
    game.classList.toggle('rearing',!!h.rear)
   }
   if(t>0&&t<=12&&r.call.strong&&alert!=='Flying start')message('Flying start',t)
-  const ahead=r.order[r.place-2],other=ahead??r.order[1]
-  const inFront=!!ahead
+  const ahead=r.order[r.place-2],other=r.cupRival?r.pack[r.cupRival]:ahead??r.order[1]
+  const inFront=other.s>e.s
   const next=anchors.slice(1).find(a=>a.s>e.s)??anchors.at(-1)!
   const final=e.s>finish-155
   set('leg',final?'Home straight':next.name+'  ·  '+Math.max(0,Math.ceil(next.s-e.s))+' m')
@@ -87,14 +88,23 @@ export function sprintHud(game:HTMLElement){
   if(nextPlace!==lastPlace){lastPlace=nextPlace;set('place',nextPlace);if(nextPlace!=='◇')playOnce($('place'),FRAMES.place,185)}
   $('place').nextElementSibling!.textContent=r.tour?'':' / 6'
   $('progress').style.transform='scaleX('+Math.max(0,Math.min(1,e.s/finish))+')'
-  const margin=Math.abs(other.s-e.s)
+  const margin=r.cupRival?Math.hypot(h.x-other.h.x,h.z-other.h.z):Math.abs(other.s-e.s)
   const otherName=riders[other.id].name
   $('pursuit').style.borderColor=t<until||t<1?'':colours[other.id]
   if(e.splits.length>split){
    split=e.splits.length
    if(split>1&&t-e.splits.at(-1)!<30)message(anchors[split-1].name+'  ·  '+stopwatch(e.splits[split-1]),t)
   }
-  set('pursuit',r.tour?contracts.events[route]+'  ·  Trail ride':t<1?contracts.events[route]+'   ·   '+(finish/1000).toFixed(2)+' km':t<until?alert:otherName+'   '+(margin<.85?'alongside':(Math.round(margin*10)/10)+' m '+(inFront?'ahead':'behind')))
+  let pursuit=otherName+'   '+(margin<.85?'alongside':(Math.round(margin*10)/10)+' m '+(inFront?'ahead':'behind'))
+  if(r.cupRival){
+   if(isFinite(other.time))pursuit=otherName+' finished'
+   else if(e.s<80)pursuit+=' · Pair in '+Math.ceil(80-e.s)+' m'
+   else if(r.pairedTicks===togetherTicks)pursuit+=' · ◆ Paired'
+   else pursuit+=(matchPace(r)?' · ◆ ':' · ◇ ')+(Math.floor(r.pairedTicks/6)/10).toFixed(1)+'/4 s'
+  }
+  if(t<until)pursuit=alert
+  if(t<1)pursuit=r.cupRival?'Silk '+(route+1)+'/3  ·  '+otherName+' & '+riders[other.id].mount:contracts.events[route]+'   ·   '+(finish/1000).toFixed(2)+' km'
+  set('pursuit',r.tour?contracts.events[route]+'  ·  Trail ride':pursuit)
   const gap=r.paceGap
   set('paceGap',gap===undefined?'':Math.abs(gap)<.5?'PB · Level':'You’re '+Math.round(Math.abs(gap))+' m '+(gap>0?'behind':'ahead of')+' PB')
   const releaseText=r.tour?'':e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':''

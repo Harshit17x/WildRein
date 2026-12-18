@@ -1,10 +1,17 @@
-#settings[open]{display:flex;flex-direction:column;width:min(510px,96vw);height:min(710px,96dvh);border-top:4px solid var(--gold);overflow:hidden;padding:22px 26px}
-#settings h1{font-size:32px;margin:3px 0 12px}
-#settingsBody{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:0 10px 6px 3px;scrollbar-color:#c9b17f #102920}
-#settings label{min-height:42px;padding:6px 0}
+#settings[open]{display:flex;flex-direction:column;width:min(510px,96vw);height:min(710px,96dvh);border-top:4px solid var(--gold);overflow:hidden;padding:14px 22px}
+#settings h1{font-size:28px;margin:0 0 6px}
+#settingsBody{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:0 10px 4px 3px;scrollbar-color:#c9b17f #102920}
+#settings label{min-height:34px;padding:2px 0}
+#settings p{margin:6px 0}
 #settings select{border:1px solid #fff4;border-radius:5px;max-width:53%}
-#settings footer{padding-top:10px;border-top:1px solid #ebddbc44}
-#pages{display:flex;border-radius:6px;gap:3px;padding:4px;background:#0b231f;margin-bottom:6px}
+#settings footer{padding-top:8px;border-top:1px solid #ebddbc44}
+#pauseQuick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 5px}
+#pauseQuick button{flex:1 1 auto;min-height:32px;padding:4px 10px;border-radius:7px;background:#1b3e37;border:1px solid #f0ca8666;color:#fff2ce;font-size:13px;font-weight:700;text-align:center}
+#pauseQuick button:hover{background:#28554b;border-color:#ffdf94}
+#pauseQuick #pauseAtlas{background:linear-gradient(155deg,#2a5e50,#163832);border-color:#ffe09b88}
+#pauseQuick #pauseReturn{color:#ffcab3;border-color:#ff9e7d66}
+#pauseQuick button[hidden]{display:none}
+#pages{display:flex;border-radius:6px;gap:3px;padding:3px;background:#0b231f;margin-bottom:5px}
 #pages button,#keyList button,#defaultKeys{border-radius:4px;background:#ffffff0a;font-weight:600;padding:9px 4px;font-size:14px}
 #pages button{flex:1}
 #pages button:hover,#keyList button:hover,#defaultKeys:hover{background:#ffffff24}
@@ -16,7 +23,7 @@
 #keyStatus{position:sticky;top:0;padding:8px;background:#102b28;color:#ffdfa1;border-left:3px solid var(--gold)}
 #resolution{color:#e9ce9b;font-size:13px;text-align:right}
 #settings :focus-visible{outline:2px solid #fff;outline-offset:-2px}
-#settings #recover,#settings #free{padding:10px;border:1px solid #fff3;border-radius:5px;margin:4px 0}
+#settings #recover,#settings #free{padding:7px 10px;border:1px solid #fff3;border-radius:5px;margin:3px 0}
 .mirror #touch,.mirror #touch button{transform:scaleX(-1)}
 
 .quiet #listen,.quiet #soundText{display:none}
@@ -32,7 +39,7 @@
  #settings footer button{padding:9px}
  #settings label{padding:5px 0;min-height:39px}
  #ridePage:not([hidden]),#soundPage:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-items:center}
- #settings p,#resolution,#quitQuest{grid-column:1/-1}
+ #settings p,#resolution,#quitQuest,#pauseQuick{grid-column:1/-1}
  #settings p{margin:5px 0}
  #settings label{font-size:14px}
  #fov{min-width:55px;width:40%}

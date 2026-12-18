@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {courier} from './nell.ts'
 import {Batch} from '../view/geometry.ts'
 import {mount} from '../view/horse.ts'
 import {glow} from './gorge.ts'
@@ -179,6 +180,7 @@ export function mailArt(scene:T.Scene,j:Expedition,map:T.Texture,asset:Asset){
 }
 
 export function mailStops(scene:T.Scene,j:Expedition,map:T.Texture){
+ const nell=courier(scene,j.wren,map)
  const flags=[44,84,clearing+3,218,280,340,scarf,497,587,658,721,788,854,911,home]
   .map((s,i)=>post(scene,j,map,s,s===scarf||s===home||i%2===1?-3.97:3.97))
  const trough=postRoad(home+1.15,-1.95),y=land(trough.x,trough.z)
@@ -199,6 +201,7 @@ export function mailStops(scene:T.Scene,j:Expedition,map:T.Texture){
  group.add(lamp)
  lamp.position.set(0,2.65,0)
  return (h:RideState,t:number,safe:boolean)=>{
+  nell(t)
   for(const flag of flags)flag(h,t)
   group.visible=distance(h,trough)<94
   const wave=t*1.3%1

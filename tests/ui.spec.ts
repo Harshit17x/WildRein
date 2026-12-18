@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test'
+import {pathToFileURL} from 'node:url'
 
 test('desktop 907x510, compact 821x462 115% HUD, fonts, key remapping and ready cue',async({page})=>{
  await page.setViewportSize({width:907,height:510})
@@ -234,7 +235,7 @@ test('Stable Rise: preview vs equipped, 18-char names, Pass 01 bond stitch, Pass
  await page.locator('[data-suit="1"]').click()
  await page.locator('[data-dye="2"]').click()
  await page.locator('#tailor').click()
- await expect(page.locator('#sNotice')).toContainText('Tack and cuffs fitted')
+ await expect(page.locator('#sNotice')).toContainText('Set saved for Meadowsweet-Runner.')
  await page.screenshot({path:'.cache/qa/ui-stable-tack.png'})
 
  await page.locator('[data-tab="2"]').click()
@@ -353,4 +354,178 @@ test('Third Bell listening note, Valley Map Explore vs Millwheel, Pause, and Pas
  await expect(page.locator('#resultBadge .wr-laurel')).toHaveCount(1)
  await expect(page.locator('#finishTime')).toBeVisible()
  await page.screenshot({path:'.cache/qa/ui-podium-1st.png'})
+})
+
+test('World Atlas workflow, live vistas, category filters, Pause shortcuts, and cross-world travel',async({page})=>{
+ test.setTimeout(90000)
+ const errors:string[]=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
+ const standaloneUrl=pathToFileURL('output/Wildrein-Forgotten-Jungle.html').href+'?review'
+ await page.setViewportSize({width:1280,height:720})
+ await page.context().setOffline(true)
+ await page.goto(standaloneUrl)
+ await page.locator('canvas[aria-label]').waitFor()
+
+ // Desktop HUD alignment: Forgotten Jungle matches Stable & Valley Map bridle-strap geometry
+ const hudBoxes=await page.evaluate(()=>({
+  visit:document.getElementById('visit')!.getBoundingClientRect(),
+  map:document.getElementById('valleyMap')!.getBoundingClientRect(),
+  jungle:document.getElementById('jungleRide')!.getBoundingClientRect(),
+  jungleTextFit:document.querySelector('#jungleRide span')!.scrollWidth<=document.querySelector('#jungleRide span')!.clientWidth+1
+ }))
+ expect(Math.abs(hudBoxes.visit.width-hudBoxes.jungle.width)).toBeLessThanOrEqual(2)
+ expect(Math.abs(hudBoxes.visit.height-hudBoxes.jungle.height)).toBeLessThanOrEqual(2)
+ expect(Math.abs(hudBoxes.visit.x-hudBoxes.jungle.x)).toBeLessThanOrEqual(2)
+ expect(hudBoxes.jungleTextFit).toBe(true)
+ await page.screenshot({path:'.cache/qa/ui-hud-aligned.png'})
+
+ // Open World Atlas & verify categorization + filter tabs
+ await page.locator('#valleyMap').click()
+ await expect(page.locator('#atlas')).toBeVisible()
+ await expect(page.locator('#racesGroup')).toBeVisible()
+ await expect(page.locator('#storiesGroup')).toBeVisible()
+
+ await page.locator('#worldFilters [data-filter="race"]').click()
+ await expect(page.locator('#racesGroup')).toBeVisible()
+ await expect(page.locator('#storiesGroup')).toBeHidden()
+
+ await page.locator('#worldFilters [data-filter="story"]').click()
+ await expect(page.locator('#racesGroup')).toBeHidden()
+ await expect(page.locator('#storiesGroup')).toBeVisible()
+
+ await page.locator('#worldFilters [data-filter="all"]').click()
+ await expect(page.locator('#racesGroup')).toBeVisible()
+ await expect(page.locator('#storiesGroup')).toBeVisible()
+
+ // Preview every expansion world & sub-mode vista cleanly offline
+ const checkImg=async()=>page.locator('#vistaImg').evaluate((img:HTMLImageElement)=>({ok:img.complete&&img.naturalWidth>400,src:img.src}))
+
+ await page.locator('[data-world="cup"] .courseThumb').click()
+ await expect(page.locator('#vistaName')).toHaveText('Three Silks Cup')
+ await expect(page.locator('#vistaType')).toContainText('Championship')
+ const cupImg=await checkImg()
+ expect(cupImg.ok).toBe(true)
+ await page.screenshot({path:'.cache/qa/ui-atlas-cup.png'})
+
+ // Test Championship view opened from Cup card & return
+ await page.locator('#vistaActions button').first().click()
+ await expect(page.locator('#atlas')).toHaveClass(/cupOpen/)
+ await page.getByRole('button',{name:/All maps & worlds/}).click()
+ await expect(page.locator('#atlas')).not.toHaveClass(/cupOpen/)
+
+ // Forgotten Jungle + Nia sub-mode switch
+ await page.locator('[data-world="jungle"] .courseThumb').click()
+ await expect(page.locator('#vistaName')).toHaveText('The Forgotten Jungle')
+ await expect(page.locator('#vistaType')).toContainText('Story')
+ const jungleImg=await checkImg()
+ expect(jungleImg.ok).toBe(true)
+ expect(jungleImg.src).not.toBe(cupImg.src)
+ await page.screenshot({path:'.cache/qa/ui-atlas-jungle.png'})
+ await page.locator('#vistaSubs button').nth(1).click()
+ await expect.poll(async()=>(await checkImg()).src).not.toBe(jungleImg.src)
+ expect((await checkImg()).ok).toBe(true)
+
+ // Corsair's Paradise + Beacon Run + The Sounding Road sub-modes
+ await page.locator('[data-world="coast"] .courseThumb').click()
+ await expect(page.locator('#vistaName')).toHaveText(/Corsair/)
+ const coastImg=await checkImg()
+ expect(coastImg.ok).toBe(true)
+ await page.screenshot({path:'.cache/qa/ui-atlas-coast.png'})
+ await page.locator('#vistaSubs button').nth(1).click()
+ const beaconImg=await checkImg()
+ expect(beaconImg.ok&&beaconImg.src!==coastImg.src).toBe(true)
+ await page.locator('#vistaSubs button').nth(2).click()
+ const bellsImg=await checkImg()
+ expect(bellsImg.ok&&bellsImg.src!==beaconImg.src).toBe(true)
+
+ // Hollowwood
+ await page.locator('[data-world="hollow"] .courseThumb').click()
+ await expect(page.locator('#vistaName')).toHaveText('Hollowwood')
+ const hollowImg=await checkImg()
+ expect(hollowImg.ok&&hollowImg.src!==bellsImg.src).toBe(true)
+ await page.screenshot({path:'.cache/qa/ui-atlas-hollow.png'})
+
+ // Kingdom of the Lost Sun + The Rain Below sub-mode
+ await page.locator('[data-world="sun"] .courseThumb').click()
+ await expect(page.locator('#vistaName')).toHaveText(/Lost Sun/)
+ const sunImg=await checkImg()
+ expect(sunImg.ok&&sunImg.src!==hollowImg.src).toBe(true)
+ await page.screenshot({path:'.cache/qa/ui-atlas-sun.png'})
+ await page.locator('#vistaSubs button').nth(1).click()
+ const rainImg=await checkImg()
+ expect(rainImg.ok&&rainImg.src!==sunImg.src).toBe(true)
+
+ await page.locator('#fold').click()
+
+ // Pause Options Navigation Hub (#pauseQuick)
+ await page.keyboard.press('p')
+ await expect(page.locator('#settings')).toBeVisible()
+ await page.locator('#pauseQuick').waitFor()
+ await expect(page.locator('#pauseReturn')).toBeHidden()
+ expect(await page.evaluate(()=>{const b=document.getElementById('settingsBody')!;return b.scrollHeight<=b.clientHeight+2})).toBe(true)
+ await page.screenshot({path:'.cache/qa/ui-pause.png'})
+
+ await page.locator('#pauseAtlas').click()
+ await expect(page.locator('#atlas')).toBeVisible()
+ await page.locator('#fold').click()
+
+ await page.keyboard.press('p')
+ await page.locator('#pauseJournal').click()
+ await expect(page.locator('#atlas')).toHaveClass(/reading/)
+ await page.locator('#fold').click()
+
+ await page.keyboard.press('p')
+ await page.locator('#pauseStable').click()
+ await expect(page.locator('#barn')).toBeVisible()
+ await page.keyboard.press('Escape')
+
+ // Cross-world travel directly from Forgotten Jungle -> Coast -> Hollowwood -> Lost Sun -> Pause Return to Valley
+ await page.locator('#valleyMap').click()
+ await page.locator('#jungleTravel').click()
+ await expect(page.locator('#game')).toHaveClass(/jungle/,{timeout:18000})
+ await page.keyboard.press('v')
+ await expect(page.locator('#fieldNotes')).toBeVisible()
+ expect(await page.locator('#fieldNotes .regionBanner img').evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>400)).toBe(true)
+ await page.screenshot({path:'.cache/qa/ui-jungle-notes.png'})
+
+ // Switch directly from Jungle's map -> All worlds -> Corsair's Paradise without manual exit
+ await page.locator('#modeAtlasBtn').click()
+ await expect(page.locator('#atlas')).toHaveClass(/browsingAll/)
+ await page.locator('#coastTravel').click()
+ await expect(page.locator('#game')).toHaveClass(/coasting/,{timeout:18000})
+ await page.keyboard.press('v')
+ await expect(page.locator('#seaChart')).toBeVisible()
+ expect(await page.locator('#seaChart .regionBanner img').evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>400)).toBe(true)
+ await page.screenshot({path:'.cache/qa/ui-coast-chart.png'})
+
+ // Switch directly from Coast -> Hollowwood -> Lost Sun
+ await page.locator('#modeAtlasBtn').click()
+ await page.locator('#woodTravel').click()
+ await page.keyboard.press('v')
+ await expect(page.locator('#woodMap')).toBeVisible()
+ expect(await page.locator('#woodMap .regionBanner img').evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>400)).toBe(true)
+
+ await page.locator('#modeAtlasBtn').click()
+ await page.locator('#sunTravel').click()
+ await page.keyboard.press('v')
+ await expect(page.locator('#sunMap')).toBeVisible()
+ expect(await page.locator('#sunVistaImg').evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>400)).toBe(true)
+ await page.locator('#fold').click()
+
+ // Return to Emerald Valley via Pause #pauseReturn
+ await page.keyboard.press('p')
+ await expect(page.locator('#pauseReturn')).toBeVisible()
+ await page.locator('#pauseReturn').click()
+ await expect(page.locator('#valleyMap')).toBeVisible()
+ await expect(page.locator('#visit')).toBeVisible()
+
+ // Touch layout World Atlas check (800x450)
+ await page.setViewportSize({width:800,height:450})
+ await page.locator('#valleyMap').click()
+ await expect(page.locator('#vistaImg')).toBeVisible()
+ await expect(page.locator('#worldCards')).toBeVisible()
+ await page.screenshot({path:'.cache/qa/ui-atlas-touch.png'})
+
+ expect(errors).toEqual([])
 })

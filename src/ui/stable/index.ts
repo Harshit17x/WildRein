@@ -134,6 +134,17 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
    contracts.finds.map(s=>'<div class="split"><span>'+s.name+'</span><strong>'+(p.seals.includes(s.id)?s.token:'Undiscovered')+'</strong></div>').join('')+
    '<h3>Valley records</h3>'+contracts.events.map((n,i)=>'<div class="split"><span>'+n+'</span><strong>'+(p.best[i]?stopwatch(p.best[i])+' · #'+p.medals[i]:'Open')+'</strong></div>').join('')+
    '<p>'+(p.challenge?'Mara defeated · Violet pennant':'Beat Mara on Two Banks for a pennant')+'</p><p>Visit new places and clear obstacles both ways to earn bond marks with each horse. Each new seal pays 40 XP and 20 gold.</p>'
+   if(p.wood?.partner!==undefined){
+    const entry=document.createElement('p')
+    entry.textContent='Saint Orra’s · '+p.names[p.wood.partner]+' answered the old post rider.'+(p.wood.waited?' We waited for the little one.':'')+' Nell has a name to engrave on the empty bell. Morrow.'
+    body.prepend(entry)
+   }
+   if(p.cup?.runs){
+    const c=p.cup,entry=document.createElement('p')
+    entry.textContent='Three Silks · '+p.names[c.first!]+' carried the first silk home. '+c.wins+' won · '+c.ties+' shared · '+c.runs+' finished. '+
+     (c.returnHorse===undefined?'Your letters and silks are in the Valley map.':p.names[c.returnHorse]+' heard those boots with Wren. Nell wrote “Hollowwood” on the back of the map.')
+    body.prepend(entry)
+   }
    if(p.coast?.bells===5){
     const entry=document.createElement('p')
     entry.textContent=p.names[3]+(p.coast.heard?' called into the cove. A mare answered twice. Kit left a second halter beside Wren’s.':' found a green halter at the listening pool. Return to the cove and call across the water.')

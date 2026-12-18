@@ -12,3 +12,4 @@ assets-src/mustang/surface.*
 .env
 .env.*
 *.pem
+output/P09/

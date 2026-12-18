@@ -1,0 +1,24 @@
+#game:not(.hollow) #woodMap,#game.hollow #chart,#game #woodChoice[hidden],#game #woodCall[hidden],#game #woodMap [hidden],#game #atlas:is(.browsingAll,.reading,.cupOpen) #woodMap{display:none!important}
+#game #woodTravel{width:100%;text-align:left;margin-bottom:12px;background:linear-gradient(135deg,#564474,#242039)}
+#game.hollow #atlas{background:radial-gradient(ellipse at 10% 30%,#333351,#161c31 81%);width:min(880px,95vw)}
+#woodMap{display:grid;grid-template-columns:36% 1fr;gap:26px;color:#f2e8d9}
+#woodMap svg{width:100%;max-height:53vh;margin-top:15px;border:1px solid #948268;border-radius:11px;background:#141e2d;font:13px Georgia,serif}
+#woodMap article{padding:12px 32px 0 0;font-size:15px;line-height:1.45}
+#woodMap h2{margin:8px 0;font:700 26px var(--wr-title);color:#ffe7ae}
+#woodPage{white-space:pre-line}
+#game #woodMap button{margin:4px 3px 4px 0;background:#303653;padding:9px 13px;font-size:15px}
+#game #woodMap button:hover{background:#48456d}
+#game #woodMap #woodFold{background:#ffdb91;color:#262033}
+#woodStops button{width:100%;text-align:left}
+#woodStops small{display:block;font:italic 15px/1.35 Georgia;color:#f1e5dd;white-space:normal}
+#game #woodChoice,#game #woodCall{position:absolute;top:calc(var(--topY) + 130px);right:var(--rhs);display:flex;gap:8px}
+#game #woodChoice button,#game #woodCall{background:#262742e8;color:#fff2cf}
+@media(max-width:640px){
+ #woodMap{grid-template-columns:1fr;gap:6px}
+ #woodMap svg{max-height:33vh}
+ #woodMap article{padding:4px}
+ #game #woodChoice{top:calc(var(--topY) + 117px)}
+}
+html.touch #game.hollow #valleyMap:not([hidden]){top:calc(var(--tg) + 56px);right:var(--rhs)}
+html.touch #game.hollow :is(#woodChoice,#woodCall){top:calc(var(--tg) + 112px);right:var(--rhs)}
+html.touch #game.hollow #woodChoice button{min-height:44px;min-width:80px}

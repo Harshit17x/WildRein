@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {procession} from '../hollow/shade.ts'
 import {deliveryArt} from './deliveryArt.ts'
 import {mailArt} from './mailArt.ts'
 import {moonfen} from './moonfen.ts'
@@ -47,6 +48,7 @@ export function jungleWorld(j:Expedition,asset:Parameters<typeof mailArt>[3]){
  scene.add(sky,sun,sun.target)
  const trees=forest(scene),sparks=insects(scene,map),birds=macaws(scene)
  const places=shrines(scene,j,map),fen=moonfen(scene,j,map),outer=horizons(scene,j,map)
+ const echoes=j.procession?procession(scene,asset):undefined
  const bridges=gorges.map(p=>gorge(scene,p,map))
  for(const p of gorges){
   const b=new Batch(),group=new T.Group();scene.add(group)
@@ -94,6 +96,7 @@ export function jungleWorld(j:Expedition,asset:Parameters<typeof mailArt>[3]){
   places(h,time);fen(h,time);outer(h,time);mail.draw(h,time,safe)
   delivery.draw(h,time,safe,camera,alpha)
   for(const update of monuments)update(h,time)
+  echoes?.draw(x,z,time)
   bridges.forEach((update,i)=>update(x,z,time,j.crossing===i?j.bridgeTime:0,j.side))
   for(const [i,m] of shafts.entries()){
    m.visible=!buried&&!safe
@@ -103,7 +106,7 @@ export function jungleWorld(j:Expedition,asset:Parameters<typeof mailArt>[3]){
   sparks(x,z,time);birds(h,time)
  }
  function dispose(){
-  mail.dispose();delivery.dispose()
+  echoes?.dispose();mail.dispose();delivery.dispose()
   scene.traverse(o=>{
    if(o instanceof T.InstancedMesh)o.dispose()
    if(o instanceof T.Mesh||o instanceof T.Points||o instanceof T.Sprite){

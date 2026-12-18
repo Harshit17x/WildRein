@@ -1,11 +1,12 @@
 import spec from '../../content/horses/mustang.json' with {type:'json'}
 import {contacts,horse,type RideState,type RideEvent} from '../ride/horse.ts'
+import {homecoming} from '../progress/cup.ts'
 import type {Save} from '../progress/save.ts'
 import {clamp,ease} from '../world/surface.ts'
 import {distance,land,type JungleLand} from './land.ts'
 import {clearing,scarf,home,onRoad,postRoad} from './postRoad.ts'
 
-export type WrenVoice='brass'|'answer'|'greet'|'rustle'|'home'
+export type WrenVoice='boots'|'brass'|'answer'|'greet'|'rustle'|'home'
 type Stage='stray'|'following'|'listening'|'together'|'home'
 const smoothAngle=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle))
 const approach=(a:number,b:number,n:number)=>a+clamp(b-a,-n,n)
@@ -46,6 +47,37 @@ export class Wren {
  private startle=0
  private listenTicks=0
  private postTick=0
+ reunion=0
+ get returned(){return this.store.p.cup?.returnHorse!==undefined}
+ get listening(){return this.reunion>0&&this.reunion<900}
+ private atLatch(h:RideState,call:boolean,still:boolean){
+  if(this.stage!=='home'||!homecoming(this.store.p)||this.reunion===900)return
+  if(!this.reunion){
+   this.canCall=false
+   if(this.returned||this.gap>11||this.left||this.cooldown)return
+   this.canCall=still
+   this.hint=still?'Something stirs beyond the gate · Neigh to Wren':'Come to a halt beside Wren'
+   if(!still||!call)return
+   this.canCall=false
+  }
+  const t=++this.reunion
+  this.canCall=false
+  this.hold=0
+  if(t===1)this.say('Wren stops chewing. One ear turns towards the gate.',148)
+  if(t===87||t===117||t>=177&&t<=357&&(t-177)%30===0)this.voice='boots'
+  if(t===150)this.say('Two bootsteps. A pause. Then the quick ones.',208)
+  if(t===160){this.voice='answer';this.voiceAge=0;this.listenTicks=88}
+  if(t===360){this.voice='brass';this.say('“Hello, my girl.” Nell holds out her empty hand.',218)}
+  if(t===580){
+   this.voice='greet';this.voiceAge=0
+   this.store.change(p=>{p.cup!.returnHorse??=p.mount})
+   this.say('“You brought her home with '+this.partner+'. I knew she’d pick a good one.”',320)
+  }
+  if(t===900){
+   this.voice='home'
+   this.say('Nell slips you a map. “Hollowwood. When the roads fork, trust the puddles.”',345)
+  }
+ }
  private message=''
  private left=0
  private store:Save
@@ -62,13 +94,23 @@ export class Wren {
  // Quietly check a direct approach before the two bodies overlap. Turning
  // and backing away remain available even when their noses almost touch.
  checkApproach(h:RideState){
-  const b=this.body
+  if(this.reunion>155){
+   const p=this.courierPosition()
+   this.makeRoom(h,p,1.4,.72)
+  }
+  this.makeRoom(h,this.body,1.3+.9*Math.abs(Math.cos(h.yaw-this.body.yaw)),1.14)
+ }
+ courierPosition(){
+  const left=1-clamp((this.reunion-155)/210,0,1)
+  return postRoad(home+1.04+left*1.45,-.87+left*4.28)
+ }
+ private makeRoom(h:RideState,b:{x:number,z:number},radius:number,width:number){
   if(Math.abs(b.x-h.x)>7||Math.abs(b.z-h.z)>7||!h.speed)return
   const dx=b.x-h.x,dz=b.z-h.z
   const forward=(Math.sin(h.yaw)*dx-Math.cos(h.yaw)*dz)*Math.sign(h.speed)
   const lateral=Math.abs(Math.cos(h.yaw)*dx+Math.sin(h.yaw)*dz)
-  if(forward<=0||lateral>1.14)return
-  const safe=1.3+.9*Math.abs(Math.cos(h.yaw-b.yaw))-.64*lateral
+  if(forward<=0||lateral>width)return
+  const safe=radius-.64*lateral
   const allowed=Math.sqrt(14*Math.max(0,forward-safe))
   if(Math.abs(h.speed)>allowed)h.speed=Math.sign(h.speed)*allowed
  }
@@ -77,6 +119,9 @@ export class Wren {
   return {...p,yaw:Math.atan2(this.body.x-p.x,p.z-this.body.z)}
  }
  get journal(){
+  if(this.returned&&this.store.p.wood?.partner!==undefined)return 'Nell has gone over the name on the bell twice. “Morrow. I’d forgotten how it looked in Mum’s writing.”'
+  if(this.returned)return this.partner+' led Wren home. Nell is back. There’s mud on her map, but you can read one word. Hollowwood.'
+  if(homecoming(this.store.p))return 'The gate is on the latch. Come to a stop by Wren and call to her.'
   if(this.stage==='home')return this.partner+' brought Wren home. Visit her at Saltwind. Nell’s stirrup is on the rail at Stable Rise.'
   if(this.waiting)return 'Wren is waiting on the post road. Ride back to her side.'
   if(this.stage==='listening')return 'A torn scarf stopped her in her tracks. Stay close and let her hear a familiar voice.'
@@ -85,6 +130,7 @@ export class Wren {
  }
  reset(){
   const post=this.memory?.post??0
+  this.reunion=this.returned?900:0
   this.stage=(['stray','listening','together','home'] as const)[post]
   this.s=[clearing,scarf,scarf,home][post]
   this.lane=shoulder
@@ -171,6 +217,10 @@ export class Wren {
   const b=this.body
   this.events.length=0;this.voice=undefined;this.remaining=this.goal=undefined;this.canCall=false
   this.hint='';this.pace=1;this.gap=distance(h,b)
+  if(this.listening&&this.gap>15){
+   this.reunion=this.returned?900:0
+   this.left=0
+  }
   if(this.gap>80&&b.speed===0&&(!this.active||this.waiting)){
    this.greeted=false;this.met=false;this.settled=false;this.postTick=0;this.hold=0;this.left=this.cooldown=this.answerIn=this.listenTicks=0
    h.listen=0
@@ -203,12 +253,17 @@ export class Wren {
     if(p.homeRail?.lantern===p.mount){
      this.voice='brass'
      this.say('The little brass sun taps twice. Wren turns an ear toward '+p.names[p.mount]+'.')
-    }else this.say(p.mount===this.memory!.partner?
+    }else if(this.returned&&p.wood?.partner!==undefined)this.say('Nell · “I’m teaching Wren the road to the abbey. Will '+p.names[p.mount]+' come too?”')
+    else if(this.returned)this.say('Nell lifts her hand. “I thought I recognised '+p.names[p.mount]+'.”')
+    else this.say(p.mount===this.memory!.partner?
       'Two taps of brass. Wren remembers '+this.partner+'.':'Wren lifts her head at the sound of your approach.')
-   }else if(this.canCall&&call){
+   }else if(this.canCall&&call&&(!homecoming(this.store.p)||this.returned&&!this.listening)){
     this.reply(true);this.say('Wren answers. For a moment the whole yard goes quiet.')
    }
-   if(this.postTick&&++this.postTick===315)this.say('A letter in her bag · Read it in the Field map',310)
+   if(this.postTick&&++this.postTick===315){
+    this.say('A letter in her bag · Read it in the Field map',310)
+    this.postTick=0
+   }
   }else if(this.stage==='stray'||this.stage==='listening'){
    const stray=this.stage==='stray'
    if(d<38&&!this.met){
@@ -292,8 +347,17 @@ export class Wren {
     }
    }
   }
+  this.atLatch(h,call,still)
   if(this.left&&d<60)this.hint=this.message
   this.move(want,limit,h)
   this.cues(h)
+  if(this.listening||this.returned){
+   const t=this.reunion,k=ease((t-60)/65)*(1-ease((t-830)/70))
+   this.glance+=(.9-this.glance)*k
+   this.drink*=1-k
+   this.alert+=(1-this.alert)*k*(1-ease((t-325)/100))
+   this.rest+=(1-this.rest)*k*ease((t-370)/95)
+   b.listen=-this.glance*.76
+  }
  }
 }

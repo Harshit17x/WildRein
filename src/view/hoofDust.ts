@@ -17,7 +17,7 @@ export function soilAt(h:RideState,foot:Foot){
  const {x,z}=hoofPoint(h,foot)
  if(h.jungle){
   const f=h.jungle.sampleSupport(x,z)
-  if(f.material==='dirt')return {x,y:f.height,z,normal:f.normal,road:[0,0,0,0],region:3}
+  if(f.material==='dirt')return {x,y:f.height,z,normal:f.normal,road:[0,0,0,0],region:'storm' in h.jungle?4:3}
   return
  }
  if(h.river){
@@ -50,7 +50,8 @@ const vertexShader=`
  ${shadeUV}
  vec4 soilAtStrike(vec3 p){
   vec4 sampleColor=vec4(0.);
-  if(strike.w==3.)sampleColor=vec4(.174,.086,.048,.38);
+  if(strike.w==4.)sampleColor=vec4(.64,.32,.13,.35);
+  else if(strike.w==3.)sampleColor=vec4(.174,.086,.048,.38);
   else if(strike.w==1.){
    vec3 local=p;
    ${raceClay}

@@ -1,4 +1,5 @@
 import {dispatchDesk,type Dispatch} from './dispatch.ts'
+import {subVistas} from '../ui/worlds.ts'
 import {approach,checkpoints,station,eastRoad} from './deliveryRoad.ts'
 import {keyName,usesTouch} from '../ui/options.ts'
 import {setWaypointArrow,$} from '../ui/ride.ts'
@@ -15,8 +16,8 @@ export function guide(game:HTMLElement,store:Save,travel:()=>void,leave:()=>void
  const map=$('atlas'),valley=game.querySelector('header .caps')!,label=$('valleyMap').querySelector('span')!
  const help=$('ridePage').querySelector('p')!,original=help.textContent
  const title=$('settings').querySelector('.caps')!,oldTitle=title.textContent
- game.insertAdjacentHTML('beforeend','<button class="forestBtn" id="echoCall" hidden>Neigh</button><button id="jungleRide" class="forestBtn">Forgotten Jungle <kbd>J</kbd></button>')
- $('atlasHead').insertAdjacentHTML('afterend','<button id="jungleTravel" class="forestBtn">Free ride · The Forgotten Jungle →</button>')
+ game.insertAdjacentHTML('beforeend','<button class="forestBtn" id="echoCall" hidden>Neigh</button><button id="jungleRide" class="forestBtn" title="Enter The Forgotten Jungle · J"><svg aria-hidden="true" viewBox="0 0 24 24" width="20"><path d="M12 2C7 8 6 14 12 21C18 14 17 8 12 2Z"/></svg><span>Forgotten Jungle</span><kbd>J</kbd></button>')
+ if(!$('jungleTravel'))$('worldCards').insertAdjacentHTML('beforeend','<button id="jungleTravel" class="forestBtn">Free ride · The Forgotten Jungle →</button>')
  map.insertAdjacentHTML('beforeend',`
  <section id="chart">
   <div><div class="caps">Free ride &nbsp; / &nbsp; ${(extent*extent*4/1e6).toFixed(2)} km²</div><h1>The Forgotten Jungle</h1>
@@ -24,16 +25,16 @@ export function guide(game:HTMLElement,store:Save,travel:()=>void,leave:()=>void
    <button id="clearPin" class="forestBtn" hidden>Clear pin</button>
   </div>
   <div id="fieldNotes">
+   <div class="regionBanner"><img src="${subVistas.jungle}" alt=""><div><b>Story Expedition · Open Canopy</b><small>Click the map to place a compass pin, revisit solved sites, or ride south to Moonfen.</small></div></div>
    <div class="caps">Expedition journal</div>
    <h2 id="forestScore"></h2>
-   <p>Tap the chart to set a compass pin. Ride south to Moonfen. On its western bank the old post road runs to Saltwind.</p>
    <p id="rimCount"></p><button class="forestBtn" id="starwake" hidden></button><p id="hiddenCount"></p><p id="forestGoal"></p><div id="discovered"></div>
    <button id="phantom" class="forestBtn"></button>
    <button id="foldChart" class="forestBtn">Continue riding</button>
    <button id="leaveJungle">Return to Emerald Valley</button>
   </div>
  </section>`)
- $('jungleRide').onclick=$('jungleTravel').onclick=travel
+ $('jungleRide').onclick=travel;$('jungleTravel').onclick=travel
  $('leaveJungle').onclick=leave;$('foldChart').onclick=close
  const paint=()=>{$('phantom').textContent=store.p.jungle.phantom?'Switch to stable coat':'Wear Jungle Phantom coat'}
  $('phantom').onclick=()=>{if(unlocked(store.p.jungle.done)){store.change(p=>{p.jungle.phantom=!p.jungle.phantom});paint()}}
@@ -197,7 +198,9 @@ export function guide(game:HTMLElement,store:Save,travel:()=>void,leave:()=>void
   const cue=!!timing&&timing<.62&&timing>.12
   const now=performance.now()
   let key='',text='',sticky=false
-  if(j.eastbound){
+  if(w.listening&&w.hint){
+   key='boots:'+w.hint;text=w.hint;sticky=true
+  }else if(j.eastbound){
    key='east-road';text=store.p.settings.assist?'Reedwatch · Hold forward on the east road':'Turn south and follow the east road from Moonfen'
   }else if(v.canCall&&v.window){
    key='eclipse-open';text=v.hint;sticky=true

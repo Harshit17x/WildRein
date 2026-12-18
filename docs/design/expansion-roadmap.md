@@ -20,7 +20,8 @@ Expansion roadmap · December 2026 · Design proposal for free ride and racing
 | **1 · The Empty Saddle** | Read a second horse’s intentions and lead her home along a real Jungle trail. | Can riders understand a horse without following a waypoint? |
 | **2 · Saltwind** | A changing stable display, a new clue in the Valley and a race against Nia. | Will a discovery bring someone back to a familiar place? |
 | **3 · Corsair’s Paradise** | One island where the same ride changes with the waterline. | Is the second route interesting enough to ride voluntarily? |
-| **4 · Beyond the coast** | A linked championship, then Hollowwood and its ghost roads. | Which pleasures deserve another world? |
+| **4 · Beyond the coast** | [Three Silks Cup and the return to Saltwind](three-silks.md), then [Hollowwood and its ghost roads](hollowwood.md). | Which pleasures deserve another world? |
+| **5 · The second spoon** | [Kingdom of the Lost Sun](lost-sun.md), the evening duet and Brinewick’s saddle vault. | Does a rider recognise a familiar object and choose to keep another horse company? |
 
 ### One production decision now
 Fund the first ride and a single persistent reward. A placeholder mare, two tested bends and a lantern at Saltwind can answer the first question. Hold ocean art, new currencies and a fifth permanent horse until the answer is clear.
