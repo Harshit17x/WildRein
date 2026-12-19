@@ -10,7 +10,7 @@ export const keyName=(action:string)=>short(config.keys[action])
 export const prefix=(action:string)=>touch?'':keyName(action)+'  '
 export const mapped=(code:string)=>resolve(config.keys,code)
 const levels=['Muted','25%','50%','75%','100%'].map((s,i)=>'<option value="'+i*25+'">'+s+'</option>').join('')
-const layers=['hooves','ambience','bells'] as const
+const layers=['hooves','ambience','bells','music'] as const
 export function options(menu:HTMLDialogElement,raw:Access|undefined,audio:RideSound,save:()=>void){
  config=preferences(raw)
  const node=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
@@ -56,8 +56,9 @@ export function options(menu:HTMLDialogElement,raw:Access|undefined,audio:RideSo
  for(const tab of tabs)tab.onclick=()=>page(tab.dataset.page!)
  for(const id of layers){
   const slider=select(id)
+  if(!slider)continue
   slider.innerHTML=levels
-  slider.value=String(config[id])
+  slider.value=String(config[id]??75)
  }
  select('hudSize').value=String(config.size)
  select('touchMode').value=config.touch
@@ -66,7 +67,7 @@ export function options(menu:HTMLDialogElement,raw:Access|undefined,audio:RideSo
  check('silent').checked=audio.muted
  menu.addEventListener('change',e=>{
   if(e.target===check('silent')&&check('silent').checked!==audio.muted)node('mute').click()
-  for(const id of layers)config[id]=Number(select(id).value)
+  for(const id of layers)if(select(id))config[id]=Number(select(id).value)
   config.touch=select('touchMode').value;config.size=Number(select('hudSize').value)
   config.mirror=check('mirror').checked;config.captions=check('captions').checked
   refresh()

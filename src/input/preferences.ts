@@ -19,7 +19,7 @@ export function resolve(keys:Bindings,code:string){
  return code
 }
 export const short=(code:string)=>code.replace(/^(Key|Digit)/,'').replace('ShiftLeft','Shift')
-export type Access={keys:Bindings,mirror:boolean,touch:string,captions:boolean,size:number,ambience:number,hooves:number,bells:number}
+export type Access={keys:Bindings,mirror:boolean,touch:string,captions:boolean,size:number,ambience:number,hooves:number,bells:number,music?:number}
 export function preferences(raw?:Partial<Access>):Access{
  const keys=defaults()
  // Preserve old riders' remaps even if H was already in use.
@@ -35,5 +35,5 @@ export function preferences(raw?:Partial<Access>):Access{
  const volume=(v=100)=>[0,25,50,75,100].includes(v)?v:100
  return {keys,mirror:raw?.mirror===true,captions:raw?.captions!==false,
   touch:raw?.touch==='on'||raw?.touch==='off'?raw.touch:'auto',size:raw?.size===115?115:100,
-  ambience:volume(raw?.ambience),hooves:volume(raw?.hooves),bells:volume(raw?.bells)}
+  ambience:volume(raw?.ambience),hooves:volume(raw?.hooves),bells:volume(raw?.bells),music:raw?.music===undefined?75:volume(raw?.music)}
 }

@@ -8,6 +8,7 @@ import {route,contracts,lap,laps,anchors,finish,obstacles,station} from '../race
 import {nextEffort,riders} from '../race/opponent.ts'
 import type {Sprint} from '../race/race.ts'
 import {medal,comparison} from '../progress/performance.ts'
+import {tierFor} from '../progress/ladder.ts'
 export {medal}
 const ordinal=['','1st','2nd','3rd','4th','5th','6th']
 export function stopwatch(ticks:number){
@@ -28,7 +29,7 @@ export function sprintHud(game:HTMLElement){
  <section id="sprintHud">
   <div id="standing"><div><strong id="place"></strong><span> / 6</span></div><div><b class="caps" id="leg"></b><div id="clock"></div></div></div>
   <div id="ribbon"><i id="progress"></i>`+anchors.map(a=>'<em style="left:'+100*a.s/finish+'%"></em>').join('')+`</div>
-  <div id="pursuit"></div><span id="paceGap"></span>
+  <div id="pursuit"></div><span id="paceGap"></span><span id="flowBadge" hidden></span>
   <div id="raceCue" role="status"></div>
   <div id="release"></div>
   <button id="neigh" hidden><svg width="23" height="23" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 24C3 15 7 9 14 7l2-5 2 6 5 7-3 3-6-3c-2 3-2 6-1 9M4 14l-2 1 4-6 6-3M16 11h1M23 10l3-1M22 6l2-3"/></svg>Neigh <kbd></kbd></button>
@@ -107,6 +108,13 @@ export function sprintHud(game:HTMLElement){
   set('pursuit',r.tour?contracts.events[route]+'  ·  Trail ride':pursuit)
   const gap=r.paceGap
   set('paceGap',gap===undefined?'':Math.abs(gap)<.5?'PB · Level':'You’re '+Math.round(Math.abs(gap))+' m '+(gap>0?'behind':'ahead of')+' PB')
+  const flowEl=$('flowBadge')
+  if(h.flow>=2&&!r.tour){
+   flowEl.hidden=false
+   const label=h.flow>=5?'5× WINDBORNE':h.flow+'× Flow'
+   if(flowEl.textContent!==label){flowEl.textContent=label;playOnce(flowEl,FRAMES.settle,170)}
+   flowEl.dataset.tier=h.flow>=5?'max':h.flow>=3?'high':'mid'
+  }else flowEl.hidden=true
   const releaseText=r.tour?'':e.delay?'Regrouping':t<=0?String(Math.max(1,Math.ceil(-t/60))):t<40?'Ride!':''
   if(releaseText!==lastRelease){lastRelease=releaseText;set('release',releaseText);if(releaseText)playOnce($('release'),FRAMES.countdown,265)}
   const now=performance.now()
@@ -147,7 +155,10 @@ export function sprintHud(game:HTMLElement){
   set('raceTitle',contracts.events[route]+'  /  '+medal(route,m.ticks)+' time  ·  '+comparison(route,m.ticks,prior))
   set('resultTitle',m.place===1?'Victory':ordinal[m.place]+' place')
   set('finishTime',stopwatch(m.ticks))
-  set('score',m.clean+'/'+obstacles.length+' clean   ·   '+m.passes+' passes   ·   +'+m.xp+' XP · +'+(25+(6-m.place)*5)+' gold')
+  const tier=tierFor('valley-'+route,m.ticks/60)
+  const flowBonus=r.player.h.maxFlow*5
+  const flowText=r.player.h.maxFlow>=2?' · '+r.player.h.maxFlow+'× Flow (+'+flowBonus+' g)':''
+  set('score',m.clean+'/'+obstacles.length+' clean   ·   '+m.passes+' passes   ·   +'+m.xp+' XP · +'+(25+(6-m.place)*5)+' gold'+(tier!=='None'?' · '+tier:'')+flowText)
   $('standings').innerHTML=m.order.map((id,i)=>`<li class="`+(id?'':'you')+`"><span>`+(i+1)+`</span><i style="background:`+colours[id]+`"></i><b>`+riders[id].name+`</b><small>`+riders[id].mount+`</small><span>`+(isFinite(m.times[id])?stopwatch(m.times[id]):Math.ceil(m.distances[id])+' m left')+`</span></li>`).join('')
   const text=$('standings').querySelector('.you small')
   if(text)text.textContent=player

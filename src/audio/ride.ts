@@ -11,6 +11,7 @@ import {makeAir} from './air.ts'
 import ImpactWorker from './impact.worker.ts?worker&inline'
 import {AmbientEngine} from './world.ts'
 import {FoleyCues} from './foley.ts'
+import {MusicEngine,type TrackId} from './music.ts'
 
 // Complete Web Audio synthesizer & spatial Foley mixer (zero BGM, zero network fetches).
 export class RideSound {
@@ -36,6 +37,7 @@ export class RideSound {
   this.stopCall()
   const ac=this.context,id=this.voiceId
   if(!ac||this.paused||this.muted||this.portalMuted)return
+  this.music?.duck(-7,1600)
   this.play('creak',.26,-.08,0,.95)
   this.play('tack',.22,.12,.03,1.06)
   this.prepareCall()
@@ -100,12 +102,34 @@ export class RideSound {
  private worldGate!:GainNode
  private bellGate!:GainNode
  private layers={} as Record<'ambience'|'hooves'|'bells',GainNode>
- private volumes={ambience:100,hooves:100,bells:100}
+ private volumes={ambience:100,hooves:100,bells:100,music:75}
+ private music?:MusicEngine
+ private wantTrack:TrackId='valley'
+ private wantBarn=false
 
- mix({ambience,hooves,bells}:typeof this.volumes){
-  this.volumes={ambience,hooves,bells}
+ mix({ambience,hooves,bells,music}:{ambience:number,hooves:number,bells:number,music?:number}){
+  this.volumes={ambience,hooves,bells,music:music??this.volumes.music}
   if(this.context)for(const name of ['ambience','hooves','bells'] as const)
    this.layers[name].gain.setTargetAtTime(this.volumes[name]/100,this.context.currentTime,.012)
+  this.music?.setVolume(this.volumes.music)
+ }
+
+ setTrack(id:TrackId){
+  this.wantTrack=id
+  this.music?.setTrack(id,false)
+ }
+
+ setBarn(inBarn:boolean){
+  this.wantBarn=inBarn
+  this.music?.setBarn(inBarn)
+ }
+
+ duckMusic(db=-8,holdMs=1400){
+  this.music?.duck(db,holdMs)
+ }
+
+ playReunion(){
+  this.music?.playReunion()
  }
 
  private world?:AmbientEngine
@@ -159,6 +183,11 @@ export class RideSound {
    }
 
    this.foley=new FoleyCues(ac,this.layers.hooves,this.layers.bells,this.play,this.random)
+   this.music=new MusicEngine(ac,this.master,typeof import.meta!=='undefined'&&import.meta.env?.MODE==='basic')
+   this.music.setVolume(this.volumes.music)
+   this.music.setBarn(this.wantBarn)
+   this.music.setState(this.muted||this.portalMuted,this.paused)
+   this.music.setTrack(this.wantTrack,false)
    this.seedHoof(ac)
    requestAnimationFrame(()=>setTimeout(()=>this.impacts(ac),0))
   }catch{this.context=undefined;this.muted=true}
@@ -219,12 +248,14 @@ export class RideSound {
   if(paused&&lingerBells&&!quiet){
    this.world?.silence(ac)
    this.worldGate.gain.setTargetAtTime(0,t,.025)
+   this.music?.setState(false,true)
    this.bellGate.gain.setTargetAtTime(1,t,.01)
    this.master.gain.setTargetAtTime(.72,t,.012)
    return
   }
   const off=paused||quiet
   if(off)this.world?.silence(ac)
+  this.music?.setState(quiet,paused)
   this.worldGate.gain.setTargetAtTime(off?0:1,t,.012)
   this.bellGate.gain.setTargetAtTime(off?0:1,t,.012)
   this.master.gain.setTargetAtTime(off?0:.72,t,.012)

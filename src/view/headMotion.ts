@@ -56,8 +56,9 @@ export function headMotion(b:Record<string,Bone>){
   const survey=idle*Math.sin(time*.89)*Math.max(0,Math.sin(time*.54))**3
   const bend=.061*h.turn+.016*beat*Math.sin(phase)*(1-run)+.011*run*beat*h.lead
   const impact=motion*(.056*takeoff-.05*land+.069*startle)
+  const pat=h.petTick>0?Math.sin(Math.min(1,h.petTick/48)*Math.PI):0
   b.Neck.rotation.set(nod-.063*effort-.032*sprint-.175*tuck-.123*low+.013*breath+.044*gather-.068*stretch
-    +.052*brake+impact+.12*voice-.30*rise,-bend+.012*Math.sin(time*1.1)*idle+.049*survey,-.023*h.turn)
+    +.052*brake+impact+.12*voice-.30*rise+.075*pat,-bend+.012*Math.sin(time*1.1)*idle+.049*survey-.04*pat,-.023*h.turn)
   b.Crest.rotation.set(.37*nod-.068*tuck-.075*low-.045*effort-.14*rise+.018*land,
     -.045*h.turn+.011*h.listen,.009*beat*Math.sin(phase))
   b.Skull.rotation.set(.019*Math.sin(time*1.67)*motion-nod*(.36+.32*trotBlend)+.034*effort+.091*stretch
@@ -71,13 +72,14 @@ export function headMotion(b:Record<string,Bone>){
    // A swivel aims the cup at a sound. Flattening the whole ear is separate.
    const scan=Math.max(0,Math.sin(time*1.52+2*side+Math.sin(time*.78)*.68))**11
    const flick=Math.max(0,Math.sin(time*2.13+side*.97+Math.sin(time*.56)))**39
-   const cue=Math.max(0,-side*h.listen)
-   const attention=scan*(idle+.34*effort*motion)*(1-Math.abs(h.listen))
+   const earBias=Math.abs(h.listen)>.05?h.listen:h.instinctDir*.75
+   const cue=Math.max(0,-side*earBias)
+   const attention=scan*(idle+.34*effort*motion)*(1-Math.abs(earBias))
    const listen=Math.max(cue,attention)
    const inside=clamp(side*h.turn,0,1)
    const forward=(.1*effort+.081*sprint+.13*gather+.13*takeoff)*(1-tuck)
    const fold=.69*tuck+.42*rise+.14*brace+.16*brake+.15*land*motion
-   const pitch=.29*listen+fold-forward+motion*(.085*flick+.027*Math.sin(time*3.1+side))+.043*rock
+   const pitch=.29*listen+fold-forward+motion*(.085*flick+.027*Math.sin(time*3.1+side))+.043*rock+.16*pat
    const swivel=.27+1.95*listen+.53*inside+.41*idle*flick+.3*tuck-.13*effort
    ear.rotation.set(pitch,-side*swivel,-side*(.046+.22*listen+.118*inside+.046*rock),'ZXY')
    tip.rotation.set(motion*clamp((flex(pitch,dt)-pitch)*.39+.032*rock,-.19,.19),

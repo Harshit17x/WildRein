@@ -78,6 +78,7 @@ export function hud(parent:HTMLElement,trail:Trail,signal:(duck:boolean)=>void){
  <label>Horse and tack<select id="hooves"></select></label>
  <label>Wind, river and breath<select id="ambience"></select></label>
  <label>Bells and signals<select id="bells"></select></label>
+ <label>Music<select id="music"></select></label>
  <label>Sound captions<input id="captions" type="checkbox"></label>
  <label>Riding HUD<select id="hudSize"><option value="100">Standard</option><option value="115">Large · 115%</option></select></label>
  <p>Route directions and obstacle prompts stay visible even with sound and captions off.</p></div></div>

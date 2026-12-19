@@ -5,7 +5,10 @@ import {bit,score,signUp,homecoming,type Cup} from '../progress/cup.ts'
 import type {Save} from '../progress/save.ts'
 import type {Profile} from '../progress/profile.ts'
 import {vistas} from './atlas.ts'
+import {portrait} from './portraits.ts'
+import type {SenderId} from '../progress/postbox.ts'
 import {$} from './ride.ts'
+const RIVAL_PORTRAITS:SenderId[]=['kit','nia','tomas','liv','idris','mara']
 
 const letters=[
  [],
@@ -77,8 +80,8 @@ export function championship(save:Save,start:(route:number)=>void,visit:()=>void
   $('cupDesk').style.setProperty('--silk',colour(selected))
   $('cupSeason').textContent=choosing?'Emerald Valley  /  Choose your rival':headline(c!)+'   ·   You '+total.you+'  /  '+r.name+' '+total.them
   $('cupRiders').hidden=!choosing
-  $('cupRiders').innerHTML=riders.slice(1).map(({name,mount},i)=>'<button data-rival="'+(i+1)+'" style="--ink:'+colour(i+1)+'" aria-pressed="'+(selected===i+1)+'">'+name+'<small>'+mount+'</small></button>').join('')
-  $('cupSpeaker').textContent=r.name+' & '+r.mount+'  ·  '+r.style
+  $('cupRiders').innerHTML=riders.slice(1).map(({name,mount},i)=>'<button data-rival="'+(i+1)+'" style="--ink:'+colour(i+1)+'" aria-pressed="'+(selected===i+1)+'">'+portrait(RIVAL_PORTRAITS[i+1],'warm',38)+'<span>'+name+'<small>'+mount+'</small></span></button>').join('')
+  $('cupSpeaker').innerHTML=portrait(RIVAL_PORTRAITS[selected],'warm',42)+'<span>'+r.name+' & '+r.mount+'  ·  '+r.style+'</span>'
   $('cupNote').textContent=note(p,selected,round)
   $('cupCourses').innerHTML=contracts.events.map((title,i)=>'<div class="'+(round===i?'upNext':'')+'"><img alt="" src="'+vistas[i]+'"><strong>'+title+'</strong><small></small></div>').join('')
   $('cupCourses').querySelectorAll('small').forEach((el,i)=>{

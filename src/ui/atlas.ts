@@ -134,7 +134,7 @@ export function atlas(game:HTMLElement,save:Save,pick:(route:number,tour:boolean
  const book=$<HTMLDialogElement>('atlas'),mark=$<HTMLButtonElement>('takeSeal'),note=$('trailNote')
  const inRegion=()=>game.classList.contains('jungle')||game.classList.contains('coasting')||game.classList.contains('hollow')||game.classList.contains('sunland')
  const regionTitle=()=>game.classList.contains('coasting')?'Corsair’s Paradise':game.classList.contains('hollow')?'Hollowwood':game.classList.contains('sunland')?'Kingdom of the Lost Sun':game.classList.contains('jungle')?'The Forgotten Jungle':'Emerald Valley'
- const read=journal(save,vistas,()=>inRegion()&&!book.classList.contains('browsingAll')?regionTitle():'Emerald Valley')
+ const read=journal(save,vistas,()=>inRegion()&&!book.classList.contains('browsingAll')?regionTitle():'Emerald Valley',msg=>{$('contract').textContent=msg},undefined)
  let focused=0,until=0,news='',previewed=0,worldsMount:WorldCardMount|undefined
 
  function setActiveCards(routeKey:number|string){

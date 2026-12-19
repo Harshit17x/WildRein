@@ -208,6 +208,30 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
  for(let i=1;i<6;i++)rimGlass.add(new T.TorusGeometry(.04*i,.013,6,32),i%2?0x4a9f9a:0xffdaa1,0,0,0)
  rimGlass.finish(glass,false)
  glass.add(new T.Mesh(new T.CircleGeometry(.24,32),new T.MeshBasicMaterial({color:0x86f4ee,transparent:true,opacity:.45,side:T.DoubleSide})))
+ // Phase 10 Barn Sanctuary Decor upgrades (unlocked via Atelier gold sink)
+ const decorLanterns=new T.Group(),dlb=new Batch()
+ for(let i=-3;i<=3;i++){
+  const x=i*.88,sag=.22*Math.cos(i*.42)
+  dlb.add(new T.SphereGeometry(.11,10,8),i%2?0xffdf8d:0xffb876,x,2.68-sag,-2.95)
+  dlb.beam([x,2.78-sag,-2.95],[x,3.02,-2.95],.008,iron)
+ }
+ dlb.beam([-2.9,3.02,-2.95],[2.9,3.02,-2.95],.011,bronze)
+ dlb.finish(decorLanterns,false)
+ decorLanterns.visible=false;scene.add(decorLanterns)
+ const decorBlossom=new T.Group(),dbb=new Batch()
+ for(let i=0;i<=12;i++){
+  const a=Math.PI*i/12
+  dbb.add(new T.IcosahedronGeometry(.11,0),i%3===0?0xffe5b8:i%2?0xf2a79e:0x4e8b69,Math.cos(a)*2.05,1.25+Math.sin(a)*1.7,-3.22)
+ }
+ dbb.finish(decorBlossom,false)
+ decorBlossom.visible=false;scene.add(decorBlossom)
+ const decorGarland=new T.Group(),dgb=new Batch()
+ for(let i=-4;i<=4;i++){
+  dgb.add(new T.OctahedronGeometry(.075,0),i%2?0xffcb5e:0xfff0be,i*.52,2.18+.08*Math.abs(i%2),-3.42)
+ }
+ dgb.beam([-2.2,2.28,-3.42],[2.2,2.28,-3.42],.016,bronze)
+ dgb.finish(decorGarland,false)
+ decorGarland.visible=false;scene.add(decorGarland)
  const rail=keepsakes(scene)
  let angle=2.06,marks=0,pet=-100,last=0,partner=-1
  cam.position.set(0,1.44,3.42);cam.lookAt(focus)
@@ -247,6 +271,8 @@ export function barn(asset:Awaited<ReturnType<typeof mareAsset>>,maps:Maps){
   cancelFit:()=>dress.cancel(),
   apply:(p:Profile,id:number,dye:number,outfit:number)=>{marks=p.bonds[id].length
    if(partner!==id){partner=id;pet=marks>=2?clock.value:-100}
+   const dc=p.atelier?.decor??0
+   decorLanterns.visible=dc>=1;decorBlossom.visible=dc>=2;decorGarland.visible=dc>=3
    glass.visible=p.coast?.lit!==undefined
    banner.visible=!!p.challenge
    bells.forEach((bell,i)=>bell.visible=p.seals.includes(i+1))

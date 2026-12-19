@@ -4,6 +4,8 @@ import {chooseCall,openSketch,rememberFit,saddleUp,songs} from '../../progress/k
 import {barn} from '../../view/barn.ts'
 import {horses,outfits,dyes,pigments,rank,ranks,levels,cleanName} from '../../progress/profile.ts'
 import {shop} from '../../progress/rewards.ts'
+import {brushHorse,feedApple,horseMood} from '../../progress/care.ts'
+import {ATELIER_ITEMS,buyAtelier,ownsItem,unequipAtelier} from '../../progress/atelier.ts'
 import type {Save} from '../../progress/save.ts'
 import {contracts} from '../../race/course.ts'
 import {sites} from '../../discovery/sites.ts'
@@ -86,6 +88,12 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
      (id!==p.mount?'<button class="apply" id="equip">Saddle up</button>':''):
      '<p>'+horses[id].gate+'. Follow The third bell from Stable Rise to collect seals.</p>')
    if(own){
+    const care=p.care
+    const apples=care?.apples??2
+    body.insertAdjacentHTML('beforeend',
+     '<div class="careRow"><small class="careMood">'+horseMood(p)+'</small><div class="careBtns">'+
+     '<button type="button" id="brushHorse">Brush coat'+(care&&care.mud>0?' ('+care.mud+'% dusty)':'')+'</button>'+
+     '<button type="button" id="feedApple" '+(apples<=0?'disabled':'')+'>Apple ('+apples+')</button></div></div>')
     if(n>=2)body.insertAdjacentHTML('beforeend','<button class="apply" id="recall">Remember our last mark</button>')
     if(n>=9)body.insertAdjacentHTML('beforeend','<h3>Private call</h3><div class="hooks">'+songs.map((s,i)=>'<button data-song="'+i+'" aria-pressed="'+(i===(p.homeRail?.songs[id]??0))+'">'+s+'</button>').join('')+'</div>')
     const prevMarks=seenBonds[id]
@@ -127,6 +135,15 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
     render(changed?'Set saved for '+save.p.names[id]+'.':'Already wearing this set.')
     if(changed)room?.fit(outfit,dye,save.p.settings.quality==='safe')
    }
+   const at=p.atelier
+   body.insertAdjacentHTML('beforeend','<h3>Workshop &amp; Sanctuary</h3><div class="atelierList">'+
+    ATELIER_ITEMS.map(it=>{
+     const owned=ownsItem(p,it.id),worn=!!at&&at[it.slot]===it.index
+     return '<button type="button" data-atelier="'+it.id+'" aria-pressed="'+worn+'" class="atelierBtn">'+
+      '<i style="background:#'+it.color.toString(16).padStart(6,'0')+'"></i>'+
+      '<span><strong>'+it.name+'</strong><small>'+it.desc+'</small></span>'+
+      '<em>'+(worn?'Worn':owned?'Wear':it.cost+' g')+'</em></button>'
+    }).join('')+'</div>')
   }else{
    body.innerHTML='<button class="apply" id="stableJournal">Ribbons &amp; daily duel →</button><p>'+p.book.home+' trails home · Best '+p.book.trail+'/8 clean · '+p.book.duels+' duels won</p>'+ `<svg viewBox="0 0 240 108" id="stitch" aria-label="Stitched route"><path d="M0 18Q50 52 100 34T240 22" stroke="#6ac7ba" stroke-width="10" opacity=".25" fill="none"/>`+
    sites.map(({id},i)=>'<path d="'+paths[i]+'" fill="none" stroke="'+(p.seals.includes(id)?'#ffc778':'#769084')+'" stroke-width="2" stroke-dasharray="4 3"/><circle cx="'+route[i][0]+'" cy="'+route[i][1]+'" r="5" fill="'+(p.seals.includes(id)?'#ffd38e':'#4e8277')+'"/>').join('')+'</svg>'+
@@ -185,6 +202,34 @@ export function stable(game:HTMLElement,save:Save,create:()=>ReturnType<typeof b
   const d=b.dataset
   audio.unlock()
   if(b.id==='traceOak'){close();rideOak();return}
+  if(b.id==='brushHorse'){
+   let msg=''
+   save.change(p=>{msg=brushHorse(p)})
+   audio.cue('cloth');room?.pet();render(msg||'Coat gleaming clean.');return
+  }
+  if(b.id==='feedApple'){
+   let res={ok:false,msg:''}
+   save.change(p=>{res=feedApple(p)})
+   audio.cue(res.ok?'pet':'locked');if(res.ok)room?.pet();render(res.msg);return
+  }
+  if(d.atelier!==undefined){
+   const itemId=+d.atelier
+   const item=ATELIER_ITEMS.find(x=>x.id===itemId)
+   if(item){
+    let out={ok:false,purchased:false,msg:''}
+    const alreadyWorn=save.p.atelier?.[item.slot]===item.index
+    if(alreadyWorn){
+     let msg=''
+     save.change(p=>{msg=unequipAtelier(p,item.slot)})
+     audio.cue('cloth');render(msg)
+    }else{
+     save.change(p=>{const r=buyAtelier(p,itemId);out={ok:r.ok,purchased:!!r.purchased,msg:r.msg};return r.ok})
+     audio.cue(out.ok?(out.purchased?'coin':'saddle'):'locked')
+     render(out.msg)
+    }
+   }
+   return
+  }
   if(b.id==='recall'){room?.pet();audio.cue('bond');notice.textContent=memory(save.p,id);return}
   if(b.id==='stableJournal'){close();openJournal();return}
   if(d.tab!==undefined){

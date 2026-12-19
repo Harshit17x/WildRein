@@ -1,0 +1,21 @@
+#storyCard{
+ position:absolute;left:var(--edge,18px);bottom:calc(var(--lowY,24px) + 92px);z-index:12;
+ display:flex;align-items:center;gap:12px;width:min(410px,calc(100vw - 36px));
+ padding:10px 12px;border-radius:14px;border:1.5px solid #e4bc75aa;
+ background:linear-gradient(155deg,rgba(22,56,49,.95),rgba(10,28,26,.95));
+ box-shadow:0 12px 28px rgba(5,18,15,.55);color:#fff3d6;pointer-events:auto
+}
+#storyCard[hidden]{display:none}
+#storyCard .sc-pic{flex:none;line-height:0}
+#storyCard .sc-body{min-width:0;flex:1}
+#storyCard .sc-body strong{display:block;font:700 12px/1.2 var(--wr-body);letter-spacing:.06em;text-transform:uppercase;color:#f6cd82;margin-bottom:2px}
+#storyCard .sc-body p{margin:0;font:500 14px/1.38 var(--wr-body);color:#f3f0e1}
+#storyCard .sc-close{
+ flex:none;width:28px;height:28px;border-radius:50%;border:1px solid #f0ca8655;
+ background:#173932;color:#ffedc2;font:700 16px/1 Georgia;cursor:pointer;padding:0
+}
+#storyCard .sc-close:hover{background:#275248}
+.racing:not(.touring) #storyCard,.stabled #storyCard{display:none!important}
+@media(max-height:520px),(pointer:coarse){
+ #storyCard{bottom:auto;top:calc(var(--topY,12px) + 64px);width:min(360px,78vw);padding:8px 10px}
+}

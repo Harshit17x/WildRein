@@ -21,7 +21,16 @@ import { Session } from './app/session.ts'
 import {connect,type Portal} from './platform/crazygames.ts'
 import { local } from './platform/local.ts'
 import { Actions,rideKeys } from './input/actions.ts'
-import { horse,stepHorse,type RideEvent } from './ride/horse.ts'
+import { horse,patHorse,stepHorse,type RideEvent } from './ride/horse.ts'
+import {nearestUndiscovered,ScoutPulse} from './ride/instinct.ts'
+import {fireflyDrift} from './view/fireflies.ts'
+import {patLine,ensureCare} from './progress/care.ts'
+import {recordFlowBonus} from './progress/ladder.ts'
+import {trackForContext} from './audio/music.ts'
+import {shouldShowWelcome,showWelcome} from './ui/welcome.ts'
+import {createDialogue} from './ui/dialogue.ts'
+import {Telemetry} from './platform/telemetry.ts'
+import {AdManager} from './platform/ads.ts'
 import {OakVisit,post as oakPost} from './discovery/oak.ts'
 import {oakLights,signalHouse} from './view/oak.ts'
 import {saddleUp,seeking,lightBridge} from './progress/keepsakes.ts'
@@ -146,6 +155,8 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   queued=false
   if(first)return
   const on=!(session.paused||panel.podium.open||ui.home.open||yard.active||map.book.open||loading)
+  audio.setBarn(yard.active)
+  audio.setTrack(trackForContext({racing:!!race,touring:!!race?.tour,jungle:!!jungle,coast:!!coast,hollow:!!wood,sun:!!sun}))
   local.active(on)
   if(!focusPause)portal?.active(on)
  }
@@ -160,6 +171,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  const pair=new HomePair()
  const trail=new Trail(),lookout=new Lookout()
  const ui=hud(game,trail,duck=>audio.signal(duck))
+ const dialogue=createDialogue(game)
+ const scout=new ScoutPulse()
+ const wisps=portalBuild?undefined:fireflyDrift(scene)
+ const telemetry=portalBuild?undefined:new Telemetry(true)
+ const ads=portalBuild?undefined:new AdManager(true,Date.now(),{before:()=>pause('blur'),after:()=>session.clear('blur')})
+ telemetry?.track('session_start')
  const panel=sprintHud(game),entry=$<HTMLButtonElement>('raceEntry')
  let race:Sprint|undefined,stage:Awaited<ReturnType<typeof track>>|undefined,group:Awaited<ReturnType<typeof field>>|undefined
  let effects3p:ReturnType<typeof wake>|undefined
@@ -629,7 +646,10 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
  }
  entry.onclick=()=>void enter()
  $('free').onclick=leave
- $('again').onclick=()=>launch()
+ $('again').onclick=()=>{
+  ads?.tryTransitionBreak({nowMs:Date.now(),racing:false,inStoryPause:false},'rematch')
+  launch()
+ }
  $('roam').onclick=leave
  $('resultJournal').onclick=()=>{leave();map.open(true)}
  function suggestRide(before:typeof store.p){
@@ -797,6 +817,13 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   check('resume').disabled=false
  })
  window.addEventListener('keydown',e=>{
+  if(document.querySelector('#welcomeGate')){
+   const active=document.activeElement
+   if(active?.id==='welcomeHorse')return
+   if(e.code==='KeyW'||e.code==='ArrowUp'){
+    document.querySelector<HTMLButtonElement>('#welcomeRide')?.click()
+   }else return
+  }
   if(document.querySelector('#saltwindMail[open]'))return
   if(menu.open&&settings.capture(e))return
   if(gl.isContextLost()){if(e.code==='Escape')e.preventDefault();return}
@@ -814,6 +841,25 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
   if(e.ctrlKey||e.altKey||e.metaKey||panel.podium.open)return
   if(map.book.open){if(code==='KeyV'&&!e.repeat)map.close();return}
   if(yard.active){if(code==='Escape'&&!session.paused)yard.close();return}
+  if(code==='KeyK'&&!e.repeat){
+   const res=patHorse(h)
+   if(res.ok){
+    audio.unlock();audio.cue('pet')
+    if(res.bonus){store.change(p=>{ensureCare(p).pats++});telemetry?.track('pat_horse')}
+    ui.say(patLine(h.breed,store.p.names[store.p.mount],res.bonus),2.8)
+   }
+   return
+  }
+  if(code==='KeyL'&&!e.repeat&&!race){
+   const now=performance.now()
+   if(scout.trigger(now)){
+    audio.unlock();audio.chime(0,true,1.18,1)
+    ui.say('Lantern scout pulse active · Watch the wisps & ears',3.2)
+   }else{
+    ui.say('Scout pulse ready in '+scout.cooldownLeftSec(now)+' s',1.8)
+   }
+   return
+  }
   if(code==='KeyV'&&!e.repeat){showMap();return}
   if(code==='KeyB'&&!e.repeat){visit();return}
   if(code==='KeyG'&&!e.repeat){void enter();return}
@@ -956,7 +1002,9 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
     if(hit.type==='clear'){
      const tag=h.lastClear==='perfect'?'Perfect':h.lastClear==='clean'?'Clean':'Cleared'
      const boost=h.lastGain>0?'  ·  +'+h.lastGain+'% stamina':''
-     panel.message(tag+'  ·  '+hit.foot+boost,t)
+     const chain=h.flow>=2?'  ·  '+h.flow+'× Flow':''
+     if(h.flow>=2)audio.chime((h.flow-2)*.22,false,.95+h.flow*.11)
+     panel.message(tag+'  ·  '+hit.foot+boost+chain,t)
     }
     if(hit.type==='brush')panel.message('Clipped  ·  '+hit.foot,t)
    }
@@ -1153,6 +1201,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    if(pair.id&&pair.together){
     const r=riders[pair.id]
     $('homeNext').textContent=r.name+' walks '+r.mount+' in beside '+p.names[p.mount]+'. “Same time, whenever you’re ready.”'
+    audio.playReunion()
    }
    $('destination').textContent='Stable Rise'
    audio.finish(1,true)
@@ -1235,6 +1284,12 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    game.classList.toggle('riding',riding&&!mystery.on)
    entry.hidden=riding
    $('quest').hidden=riding&&(trail.next>1||Math.abs(h.z+83)>18||h.speed>5)
+   if(wisps){
+    const targets=seeking(store.p)?[{x:oakPost.x,z:oakPost.z,label:'Oak Bridge ribbon'}]:!store.p.seals.includes(1)?[{x:0,z:-84,label:'Western path seal'}]:[]
+    const near=nearestUndiscovered(h,targets,scout.isActive(now)?360:68)
+    h.instinctDir=near?near.side:0
+    wisps.update(time,near?{x:near.x,y:world.sampleSupport(near.x,near.z).height,z:near.z}:undefined,scout.isActive(now))
+   }
    if(!warmed&&h.distance>12&&!indices){
     warmed=true
     void prepareIndices().catch(()=>{}) // A race request will retry if the network recovers.
@@ -1278,6 +1333,7 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    store.change(p=>{
     if(!settle(p,raceNumber,route,result.place,result.ticks))return false
     recordRace(p,route,result,raceDay)
+    recordFlowBonus(p,'valley-'+route,result.ticks/60,race!.player.h.maxFlow)
     if(race!.cupRival)postHeat(p,route,result,race!.pairedTicks===togetherTicks)
     if(!old.best[route]||result.ticks<old.best[route])p.book.traces[route]=race!.trace.encode()
     if(route===contracts.challenge.event&&result.order.indexOf(0)<result.order.indexOf(contracts.challenge.rival))p.challenge=true
@@ -1288,11 +1344,20 @@ function start(gl:WebGL2RenderingContext,asset:Awaited<ReturnType<typeof mareAss
    suggestRide(old)
    if(store.warning)$('nextDetail').textContent=store.warning
    panel.settle(race,old.best[route],store.p.xp,store.p.names[store.p.mount],unlock,old.medals[route],store.p.sequence);clear();audio.setMute(audio.muted,true,true)
+   telemetry?.track('race_finish',{route,place:result.place,flow:race.player.h.maxFlow})
+   if(race.cupRival&&store.p.cup?.heats.length===3)audio.playReunion()
    changed()
   }
   if(first){
    first=false;portal?.loaded();changed();diagnostics.ms=performance.now()
    labelView()
+   if(shouldShowWelcome(store,debug||portalBuild)){
+    showWelcome(game,store,name=>{
+     audio.unlock();void audio.neigh(store.p.mount)
+     dialogue.show('kit',name+' has been watching the orchard road all morning. Press K anytime to pat her neck.', 'warm', 6200)
+     telemetry?.track('welcome_done')
+    })
+   }
    performance.mark('ride-ready')
   }
   if(debug){

@@ -12,6 +12,7 @@ function result(h:RideState,o:Effort,type:'clear'|'brush'|'splash',events:RideEv
  }
  h.speed*=type==='splash'?.65:.72
  h.brushed=.48
+ h.flow=0
 }
 
 // A volume for the puddle, a crossing plane for each flexible obstacle.

@@ -9,11 +9,15 @@ export function clearance(h:RideState,low:boolean):ClearResult{
  if(age<(low?10:12)||age>39||h.speed<6||h.brushed){
   h.lastClear='none'
   h.lastGain=0
+  h.flow=0
   return {tier:'none',gain:0}
  }
  const perfect=low?(age>=10&&age<=28):(age>=16&&age<=33)
  const wasExhausted=h.exhausted
- const base=perfect?25:10
+ h.flow=Math.min(5,h.flow+1)
+ if(h.flow>h.maxFlow)h.maxFlow=h.flow
+ const chainBonus=Math.max(0,h.flow-1)*2
+ const base=(perfect?25:10)+chainBonus
  const rawGain=base*(h.breed===1?1.12:1)
  const next=Math.min(100,h.stamina+rawGain)
  const gain=next-h.stamina

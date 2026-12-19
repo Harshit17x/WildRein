@@ -128,11 +128,13 @@ export function reins(root:T.Group,b:Record<string,T.Bone>){
    hand.setFromMatrixPosition(socket.matrixWorld).applyMatrix4(inv)
    end.setFromMatrixPosition(bit.matrixWorld).applyMatrix4(inv)
    const p=action.sample(h,time,side,end.y,motion,low)
+   const pat=side<0&&h.petTick>0?Math.sin(Math.min(1,h.petTick/48)*Math.PI):0
+   const patTap=pat>0?Math.sin(h.petTick*.42)*.032*pat:0
    grip.position.set(
-    side*(.314+p.spread+.084*tuck)+p.drift,
-    1.887+.096*narrow-.172*low-.3*tuck+p.lift+.12*(hand.y-1.762),
-    -.82-.123*tuck-p.reach)
-   grip.rotation.set(.24+p.pitch,side*(.79+p.yaw),side*(.1+p.roll),'YXZ')
+    side*(.314+p.spread+.084*tuck)+p.drift+(pat*.20),
+    1.887+.096*narrow-.172*low-.3*tuck+p.lift+.12*(hand.y-1.762)-pat*.14+patTap,
+    -.82-.123*tuck-p.reach-pat*.24)
+   grip.rotation.set(.24+p.pitch+pat*.38,side*(.79+p.yaw)-pat*.5,side*(.1+p.roll)+pat*.45,'YXZ')
    link.squeeze(p.fingers,p.pinch,p.little,p.flex)
    link.shape(end,loop,p.slack,p.sway)
    if(fitStart>=0)link.paint(fitTrim,elapsed)

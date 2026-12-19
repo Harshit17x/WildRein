@@ -65,7 +65,7 @@ test('single settlement, rematch and exit at the finish',async({page})=>{
   await page.keyboard.press('r')
   await expect(page.locator('#best')).toHaveText(best)
   const profile=await page.evaluate(()=>(window as any).rideReview.store.p)
-  expect([profile.gold,profile.xp,profile.sequence]).toEqual(clean?[50,50,1]:[75,100,2])
+  expect([profile.gold,profile.xp,profile.sequence]).toEqual(clean?[75,50,1]:[100,100,2])
   expect(profile.owned).toEqual([0,1])
   expect(profile.medals[0]).toBe(1)
   if(clean){

@@ -3,6 +3,8 @@ import {dayNumber,featured,ribbons,thread} from '../progress/journal.ts'
 import {contracts} from '../race/course.ts'
 import {riders} from '../race/opponent.ts'
 import {stopwatch} from './sprint.ts'
+import {renderPostbox} from './postbox.ts'
+import {spotlightFor,tierFor} from '../progress/ladder.ts'
 import {$} from './ride.ts'
 
 const course=contracts.events
@@ -11,7 +13,7 @@ const tones=['#ff926d','#ffcf67','#74e3da']
 const knot=(i:number)=>'<svg viewBox="0 0 40 48" aria-hidden="true"><path fill="currentColor" d="M10 21L3 45l9-4 6 6 4-22 4 22 5-6 7 4-8-24z"/><circle cx="20" cy="17" r="16" fill="currentColor"/><circle cx="20" cy="17" r="12" fill="none" stroke="#fff0b7" stroke-dasharray="2 2"/><path fill="#fff0b7" d="M20 7l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" transform="rotate('+i*12+' 20 17)"/></svg>'
 
 // This panel shares the atlas dialog and pause boundary. Never interpolate player names into markup.
-export function journal(save:Save,vistas:string[],title:()=>string=()=>'Emerald Valley'){
+export function journal(save:Save,vistas:string[],title:()=>string=()=>'Emerald Valley',onNotice?:(msg:string)=>void,onBonusPost?:()=>void){
  const page=$('rideBook'),toggle=$('journalTab'),dialog=$<HTMLDialogElement>('atlas')
  let refresh=0
  function cancel(){window.clearTimeout(refresh)}
@@ -61,7 +63,12 @@ export function journal(save:Save,vistas:string[],title:()=>string=()=>'Emerald 
    return '<button data-start="'+id+'" style="--hue:'+tones[id]+'"><strong>'+name+' →</strong><span class="stars" aria-label="'+goals.filter(Boolean).length+' of 3 stars">'+goals.map(x=>x?'★':'☆').join('')+'</span><small>'+(p.best[id]?stopwatch(p.best[id]):'Unraced')+' · '+b.clean[id]+'/'+counts[id]+' clean · '+victories+'/5 rivals beaten</small></button>'
   }).join('')}</div>
   <p class="legend">Earn a star for finishing, clearing every obstacle in one run and winning. The ghost follows your fastest recorded ride.</p>
-  <div class="tomorrow">Tomorrow (UTC) &nbsp; · &nbsp; ${riders[next.rival].name} at ${course[next.course]} ${count<7?' · Next ribbon — '+ribbons[count]:''}</div>`
+  <div class="tomorrow">Tomorrow (UTC) &nbsp; · &nbsp; ${riders[next.rival].name} at ${course[next.course]} ${count<7?' · Next ribbon — '+ribbons[count]:''}</div>
+  <div id="spotlightBar" class="tomorrow"></div>
+  <div id="postboxMount"></div>`
+  const spot=spotlightFor(p,day),spotBest=p.ladder?.best[spot.id]
+  $('spotlightBar').textContent='Daily Spotlight · '+spot.title+' ('+spot.region+') · Gold '+spot.targetGoldSec+'s · Silk '+spot.targetSilkSec+'s'+(spotBest?' · Best '+spotBest.toFixed(1)+'s ('+tierFor(spot.id,spotBest)+')':'')
+  renderPostbox($('postboxMount'),save,msg=>onNotice?.(msg),onBonusPost)
   function label(){
    const {ribbon,ghost}=save.p.book
    $('worn').textContent=ribbon<0?(count?'Choose a ribbon to wear.':'One new color per riding day.'):'Wearing '+ribbons[ribbon]+' · Tap again to remove'

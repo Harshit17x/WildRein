@@ -21,7 +21,19 @@ export function horse(x=0,z=0,yaw=0){
   reinTicks:0,balance:0,balanceLock:0,launchTick:-100,foldTick:-100,exitUntil:0,exitLow:false,askTick:-100,pushTicks:0,
   backing:false,lead:1,drainDelay:0,bonusStride:-1,queued:0,gather:0,rallyTicks:0,lastClear:'' as ''|'none'|'clean'|'perfect',lastGain:0,
   duck:0,duckHeld:false,tuck:0,inPool:false,wet:false,poolDir:0,brushed:0,
+  petTick:0,patCooldown:0,flow:0,maxFlow:0,instinctDir:0,
   landing:0,refusal:0,landTick:-100,lastBeat:-100,distance:0,surface:materialAt(x,z)}
+}
+export function patHorse(h:RideState){
+ if(h.petTick>0||h.gather||!h.grounded)return {ok:false,bonus:false}
+ h.petTick=48
+ const bonus=h.patCooldown<=0
+ if(bonus){
+  h.patCooldown=1200
+  h.stamina=Math.min(100,h.stamina+3)
+  if(h.stamina>=25)h.exhausted=false
+ }
+ return {ok:true,bonus}
 }
 export type RideState=ReturnType<typeof horse>
 const move=(a:number,b:number,d:number)=>a+clamp(b-a,-d,d)
@@ -75,6 +87,8 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
  const low=canDuck&&(h.duckHeld||h.tuck>0)
  h.duck=move(h.duck,low?1:0,low?.10:.0625)
  h.tuck=Math.max(0,h.tuck-1)
+ h.petTick=Math.max(0,h.petTick-1)
+ h.patCooldown=Math.max(0,h.patCooldown-1)
  h.brushed=Math.max(0,h.brushed-dt)
  const lastX=h.x,lastZ=h.z
  const drive=cmd.drive??0, steering=cmd.steer??0
@@ -150,7 +164,7 @@ export function stepHorse(h:RideState,cmd:RideCommand,course:Course,out:RideEven
   next.z=h.z+dz*(hit.nz?fraction:1)
   h.speed*=Math.abs(hit.nx*dx+hit.nz*dz)>.96*speed*dt?0:.57
   if(!h.refusal && speed>1){
-   h.refusal=.7
+   h.refusal=.7;h.flow=0
    emit(h,out,'refuse',hit.kind)
   }
  }

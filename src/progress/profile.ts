@@ -1,3 +1,7 @@
+import {validCare,type CareState} from './care.ts'
+import {validAtelier,type AtelierState} from './atelier.ts'
+import {validPost,type PostState} from './postbox.ts'
+import {validLadder,type LadderState} from './ladder.ts'
 import {validSun,type SunBook} from '../sun/story.ts'
 import {validWood,type Memory} from '../hollow/story.ts'
 import {validCup,type Cup} from './cup.ts'
@@ -22,13 +26,14 @@ export function fresh(){
   homeRail:undefined as {sketch:boolean,lantern?:number,gear:(null|{outfit:number,dye:number})[],songs:number[]}|undefined,
   saddle:undefined as {post:number,partner:number}|undefined,jungle:{seed:0,known:0,done:0,times:[0,0],phantom:false,rumours:0,awakened:0,explored:0,stars:0,starwake:false},book:newBook(),version:2,revision:0,xp:0,gold:0,mount:0,outfit:0,dye:0,owned:[0],dyes:[0],names:horses.map(h=>h.name),
   seals:[] as number[],bonds:horses.map(()=>[] as number[]),medals:[0,0,0],best:[0,0,0],sequence:0,recent:[] as number[],
-  access:undefined as Access|undefined,posts:1,sketch:false,challenge:false,ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0}}
+  access:undefined as Access|undefined,posts:1,sketch:false,challenge:false,ground:'rise',settings:{mute:false,comfort:false,zoom:true,fov:62,quality:'auto',assist:true,dwell:false,camera:0},
+  care:undefined as CareState|undefined,atelier:undefined as AtelierState|undefined,post:undefined as PostState|undefined,ladder:undefined as LadderState|undefined}
 }
 export type Profile=ReturnType<typeof fresh>
 export function valid(p:Profile){
  const n=(v:number,max=999999999)=>Number.isSafeInteger(v)&&v>=0&&v<=max
  const list=(a:number[],max:number)=>Array.isArray(a)&&a.length<=max+1&&a.every(v=>n(v,max))&&new Set(a).size===a.length
- if(!p||!validCup(p)||!validWood(p)||!validSun(p))return false
+ if(!p||!validCup(p)||!validWood(p)||!validSun(p)||!validCare(p)||!validAtelier(p)||!validPost(p)||!validLadder(p))return false
  const bay=p?.coast
  if(bay!==undefined&&(!bay||typeof bay.high!=='boolean'||!n(bay.marks,3)||!n(bay.post,3)||
   bay.beach!==undefined&&(!n(bay.beach)||!bay.beach)||bay.ridge!==undefined&&(!n(bay.ridge)||!bay.ridge)||

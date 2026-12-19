@@ -65,6 +65,22 @@ export function livery(mare:ReturnType<typeof mount>){
  const baseThread=ribbon.geometry.attributes.color.array.slice()
  b.add(new T.TorusGeometry(.035,.009,5,14),0xd5824d,.024,.061,0,1.47)
  const clasp=b.finish(mare.motion.b.Forelock)
+ // Atelier Forelock braid ribbon (visible directly in first-person riding view!)
+ const fb=new Batch()
+ fb.add(new T.TorusGeometry(.044,.012,6,14),0xffffff,0,.055,.01,1.35)
+ fb.box(-.022,-.02,.042,.015,.11,.026,0xffffff,-.24)
+ fb.box(.022,-.02,.042,.015,.11,.026,0xffffff,.24)
+ const foreBraid=fb.finish(mare.motion.b.Forelock,false)
+ foreBraid.visible=false;foreBraid.name='Atelier braid'
+ const foreBraidBase=foreBraid.geometry.attributes.color.array.slice()
+ // Atelier Pommel charm hanging beside the front arch (visible in cockpit & barn!)
+ const ch=new Batch()
+ ch.beam([0,.11,-.28],[0,.03,-.31],.008,0xe6bd6c,.004)
+ ch.add(new T.OctahedronGeometry(.048,0),0xffffff,0,.005,-.31,0,.78)
+ ch.add(new T.TorusGeometry(.034,.007,6,12),0xffdf8d,0,.045,-.30,1.5)
+ const pommelCharm=ch.finish(saddle,false)
+ pommelCharm.visible=false;pommelCharm.name='Atelier charm'
+ const pommelBase=pommelCharm.geometry.attributes.color.array.slice()
  const cuffMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})
  const cuffSegments=18
  const cuffSeamGeom=new T.PlaneGeometry(1,1,1,cuffSegments)
@@ -147,8 +163,8 @@ export function livery(mare:ReturnType<typeof mount>){
   }
  }
  const apply=(p:Profile,id=p.mount,dye=p.dye,style=p.outfit,phantom=false,bone=false)=>{
-  const n=p.bonds[id].length
-  const key=[p.sun?.wear,bone,phantom,id,dye,style,n,p.seals.includes(10),p.book.ribbon,p.delivery?.wear,p.cup?.wear,p.cup?.gold].join('/')
+  const n=p.bonds[id].length,at=p.atelier,mud=p.care?.mud??0
+  const key=[p.sun?.wear,bone,phantom,id,dye,style,n,p.seals.includes(10),p.book.ribbon,p.delivery?.wear,p.cup?.wear,p.cup?.gold,at?.bridle??0,at?.charm??0,at?.braid??0,Math.round(mud/20)].join('/')
   if(key===previous)return
   previous=key
   cloth.visible=!!p.sun?.wear
@@ -200,7 +216,30 @@ export function livery(mare:ReturnType<typeof mount>){
    }
    c.needsUpdate=true;mesh.geometry=g
   }
-  mare.tack?.dress(style,reinTrim(style,dye,id),n>=14,p.delivery?.wear)
+  const bridleHex=[0,0xf2c162,0x63d6ce,0xdde7f7][at?.bridle??0]
+  mare.tack?.dress(style,bridleHex||reinTrim(style,dye,id),n>=14||(at?.bridle??0)>0,p.delivery?.wear)
+  const braidHex=[0,0xc83e2b,0x3fa986,0xffc34d][at?.braid??0]
+  foreBraid.visible=!!braidHex
+  if(braidHex){
+   col.setHex(braidHex)
+   const attr=foreBraid.geometry.attributes.color
+   for(let i=0;i<attr.count;i++){
+    const lum=foreBraidBase[i*3]*.6+foreBraidBase[i*3+1]*.3+foreBraidBase[i*3+2]*.1
+    attr.setXYZ(i,col.r*(.55+.5*lum),col.g*(.55+.5*lum),col.b*(.55+.5*lum))
+   }
+   attr.needsUpdate=true
+  }
+  const charmHex=[0,0xd79b4e,0x5fd9d2,0xffca5c,0xc9a9ff][at?.charm??0]
+  pommelCharm.visible=!!charmHex
+  if(charmHex){
+   col.setHex(charmHex)
+   const attr=pommelCharm.geometry.attributes.color
+   for(let i=0;i<attr.count;i++){
+    const bright=pommelBase[i*3]>.95&&pommelBase[i*3+1]>.95&&pommelBase[i*3+2]>.95
+    attr.setXYZ(i,bright?col.r:pommelBase[i*3],bright?col.g:pommelBase[i*3+1],bright?col.b:pommelBase[i*3+2])
+   }
+   attr.needsUpdate=true
+  }
   tassel.visible=n>=5;trim.visible=n>=14||p.seals.includes(10);clasp.visible=id===2
  }
  return Object.assign(apply,{fit,cancel:cancelFit,step})

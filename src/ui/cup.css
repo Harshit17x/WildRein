@@ -8,11 +8,13 @@
 #cupTitle h1{font:700 clamp(24px,4vw,40px)/1 var(--wr-title)}
 #cupRiders,#cupCourses{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 #game #cupDesk button{font:700 16px var(--wr-title);color:#ffedcd;background:#182d29;border:1px solid #dfb97580;border-radius:8px;padding:10px 14px}
-#game #cupDesk button:is([data-rival],[data-silk]){border-top:5px solid var(--ink);padding:7px 4px}
+#game #cupDesk button[data-rival]{display:flex;flex-direction:column;align-items:center;gap:4px;border-top:5px solid var(--ink);padding:7px 4px}
+#game #cupDesk button[data-silk]{border-top:5px solid var(--ink);padding:7px 4px}
 #game #cupDesk button[aria-pressed=true]{background:#3f5948;outline:2px solid #ffd581}
 #cupDesk small{display:block;font:500 13px/1.4 var(--wr-body,sans-serif);color:#e6ddc6}
 #cupPaper{padding:12px 18px;border-left:7px solid var(--silk);border-radius:3px;color:#41271b;background:linear-gradient(115deg,#ebc48a,#ffedc7 40%,#ebc993);font:italic 18px/1.35 Georgia,serif}
-#cupSpeaker{display:block;font:700 15px var(--wr-title);margin-bottom:4px}
+#cupSpeaker{display:flex;align-items:center;gap:10px;font:700 15px var(--wr-title);margin-bottom:6px}
+#cupSpeaker svg{flex:none}
 #cupCourses{grid-template-columns:repeat(3,minmax(0,1fr))}
 #cupCourses>div{border:1px solid #cdab696b;background:#0e2525;border-radius:8px;overflow:hidden;padding-bottom:7px}
 #cupCourses>div.upNext{border-color:#ffcf79;background:#6b3223}

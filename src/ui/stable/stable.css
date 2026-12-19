@@ -7,21 +7,21 @@
 #saveState{pointer-events:auto;z-index:4;top:0;bottom:auto;background:#692f23}
 #barn{position:absolute;inset:0;display:grid;grid-template-columns:clamp(312px,31vw,435px) 1fr;background:linear-gradient(0deg,#120c09c2,transparent 23%),linear-gradient(90deg,#1e120d80,transparent 70%);--line:#f4d29538;--paper:#f9edda;color:var(--paper)}
 #books{grid-area:1/1;padding:clamp(18px,2.3vw,39px);background:linear-gradient(154deg,#203e36f7,#0c2525fc 80%);border-right:1px solid #eebe7688;display:flex;flex-direction:column;min-height:0;box-shadow:0 0 46px #130f0a70}
-#books h1{font:normal clamp(36px,3.7vw,61px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:14px 0 18px}
+#books h1{font:normal clamp(32px,3.2vw,48px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:8px 0 10px}
 .kicker,#sBreed,#books h3{font:650 11px/1.3 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.2em;color:#efc37d}
 .kicker,#purse,#sTabs,.swatches,#rename,#orbitTools,.split{display:flex;gap:9px;align-items:center}
 #purse,.split{justify-content:space-between;font-size:14px}
 #purse b,#books strong{font-weight:600;color:#fad08a}
 #barn button{background:#142e28b8;border:1px solid var(--line);padding:10px 14px;border-radius:5px;font-size:14px}
-#sTabs{margin:19px 0 12px;border-bottom:1px solid var(--line);gap:0}
+#sTabs{margin:10px 0 8px;border-bottom:1px solid var(--line);gap:0}
 #sTabs button{flex:1;padding:12px 4px;border:0;border-radius:0;background:transparent;border-bottom:2px solid transparent}
 #sTabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 #sBody{flex:1;overflow:auto;scrollbar-width:thin;touch-action:pan-y;min-height:0;scrollbar-color:#b29862 transparent;padding-right:4px}
-#books button[data-horse],#books button[data-suit]{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0;border:1px solid transparent;font:18px Georgia,serif;text-align:left;padding:10px}
+#books button[data-horse],#books button[data-suit]{display:flex;align-items:center;gap:10px;width:100%;margin:3px 0;border:1px solid transparent;font:16.5px Georgia,serif;text-align:left;padding:7px 10px}
 #books button[aria-pressed=true]:not([data-tab]){border-color:#d7b473;background:#f5cb7b14}
 #books small{margin-left:auto;font:12px 'Segoe UI',sans-serif;color:#ecd8b5}
 #books i{display:block;border-radius:50%;width:17px;height:17px;border:1px solid #fff5}
-#rename{margin:16px 0}
+#rename{margin:10px 0}
 #horseName{min-width:0;flex:1;background:#061c1cb0;color:white;font:16px Georgia,serif;padding:10px;border:1px solid var(--line);border-radius:4px;user-select:text}
 #books p,#sNotice{font-size:13px;color:#cfdfd3;line-height:1.45;margin:9px 0}
 #sNotice{color:#ffdc95}
@@ -71,3 +71,15 @@
 #game #barn .keepsake b{display:block;color:#632719;margin-bottom:6px}
 #game #barn .keepsake svg{width:100%;display:block;margin:5px auto 12px;max-height:100px}
 @media(max-width:950px){#game #barn #books #sTabs button{padding-inline:1px;font-size:12px;flex:auto}}
+.careRow{margin:8px 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0c2623aa}
+.careMood{display:block;font:600 12px var(--wr-body);color:#ffde99;margin-bottom:6px}
+.careBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.careBtns button{font-size:12.5px;padding:7px 6px}
+.atelierList{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+#books .atelierBtn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;background:#0e2824}
+#books .atelierBtn i{flex:none;width:14px;height:14px}
+#books .atelierBtn span{flex:1;min-width:0}
+#books .atelierBtn strong{display:block;font:700 13px/1.2 var(--wr-body);color:#fff2d1}
+#books .atelierBtn small{display:block;margin:2px 0 0;font-size:11px;line-height:1.25;color:#bcd6cb}
+#books .atelierBtn em{flex:none;font:700 12px var(--wr-body);font-style:normal;color:#ffdb93}
+#books .atelierBtn[aria-pressed=true]{border-color:#ffd783;background:#1e4a40}

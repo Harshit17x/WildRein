@@ -1,0 +1,25 @@
+:root{--bg:#0d2320;--panel:#15342f;--gold:#f3c879;--cream:#fff3da;--muted:#bfd6cb;--line:#e9c37a38}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#1f493e,#0b1e1b 65%);color:var(--cream);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.55}
+.site-header{display:flex;align-items:center;justify-content:space-between;max-width:1280px;margin:0 auto;padding:14px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}.crest{font-size:24px;color:var(--gold)}
+.brand strong{display:block;font:700 22px/1 Georgia,serif}.brand small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.site-nav{display:flex;gap:18px}.site-nav a{color:var(--cream);text-decoration:none;font-weight:600;font-size:14px}.site-nav a:hover{color:var(--gold)}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 44px}
+.stage-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.game-frame{position:relative;aspect-ratio:16/9;background:#071715;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 18px 42px #051310aa}
+.game-frame iframe{width:100%;height:100%;border:0;display:block}
+.fs-btn{position:absolute;right:12px;bottom:12px;padding:7px 12px;border-radius:8px;border:1px solid var(--gold);background:#102c27e8;color:var(--cream);font-weight:700;cursor:pointer}
+.ad-rail,.ad-banner{display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px;background:#0e2824aa;color:var(--muted)}
+.ad-slot{width:300px;height:250px;display:grid;place-items:center;text-align:center;padding:12px}
+.ad-banner{margin-top:24px;min-height:90px;width:100%}
+.editorial{margin-top:34px;padding:24px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.editorial h1,.editorial h2{font-family:Georgia,serif;color:var(--cream);margin-top:0}
+.world-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.world-grid article{padding:14px;border-radius:10px;background:#0d2723;border:1px solid var(--line)}
+.world-grid h3{margin:0 0 6px;color:var(--gold);font-family:Georgia,serif}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--gold);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.site-footer{max-width:1280px;margin:0 auto;padding:18px 20px 30px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+@media(max-width:1020px){.stage-wrap{grid-template-columns:1fr}.ad-rail{display:none}}
